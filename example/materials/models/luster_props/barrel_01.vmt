@@ -1,0 +1,8 @@
+"VertexLitGeneric"
+{
+	"$basetexture" "models/luster_props/barrel_01"
+	"$bumpmap" "models/luster_props/barrel_01_n"
+	"$luster" "models/luster_props/barrel_01_n"
+	"$lusterarm" "models/luster_props/barrel_01_arm"
+	"$lusterdepth" "0"
+}

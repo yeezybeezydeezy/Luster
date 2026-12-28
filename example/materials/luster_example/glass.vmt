@@ -1,0 +1,11 @@
+"VertexLitGeneric"
+{
+	"$basetexture" "luster_example/glass"
+	"$translucent" "1"
+	"$luster" "luster_example/plate_n"
+	"$lusterarm" "luster_example/plate_arm"
+	"$lusterglow" "luster_example/glass_glow"
+	"$lusterglowscale" "2"
+	"$lusterglowtint" "[1 .35 .05]"
+	"$surfaceprop" "glass"
+}

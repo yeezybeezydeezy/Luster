@@ -1,0 +1,9 @@
+"VertexLitGeneric"
+{
+	"$basetexture" "luster_example/plate"
+	"$bumpmap" "luster_example/plate_n"
+	"$luster" "luster_example/plate_n"
+	"$lusterarm" "luster_example/plate_arm"
+	"$lusterdepth" "0.5"
+	"$surfaceprop" "metal"
+}

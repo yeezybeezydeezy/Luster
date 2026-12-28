@@ -1,0 +1,7 @@
+"VertexLitGeneric"
+{
+	"$basetexture" "luster_example/brick"
+	"$luster" "1"
+	"$lusterroughness" "0.6"
+	"$surfaceprop" "brick"
+}

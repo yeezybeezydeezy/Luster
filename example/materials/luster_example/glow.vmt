@@ -1,0 +1,11 @@
+"VertexLitGeneric"
+{
+	"$basetexture" "luster_example/glow"
+	"$bumpmap" "luster_example/glow_n"
+	"$luster" "luster_example/glow_n"
+	"$lusterarm" "luster_example/glow_arm"
+	"$lusterdepth" "0.4"
+	"$lusterglow" "luster_example/glow_glow"
+	"$lusterglowscale" "1.5"
+	"$surfaceprop" "metal"
+}

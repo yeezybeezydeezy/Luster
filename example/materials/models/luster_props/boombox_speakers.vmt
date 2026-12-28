@@ -1,0 +1,9 @@
+"VertexLitGeneric"
+{
+	"$basetexture" "models/luster_props/boombox_speakers"
+	"$bumpmap" "models/luster_props/boombox_speakers_n"
+	"$luster" "models/luster_props/boombox_speakers_n"
+	"$lusterarm" "models/luster_props/boombox_speakers_arm"
+	"$lusterdepth" "0"
+	"$alphatest" "1"
+}
