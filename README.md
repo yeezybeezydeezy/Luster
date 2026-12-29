@@ -27,11 +27,12 @@ The quickest way to see what it can do is [Luster Gallery](https://steamcommunit
 9. [VMT keys](#9-vmt-keys)
 10. [Notes for mappers](#10-notes-for-mappers)
 11. [Shipping your addon](#11-shipping-your-addon)
-12. [Debugging](#12-debugging)
-13. [ConVars and performance](#13-convars-and-performance)
-14. [Screen-space reflections (experimental)](#14-screen-space-reflections-experimental)
-15. [ExoPBR compatibility](#15-exopbr-compatibility)
-16. [Limitations](#16-limitations)
+12. [Material editor](#12-material-editor)
+13. [Debugging](#13-debugging)
+14. [ConVars and performance](#14-convars-and-performance)
+15. [Screen-space reflections (experimental)](#15-screen-space-reflections-experimental)
+16. [ExoPBR compatibility](#16-exopbr-compatibility)
+17. [Limitations](#17-limitations)
 
 The `example` folder has materials for every case below. They come with Luster: look in **spawn menu > Luster** and in the **Material tool** under `luster_example`.
 
@@ -196,7 +197,7 @@ Add them to any material that has `$luster`. This is car paint:
 | `$coat_weight` | 0 | how much of it there is |
 | `$coat_roughness` | 0 | |
 | `$coat_color` | `[1 1 1]` | transmittance tint of the coat |
-| `$coat_ior` | 1.6 | higher reflects more. Water is 1.33 |
+| `$coat_ior` | 1.6 | higher reflects more. Water is 1.33. Up to 12 (F0 0.72), which with a mask in `$lusterlayers` makes chrome trim on a painted texture |
 | `$coat_darkening` | 1 | darkens and saturates the base under the coat (internal reflection). 0 turns that off |
 
 **Fuzz.** Microfiber sheen (Zeltner et al. 2022) for velvet, felt, dust.
@@ -238,6 +239,7 @@ Add them to any material that has `$luster`. This is car paint:
 |---|---|---|
 | `$transmission_weight` | 0 | |
 | `$transmission_color` | `[1 1 1]` | |
+| `$lusterflakes` | 0 | metal flakes in the base, for metallic paint. Use it on a metal base under a coat. Needs an own normal map. On DX9 it has no effect together with `$lusterarm` |
 | `$lusterthickness` | 4 | thickness in units, up to 64. Scales the refraction offset, 0 is thin-walled |
 
 **Layer mask.** `$lusterlayers` is one packed mask: R coat weight, G fuzz weight, B subsurface or transmission weight, A film thickness. Each is multiplied with its key. Save it as linear, like the other data maps.
@@ -272,6 +274,7 @@ end)
 |---|---|
 | `Luster.Add(name, settings)` | marks a material. Without settings it is the same as `"$luster" "1"` |
 | `Luster.Remove(name)` | takes that back |
+| `Luster.Cubemap(pos, corner, corner)` | sets the parallax correction box of the `env_cubemap` at `pos`, see [10](#10-notes-for-mappers) |
 | hook `LusterLoaded` | runs once while the map loads, when every addon is there |
 
 | Setting | Same as |
@@ -283,7 +286,7 @@ end)
 | `glow`, `glowscale`, `glowbase` | `$lusterglow`, `$lusterglowscale`, `$lusterglowbase` |
 | `glowtint` | `$lusterglowtint`, as a `Vector` |
 | `coat_weight`, `fuzz_color` and all others from [7](#7-openpbr-layers) | the key with that name. Colours as a `Vector` |
-| `angle`, `thickness`, `layers` | `$lusterangle`, `$lusterthickness`, `$lusterlayers` |
+| `angle`, `thickness`, `flakes`, `layers` | `$lusterangle`, `$lusterthickness`, `$lusterflakes`, `$lusterlayers` |
 
 Later than that, for example from a menu, check `if Luster and Luster.Add then` and call it directly.
 
@@ -313,6 +316,14 @@ The keys of the layers are in [7](#7-openpbr-layers).
 ## 10. Notes for mappers
 
 - **Place cubemaps.** Reflections come from them. Put an `env_cubemap` into every room and every different area outside, at about eye height, and run `buildcubemaps` in the game after compiling. Without them reflections are wrong or missing.
+- **Reflections are parallax-corrected.** Each cubemap gets an axis-aligned box from traces to the walls around it, and the reflection vector is intersected with that box. It fits best in rooms that are boxes, with the `env_cubemap` near the middle. Where the measured box is wrong, an L-shaped room for example, give one yourself: the position of the `env_cubemap` and two corners.
+
+  ```lua
+  hook.Add("LusterLoaded", "my_map", function()
+      if game.GetMap() ~= "my_map" then return end
+      Luster.Cubemap(Vector(0, 0, 64), Vector(-256, -128, 0), Vector(256, 128, 192))
+  end)
+  ```
 - Cubemap resolution limits how sharp low roughness gets: up to 256 is used. If they are black, build them again.
 - Compile with HDR if you can, and build the cubemaps in HDR as well.
 - Diffuse lighting is taken from the map's lightmaps, so their quality matters most. Use a smaller lightmap scale on surfaces that are seen up close.
@@ -327,7 +338,18 @@ The keys of the layers are in [7](#7-openpbr-layers).
 - Somebody without Luster sees your material with the normal game shader. Nothing turns pink or black.
 - **Servers:** Luster has to be on the server too. Put it into the server's Workshop collection and add `resource.AddWorkshop("3865402876")` on the server, so that players download it.
 
-## 12. Debugging
+## 12. Material editor
+
+`luster_editor`, **spawn menu > Options > Visuals > Luster**, or the context menu of a prop. Edits the material under the crosshair on brushes, displacements, props and the held weapon.
+
+- Every parameter of chapters [1](#1-quick-start) to [7](#7-openpbr-layers) with its range. Changes show at once.
+- Hold **Compare** to see the material without your changes. **Reset** drops them, **Restore** brings back the ones from last time.
+- **Copy VMT keys** and **Copy Lua** put the keys, or a `Luster.Add` call, on the clipboard.
+- **Save VMT** writes the full material to `garrysmod/data/luster_editor/`.
+
+Edits are local to your client and gone after a map change, unless you ship what you copied.
+
+## 13. Debugging
 
 Type `luster_debug 10`, look at the thing and read the text. It says what Luster made of the material, or why it left it alone:
 
@@ -368,7 +390,7 @@ Common mistakes:
 - **Metal is black:** the map has no cubemaps, or base colour is black where metalness is 1.
 - **Roughness or normals are off all over:** the texture was saved as sRGB instead of linear.
 
-## 13. ConVars and performance
+## 14. ConVars and performance
 
 In the game: **spawn menu > Options > Visuals > Luster**. There are presets at the top, and you can save your own.
 
@@ -377,7 +399,8 @@ In the game: **spawn menu > Options > Visuals > Luster**. There are presets at t
 | `luster` | 1 | on or off |
 | `luster_strength` | 1 | specular intensity, 0 to 2 |
 | `luster_relief` | 1 | normal and parallax scale, 0 to 2 |
-| `luster_ssr` | 0 | screen-space reflections, see [14](#14-screen-space-reflections-experimental) |
+| `luster_pcc` | 1 | parallax-corrected cubemaps, see [10](#10-notes-for-mappers) |
+| `luster_ssr` | 0 | screen-space reflections, see [15](#15-screen-space-reflections-experimental) |
 | `luster_models` | 1 | render on models: props, NPCs, players, viewmodels |
 | `luster_range` | 1200 | draw distance on models in units, 200 to 5000 |
 | `luster_cull` | 1 | occlusion culling |
@@ -394,7 +417,7 @@ On the first visit to a map its cubemaps are copied to `data/luster/cubemaps`, b
 
 It works on the normal DirectX 9 game and on shaderapidx12. Linux and macOS haven't been tried.
 
-## 14. Screen-space reflections (experimental)
+## 15. Screen-space reflections (experimental)
 
 `luster_ssr 1`, or **spawn menu > Options > Visuals > Luster**. Off by default.
 
@@ -407,16 +430,16 @@ The reflection vector is ray marched against the depth buffer and the hit is ref
 - Only what is on screen can be reflected. Thin geometry can be missed, and there is some noise.
 - The cost depends on resolution and on how much of the screen is reflective: check it on your map with `luster_measure`. DX9 also needs a depth pass (`NeedsDepthPass`), so the scene is drawn once more and large maps cost more.
 
-## 15. ExoPBR compatibility
+## 16. ExoPBR compatibility
 
 They work, with or without ExoPBR installed, and you don't have to change anything. The flashlight works on them too.
 
 If ExoPBR is installed as well, Luster switches it off and draws its materials. The console says so. `luster_exopbr 0` gives them back to ExoPBR from the next map on.
 
-## 16. Limitations
+## 17. Limitations
 
 - Water, sky, sprites, particles and other addons' shaders stay as they are, apart from ExoPBR's.
-- Ambient specular comes from static cubemaps. Players and props only show up with [`luster_ssr 1`](#14-screen-space-reflections-experimental).
+- Ambient specular comes from static cubemaps. Players and props only show up with [`luster_ssr 1`](#15-screen-space-reflections-experimental).
 - Static `light` and `light_spot` entities only count through the lightmaps and cubemaps, without analytic specular.
 - No additional shadow maps. Shadows are the game's own.
 - Analytic specular per object: the sun, one spotlight and the three strongest point lights. With layers it is two point lights.
