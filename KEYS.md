@@ -1,115 +1,115 @@
-# What every key looks like
+# Parameter reference
 
-Each row changes one key and nothing else, from the lowest value on the left to the highest on the right. They are pictures from the game, taken in [Luster Gallery](https://steamcommunity.com/sharedfiles/filedetails/?id=3865641931). There you can walk along the shelves and change every number with a slider.
+Each row changes one key and nothing else, from the lowest value on the left to the highest on the right. They are in-game renders from [Luster Gallery](https://steamcommunity.com/sharedfiles/filedetails/?id=3865641931). The parameter charts there can be edited live.
 
-The defaults are in the [guide](README.md#7-layers-coat-fuzz-film-and-more), and whole materials to start from in [Recipes](RECIPES.md).
+The defaults are in the [guide](README.md#7-openpbr-layers), and whole materials to start from in [Recipes](RECIPES.md).
 
-## The basics
+## Base
 
 ![Roughness, plastic](pictures/keys/rough.jpg)
 
-How sharp the shine is. Nothing real is 0. Polished plastic is about 0.2, painted walls 0.6 to 0.9, cloth and earth above 0.9.
+`$lusterroughness` or the green of `$lusterarm`. Perceptual roughness, squared for GGX. Nothing real is 0. Polished plastic is about 0.2, painted walls 0.6 to 0.9, cloth and earth above 0.9.
 
 ![Roughness, metal](pictures/keys/roughm.jpg)
 
-The same on metal, where it matters most. A mirror is 0.03, polished gold 0.1, satin 0.3, cast iron 0.6.
+The same on a metal. A mirror is 0.03, polished gold 0.1, satin 0.3, cast iron 0.6.
 
-![Metal](pictures/keys/metal.jpg)
+![Metalness](pictures/keys/metal.jpg)
 
-0 or 1. Between the two only for things like dusty metal, flakes in paint or silk.
+`$lustermetal` or the blue of `$lusterarm`. 0 or 1, between the two only for things like dusty metal, flakes in paint or silk.
 
-![Glow](pictures/keys/glow.jpg)
+![Emissive scale](pictures/keys/glow.jpg)
 
-Times the glow map.
+`$lusterglowscale`, multiplied with the emissive map.
 
-## The shine itself
+## Specular
 
 ![Index of refraction](pictures/keys/ior.jpg)
 
-How much a surface reflects when you look straight at it. Leave it at 1.5 unless it is water (1.33), sapphire and ruby (1.77) or diamond (2.4). Metal ignores it.
+`$specular_ior`. Sets the dielectric F0. Leave it at 1.5 unless it is water (1.33), sapphire and ruby (1.77) or diamond (2.4). Metal ignores it.
 
-![Reflection strength](pictures/keys/spec.jpg)
+![Specular weight](pictures/keys/spec.jpg)
 
-Turns the shine down on things that aren't metal. 0.8 is good for satin vinyl.
+`$specular_weight`. Scales the specular of dielectrics. 0.8 is good for satin vinyl.
 
-![Edge colour of metal](pictures/keys/speccol.jpg)
+![Specular colour](pictures/keys/speccol.jpg)
 
-On metal: the colour near the edge.
+`$specular_color`. On metals the F82 tint near grazing angles.
 
-![Brushed](pictures/keys/aniso.jpg)
+![Anisotropy](pictures/keys/aniso.jpg)
 
-Stretches the shine, like on brushed steel, satin or a record. 0.7 to 0.9 looks right.
+`$specular_roughness_anisotropy`. Stretches the GGX lobe, for brushed steel, satin or vinyl records. 0.7 to 0.9 looks right.
 
-![Brush direction](pictures/keys/angle.jpg)
+![Anisotropy rotation](pictures/keys/angle.jpg)
 
-Which way it is stretched, in degrees. 0 is along the width of the texture, 90 along its height.
+`$lusterangle`, in degrees. 0 is along U, 90 along V.
 
 ## Coat
 
 ![Coat](pictures/keys/coat.jpg)
 
-A second, clear layer on top: lacquer, varnish, water. The surface below keeps its own roughness.
+`$coat_weight`. A dielectric clearcoat over the base: lacquer, varnish, water. The base keeps its own roughness.
 
 ![Coat roughness](pictures/keys/coatr.jpg)
 
-0.03 for car lacquer and water, 0.12 for a waxed floor, 0.3 for old leather.
+`$coat_roughness`. 0.03 for car lacquer and water, 0.12 for a waxed floor, 0.3 for old leather.
 
 ![Coat colour](pictures/keys/coatc.jpg)
 
-The colour of what shines through. This is how candy paint works.
+`$coat_color`. Tints the light that passes through the coat. This is how candy paint works.
 
-![Coat refraction](pictures/keys/coati.jpg)
+![Coat IOR](pictures/keys/coati.jpg)
 
-1.33 for water, 1.5 to 1.6 for lacquer. More reflects more.
+`$coat_ior`. 1.33 for water, 1.5 to 1.6 for lacquer.
 
 ![Coat darkening](pictures/keys/coatd.jpg)
 
-What is under a coat looks darker and richer, like a wet stone. 0 turns that off.
+`$coat_darkening`. Internal reflection in the coat darkens and saturates the base, like wet stone. 0 turns that off.
 
 ## Fuzz
 
 ![Fuzz](pictures/keys/fuzz.jpg)
 
-Tiny fibres that catch the light at the edge: velvet, felt, dust, peach skin.
+`$fuzz_weight`. Microfiber sheen at grazing angles: velvet, felt, dust, peach skin.
 
 ![Fuzz roughness](pictures/keys/fuzzr.jpg)
 
-Low is a thin bright edge, high is a soft veil over everything.
+`$fuzz_roughness`. Low gives a narrow rim, high a soft veil over the whole surface.
 
 ![Fuzz colour](pictures/keys/fuzzc.jpg)
 
-A colour of its own makes two colour silk.
+`$fuzz_color`. A colour different from the base gives two-tone silk.
 
-## Below the surface
+## Subsurface
 
-![Below the surface](pictures/keys/sss.jpg)
+![Subsurface weight](pictures/keys/sss.jpg)
 
-Light that goes in and comes out somewhere else: wax, marble, milk, leaves. `$subsurface_color` is the colour it comes out with, usually warmer than the surface.
+`$subsurface_weight`. Approximated subsurface scattering: wax, marble, milk, leaves. `$subsurface_color` is the scattering colour, usually warmer than the base.
 
 ## Thin film
 
 ![Thin film](pictures/keys/film.jpg)
 
-A layer thinner than a hair that splits light into colours: oil, soap, heated steel.
+`$thin_film_weight`. Thin film interference: oil, soap, heated steel.
 
 ![Film thickness](pictures/keys/filmt.jpg)
 
-This picks the colours. 0.07 to 0.1 is heated titanium, 0.3 to 0.7 is soap and oil.
+`$thin_film_thickness`, in micrometres. Sets the interference colours. 0.07 to 0.1 is heated titanium, 0.3 to 0.7 is soap and oil.
 
-![Film refraction](pictures/keys/filmi.jpg)
+![Film IOR](pictures/keys/filmi.jpg)
 
-The further it is from the material's own index, the stronger the colours. On metal use 2 and more.
+`$thin_film_ior`. The larger the difference to the base IOR, the stronger the colours. On metal use 2 and more.
 
-## Glass
+## Transmission
 
-![Glass, roughness](pictures/keys/glassr.jpg)
+![Transmission roughness](pictures/keys/glassr.jpg)
 
-From the green of `$lusterarm`. Blurs what is behind it.
+From the green of `$lusterarm`. Rough transmission.
 
-![Glass, thickness](pictures/keys/glasst.jpg)
+![Transmission thickness](pictures/keys/glasst.jpg)
 
-How much it bends. 4 for a pane, 16 for a ball, 32 for a gem. 0 doesn't bend.
+`$lusterthickness`, in units. Scales the refraction offset. 4 for a pane, 16 for a sphere, 32 for a gem, 0 for thin-walled.
 
-![Glass, colour](pictures/keys/glassc.jpg)
+![Transmission colour](pictures/keys/glassc.jpg)
 
-`$transmission_color`, the colour of the glass.
+`$transmission_color`. Tints the transmitted light.

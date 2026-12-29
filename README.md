@@ -1,40 +1,41 @@
 # Luster
 
-PBR materials for Garry's Mod: roughness, metal, parallax depth, occlusion and glow, and the layers of OpenPBR: clear coat, fuzz, brushed metal, light below the surface, thin films and glass that bends. On maps, props, people, weapons and glass. Players only subscribe [on the Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3865402876), there is nothing else to install.
+Physically based rendering for Garry's Mod: a metalness/roughness material framework with GGX specular, image-based lighting from cubemaps, parallax occlusion mapping, emissive, screen-space reflections, and OpenPBR layers: coat, fuzz, anisotropy, subsurface, thin film and transmission. For brushes, displacements, models, viewmodels and glass. Players only subscribe [on the Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3865402876), there is nothing else to install.
 
-Luster is a framework. It changes nothing by itself: a material gets it when you mark it.
+Luster is a framework and opt-in per material: only materials with the `$luster` key are rendered by it.
 
 ![Off and on](pictures/hero.gif)
 
-The quickest way to see what it can do is [Luster Gallery](https://steamcommunity.com/sharedfiles/filedetails/?id=3865641931), a map with 174 materials. Look at one to read its keys, press **R** to change them with sliders, and copy them into your own VMT.
+The quickest way to see what it can do is [Luster Gallery](https://steamcommunity.com/sharedfiles/filedetails/?id=3865641931), a map with 174 materials. Look at one to read its keys, press **R** to edit them live, and copy the result as a VMT.
 
 **More pages**
 
-- [Material library](MATERIALS.md): 190 materials to download, with a picture of each
-- [What every key looks like](KEYS.md): every number from low to high
-- [Recipes](RECIPES.md): car paint, velvet, wet ground, glass and others to copy, and how to do common things
+- [Material library](MATERIALS.md): 190 materials to download, with a preview of each
+- [Parameter reference](KEYS.md): renders of every key across its range
+- [Recipes](RECIPES.md): car paint, velvet, wet ground, glass and others to copy, plus proxies, Lua and Blender
 
 **Contents**
 
-1. [Your first material](#1-your-first-material)
-2. [With your own maps](#2-with-your-own-maps)
-3. [Making the textures](#3-making-the-textures)
-4. [Parallax depth](#4-parallax-depth)
-5. [Glow](#5-glow)
-6. [Glass, fences and blended ground](#6-glass-fences-and-blended-ground)
-7. [Layers: coat, fuzz, film and more](#7-layers-coat-fuzz-film-and-more)
-8. [Materials that aren't yours (Lua)](#8-materials-that-arent-yours-lua)
-9. [All keys](#9-all-keys)
-10. [For mappers](#10-for-mappers)
-11. [Releasing your addon](#11-releasing-your-addon)
-12. [When something doesn't work](#12-when-something-doesnt-work)
-13. [Settings and speed](#13-settings-and-speed)
-14. [Addons made for ExoPBR](#14-addons-made-for-exopbr)
-15. [What it can't do](#15-what-it-cant-do)
+1. [Quick start](#1-quick-start)
+2. [Full texture set](#2-full-texture-set)
+3. [Texture packing](#3-texture-packing)
+4. [Parallax occlusion mapping](#4-parallax-occlusion-mapping)
+5. [Emissive](#5-emissive)
+6. [Translucent, alpha test and blend materials](#6-translucent-alpha-test-and-blend-materials)
+7. [OpenPBR layers](#7-openpbr-layers)
+8. [Lua API](#8-lua-api)
+9. [VMT keys](#9-vmt-keys)
+10. [Notes for mappers](#10-notes-for-mappers)
+11. [Shipping your addon](#11-shipping-your-addon)
+12. [Debugging](#12-debugging)
+13. [ConVars and performance](#13-convars-and-performance)
+14. [Screen-space reflections (experimental)](#14-screen-space-reflections-experimental)
+15. [ExoPBR compatibility](#15-exopbr-compatibility)
+16. [Limitations](#16-limitations)
 
 The `example` folder has materials for every case below. They come with Luster: look in **spawn menu > Luster** and in the **Material tool** under `luster_example`.
 
-## 1. Your first material
+## 1. Quick start
 
 Add one line to a VMT:
 
@@ -49,21 +50,21 @@ Add one line to a VMT:
 
 Then type `luster_reload` in the console and look at it.
 
-Luster uses the textures that are already there. Roughness and metal come from `$surfaceprop`, the bumps from `$bumpmap`, or from the picture if there is none. Without a `$surfaceprop` it goes by words in the material's name, like "brick" or "metal".
+Luster uses the textures that are already there. Roughness and metalness are derived from `$surfaceprop`, normals from `$bumpmap`, or from the luminance of `$basetexture` if there is none. Without a `$surfaceprop` it goes by words in the material's name, like "brick" or "metal".
 
-Change what you don't like:
+Override the derived values:
 
 ```
-"$lusterroughness" "0.6"    // 0 mirror, 1 dull
-"$lustermetal" "0"          // 0 or 1, rarely anything between
-"$lusterdepth" "1"          // only how strong the bumps are here. 0 is none
+"$lusterroughness" "0.6"    // perceptual roughness, 0 to 1
+"$lustermetal" "0"          // metalness, 0 or 1, rarely anything between
+"$lusterdepth" "1"          // normal strength only in this mode. 0 is flat
 ```
 
-There is no parallax this way. It needs a real height map, see [4](#4-parallax-depth).
+There is no POM in this mode. It needs a real height map, see [4](#4-parallax-occlusion-mapping).
 
-## 2. With your own maps
+## 2. Full texture set
 
-This is how you get the best result:
+This is the full metalness/roughness workflow:
 
 ```
 "VertexLitGeneric"
@@ -81,22 +82,22 @@ What goes where:
 
 | Texture | Red | Green | Blue | Alpha |
 |---|---|---|---|---|
-| `$basetexture` | colour | colour | colour | as usual. Without `$lusterarm`: roughness |
+| `$basetexture` | base colour | base colour | base colour | as usual. Without `$lusterarm`: roughness |
 | `$luster` | normal X | normal Y | normal Z | height, white is high |
-| `$lusterarm` | occlusion | roughness | metal | height |
+| `$lusterarm` | ambient occlusion | roughness | metalness | height |
 
 - With `$lusterarm` the height is taken from **its** alpha, and `$lusterroughness` and `$lustermetal` do nothing.
 - Without `$lusterarm` the roughness is the alpha of `$basetexture` times `$lusterroughness`, and `$lustermetal` counts for the whole material.
-- `$bumpmap` is optional, but use it. With it the game lights the bumps too, and the material still looks fine for somebody without Luster.
+- `$bumpmap` is optional, but use it. Source then uses radiosity normal mapping on brushes and bumped vertex lighting on models, and the material still looks right without Luster.
 
-## 3. Making the textures
+## 3. Texture packing
 
-Most PBR sites and programs give you a colour, a normal, a roughness, a metal, an occlusion and a height picture. You need two or three textures out of that:
+PBR sources usually come as separate base colour, normal, roughness, metalness, AO and height maps. Pack them into two or three textures:
 
-1. **Colour**: save as it is.
-2. **Normal**: use the **DirectX** version. If you only have the OpenGL one, invert its green channel.
-3. **ARM**: put occlusion into red, roughness into green, metal into blue. Some sites have this ready made, called "ARM" or "ORM". No metal picture? Fill blue with black, or with white if all of it is bare metal. No occlusion? Fill red with white.
-4. **Height**, only for parallax: put it into the alpha of the ARM texture.
+1. **Base colour** (albedo): save as it is.
+2. **Normal**: tangent space, **DirectX** convention (Y-). For OpenGL maps (Y+) invert the green channel.
+3. **ARM**: AO in red, roughness in green, metalness in blue. Some sites have this ready made, called "ARM" or "ORM". Without a metalness map fill blue with black, or with white for bare metal. Without AO fill red with white.
+4. **Height**, only for POM: goes into the alpha of the ARM texture.
 
 Save them as VTF, for example with VTFEdit:
 
@@ -110,31 +111,31 @@ Save them as VTF, for example with VTFEdit:
 Good to know:
 
 - Sizes have to be powers of two: 512, 1024, 2048.
-- A glossiness or smoothness picture is roughness inverted.
-- The colour should have no light and shadow painted into it.
-- Bare metal is bright in the colour texture. Black metal looks broken in every PBR shader.
+- Glossiness and smoothness maps are inverted roughness.
+- Base colour shouldn't have baked lighting in it.
+- For metals, base colour is the F0 reflectance, so it is bright. Black metal is wrong in every PBR shader.
 - When an alpha channel is used, make sure your program doesn't throw away the colour where the alpha is black.
 
-## 4. Parallax depth
+## 4. Parallax occlusion mapping
 
 Needs a height map: in the alpha of `$lusterarm`, or in the alpha of `$luster` when there is no `$lusterarm`.
 
 ```
-"$lusterdepth" "2"          // how deep black lies, in units
+"$lusterdepth" "2"          // POM depth in units, black is the lowest point
 ```
 
-A player is 72 units tall. Start low: 0.3 to 0.5 for metal plates and tiles, 1 to 2 for brick, 2 to 4 for rough stone. If the surface swims when you walk past, it is too deep.
+A player is 72 units tall. Start low: 0.3 to 0.5 for metal plates and tiles, 1 to 2 for brick, 2 to 4 for rough stone. If the surface swims when you walk past, it is too deep. The marching uses 9 to 26 steps, more at grazing angles, and the sun casts self-shadows.
 
-Stretch the height map over the whole range from black to white first, or most of the depth is wasted.
+Normalize the height map to the full 0 to 255 range first, or part of the depth is wasted.
 
 ![Brick](pictures/brick.jpg)
 
-## 5. Glow
+## 5. Emissive
 
 Needs `$lusterarm`.
 
 ```
-"$lusterglow"      "mymodel/body_glow"  // colour. The alpha says how much the tint counts
+"$lusterglow"      "mymodel/body_glow"  // RGB emissive, alpha: tint mask
 "$lusterglowscale" "2"
 "$lusterglowtint"  "[1 .4 .1]"
 "$lusterglowbase"  "1"                  // multiply with the colour of $basetexture
@@ -155,11 +156,11 @@ The scale and the tint can be changed by proxies, so it can flicker or pulse:
 }
 ```
 
-Glow doesn't light up what is around it. Use a light for that.
+Emissive surfaces don't light their surroundings. Use a light for that.
 
 ![Glow](pictures/glow.gif)
 
-## 6. Glass, fences and blended ground
+## 6. Translucent, alpha test and blend materials
 
 **Glass.** `"$luster" "1"` is enough for a `$translucent` pane that is called glass or window, or has the `$surfaceprop` glass. With your own maps it needs `$lusterarm` as well, because the alpha of `$basetexture` already says how clear it is.
 
@@ -174,9 +175,9 @@ Glow doesn't light up what is around it. Use a light for that.
 
 `$lusterarm` isn't used on blended ground. The roughness is the alpha of `$basetexture` and `$basetexture2`.
 
-## 7. Layers: coat, fuzz, film and more
+## 7. OpenPBR layers
 
-Roughness and metal are enough for most things. For the rest there are the layers of [OpenPBR](https://academysoftwarefoundation.github.io/OpenPBR/), the open standard that Blender, MaterialX and others use or are close to. The keys have the same names and mean the same, so numbers from there can be copied.
+Metalness and roughness cover most materials. For the rest there are the layers of [OpenPBR](https://academysoftwarefoundation.github.io/OpenPBR/), the open standard that Blender, MaterialX and others use or are close to. The keys have the same names and mean the same, so numbers from there can be copied.
 
 ![Layers](pictures/layers.gif)
 
@@ -188,68 +189,68 @@ Add them to any material that has `$luster`. This is car paint:
 "$coat_roughness" "0.03"
 ```
 
-**Coat.** Lacquer, varnish, wet ground.
+**Coat.** Clearcoat for lacquer, varnish, wet ground.
 
 | Key | Default | |
 |---|---|---|
 | `$coat_weight` | 0 | how much of it there is |
 | `$coat_roughness` | 0 | |
-| `$coat_color` | `[1 1 1]` | colour of what shines through it |
+| `$coat_color` | `[1 1 1]` | transmittance tint of the coat |
 | `$coat_ior` | 1.6 | higher reflects more. Water is 1.33 |
-| `$coat_darkening` | 1 | what is under a coat looks darker and richer. 0 turns that off |
+| `$coat_darkening` | 1 | darkens and saturates the base under the coat (internal reflection). 0 turns that off |
 
-**Fuzz.** Velvet, felt, dust.
+**Fuzz.** Microfiber sheen (Zeltner et al. 2022) for velvet, felt, dust.
 
 | Key | Default | |
 |---|---|---|
 | `$fuzz_weight` | 0 | |
 | `$fuzz_color` | `[1 1 1]` | |
-| `$fuzz_roughness` | 0.5 | low: only a thin edge |
+| `$fuzz_roughness` | 0.5 | low: narrow lobe at grazing angles |
 
-**The shine itself.**
+**Specular.**
 
 | Key | Default | |
 |---|---|---|
-| `$specular_weight` | 1 | less makes it duller, metal stays as it is |
-| `$specular_color` | `[1 1 1]` | on metal it is the colour near the edge |
-| `$specular_ior` | 1.5 | how strongly it reflects from the front. Water 1.33, diamond 2.4 |
-| `$specular_roughness_anisotropy` | 0 | brushed metal: the shine gets long and narrow |
-| `$lusterangle` | 0 | which way it gets long, in degrees. 0 is along the width of the texture |
+| `$specular_weight` | 1 | scales dielectric F0, no effect on metals |
+| `$specular_color` | `[1 1 1]` | on metals the tint near grazing angles (F82) |
+| `$specular_ior` | 1.5 | index of refraction, sets the dielectric F0. Water 1.33, diamond 2.4 |
+| `$specular_roughness_anisotropy` | 0 | anisotropic GGX, 0 to 1, for brushed metal |
+| `$lusterangle` | 0 | direction of the anisotropy in degrees. 0 is along U |
 
-**Light below the surface.** Wax, jade, leaves, skin. For things that aren't see-through.
+**Subsurface.** Approximated subsurface scattering for wax, jade, leaves, skin. Opaque materials only.
 
 | Key | Default | |
 |---|---|---|
 | `$subsurface_weight` | 0 | |
-| `$subsurface_color` | `[1 1 1]` | colour of the light that comes out, times `$basetexture` |
+| `$subsurface_color` | `[1 1 1]` | scattering colour, multiplied with `$basetexture` |
 
-**Thin film.** Oil, soap, heated metal.
+**Thin film.** Interference (Belcour and Barla 2017) for oil, soap, heated metal.
 
 | Key | Default | |
 |---|---|---|
 | `$thin_film_weight` | 0 | |
-| `$thin_film_thickness` | 0.5 | in micrometres, 0 to 1. This picks the colours |
-| `$thin_film_ior` | 1.4 | 1.2 to 2.6. The further from the material's own, the stronger the colours |
+| `$thin_film_thickness` | 0.5 | in micrometres, 0 to 1. Sets the interference colours |
+| `$thin_film_ior` | 1.4 | 1.2 to 2.6. The larger the difference to the base IOR, the stronger the colours |
 
-**Glass that bends or blurs.** For `$translucent` materials. With your own maps the roughness blurs what is behind it. The alpha of `$basetexture` should be low but not 0, about 0.04 (10 of 255).
+**Transmission.** Screen-space refraction for `$translucent` materials. With a full texture set the roughness gives rough transmission. The alpha of `$basetexture` should be low but not 0, about 0.04 (10 of 255).
 
 | Key | Default | |
 |---|---|---|
 | `$transmission_weight` | 0 | |
 | `$transmission_color` | `[1 1 1]` | |
-| `$lusterthickness` | 4 | how thick it is in units, up to 64. More bends more, 0 doesn't bend |
+| `$lusterthickness` | 4 | thickness in units, up to 64. Scales the refraction offset, 0 is thin-walled |
 
-**Only in some places.** `$lusterlayers` is a map for all of them: red is the coat, green the fuzz, blue the light below the surface (or the glass), alpha how thick the film is. Each one times its key. Save it without sRGB, like the other maps.
+**Layer mask.** `$lusterlayers` is one packed mask: R coat weight, G fuzz weight, B subsurface or transmission weight, A film thickness. Each is multiplied with its key. Save it as linear, like the other data maps.
 
-Pictures of all of them from low to high are in [What every key looks like](KEYS.md), and whole materials in [Recipes](RECIPES.md).
+Renders of all of them are in the [parameter reference](KEYS.md), and whole materials in [Recipes](RECIPES.md).
 
 Colours are linear, as in Blender's number fields. Proxies can change every number, so a floor can get wet slowly. `luster_debug 11` shows where the layers are, and the text lists the numbers of what you look at.
 
-A material with layers costs more than one without, on DirectX 9 about twice as much, because it has to be drawn in two steps there. Each glass that bends also copies the picture once, up to 12 a frame.
+A material with layers costs more than one without, on DirectX 9 about twice as much, because it has to be drawn in two steps there. Every refracting material also copies the framebuffer once, up to 12 times a frame.
 
 The examples `carpaint`, `carbon`, `velvet`, `brushed`, `jade`, `titanium`, `frosted`, `crystal` and `bubble` are in the Material tool.
 
-## 8. Materials that aren't yours (Lua)
+## 8. Lua API
 
 Put this into a clientside file. No VMT is changed.
 
@@ -281,52 +282,52 @@ end)
 | `roughness`, `metal`, `depth` | `$lusterroughness`, `$lustermetal`, `$lusterdepth` |
 | `glow`, `glowscale`, `glowbase` | `$lusterglow`, `$lusterglowscale`, `$lusterglowbase` |
 | `glowtint` | `$lusterglowtint`, as a `Vector` |
-| `coat_weight`, `fuzz_color` and all others from [7](#7-layers-coat-fuzz-film-and-more) | the key with that name. Colours as a `Vector` |
+| `coat_weight`, `fuzz_color` and all others from [7](#7-openpbr-layers) | the key with that name. Colours as a `Vector` |
 | `angle`, `thickness`, `layers` | `$lusterangle`, `$lusterthickness`, `$lusterlayers` |
 
 Later than that, for example from a menu, check `if Luster and Luster.Add then` and call it directly.
 
 To find the name of a material, look at it with `luster_debug 10`.
 
-## 9. All keys
+## 9. VMT keys
 
 | Key | Default | |
 |---|---|---|
 | `$luster` | none | `1`, or your normal map. `0` or nothing: Luster leaves it alone |
-| `$lusterarm` | none | occlusion, roughness, metal, height |
+| `$lusterarm` | none | packed ARM map: AO, roughness, metalness, height |
 | `$luster2` | none | normal map of the second texture on blended ground |
 | `$lusterroughness` | by the kind of surface, or 1 with your own normal map | 0 to 1 |
 | `$lustermetal` | by the kind of surface, or 0 with your own normal map | 0 to 1 |
-| `$lusterdepth` | by the kind of surface, or 0 with your own normal map | strength of the bumps, or depth in units |
-| `$lusterglow` | none | glow map |
+| `$lusterdepth` | by the kind of surface, or 0 with your own normal map | normal strength, or POM depth in units |
+| `$lusterglow` | none | emissive map |
 | `$lusterglowscale` | 1 | |
 | `$lusterglowtint` | `[1 1 1]` | |
 | `$lusterglowbase` | 0 | 1: times the colour of `$basetexture` |
 
-The keys of the layers are in [7](#7-layers-coat-fuzz-film-and-more).
+The keys of the layers are in [7](#7-openpbr-layers).
 
 `$lusterarm`, `$lusterglow` and `$luster2` only count when `$luster` is a texture.
 
-**Shaders it works with:** LightmappedGeneric, VertexLitGeneric, WorldVertexTransition, WorldTwoTextureBlend, Lightmapped_4WayBlend (first texture), LightmappedReflective, UnlitGeneric, UnlitTwoTexture, Teeth. Refract and the eye shaders get a clear shine on top.
+**Shaders it works with:** LightmappedGeneric, VertexLitGeneric, WorldVertexTransition, WorldTwoTextureBlend, Lightmapped_4WayBlend (first texture), LightmappedReflective, UnlitGeneric, UnlitTwoTexture, Teeth. Refract and the eye shaders get specular only.
 
-## 10. For mappers
+## 10. Notes for mappers
 
 - **Place cubemaps.** Reflections come from them. Put an `env_cubemap` into every room and every different area outside, at about eye height, and run `buildcubemaps` in the game after compiling. Without them reflections are wrong or missing.
-- Bigger cubemaps give sharper mirrors: up to 256 wide is used. If they are black, build them again.
+- Cubemap resolution limits how sharp low roughness gets: up to 256 is used. If they are black, build them again.
 - Compile with HDR if you can, and build the cubemaps in HDR as well.
-- Luster reads the map's own light, so good lightmaps matter more than anything else. A smaller lightmap scale helps on surfaces that people see up close.
+- Diffuse lighting is taken from the map's lightmaps, so their quality matters most. Use a smaller lightmap scale on surfaces that are seen up close.
 - Doors, lifts and other brush entities work.
-- Seal the map and use areaportals. Luster leaves out what the game says can't be seen, so good visibility makes it a lot quicker.
+- Seal the map and use areaportals. Luster culls by the game's visibility, so good vis makes it a lot cheaper.
 - Your materials can be packed into the BSP as usual.
 
-## 11. Releasing your addon
+## 11. Shipping your addon
 
 - Add Luster under **Required items** on your Workshop page, so people get it along with yours.
 - Don't put a copy of Luster into your addon. Yours would stay old.
 - Somebody without Luster sees your material with the normal game shader. Nothing turns pink or black.
 - **Servers:** Luster has to be on the server too. Put it into the server's Workshop collection and add `resource.AddWorkshop("3865402876")` on the server, so that players download it.
 
-## 12. When something doesn't work
+## 12. Debugging
 
 Type `luster_debug 10`, look at the thing and read the text. It says what Luster made of the material, or why it left it alone:
 
@@ -336,7 +337,7 @@ Type `luster_debug 10`, look at the thing and read the text. It says what Luster
 | there is no texture ... | the path is wrong. It starts below `materials/` and has no `.vtf` |
 | see-through materials need $lusterarm | add one, or use `"$luster" "1"` |
 | blended ground needs $luster2 as well | add it |
-| Luster can't work with the shader ... | see the list in [9](#9-all-keys) |
+| Luster can't work with the shader ... | see the list in [9](#9-vmt-keys) |
 | it is $no_draw or $additive | those are left alone |
 | does not work on this renderer | the game runs below DirectX 9 |
 
@@ -346,66 +347,82 @@ The other views:
 
 | `luster_debug` | Shows |
 |---|---|
-| 1 | light |
-| 2 | reflections |
-| 3 | highlights |
-| 4 | bumps |
+| 1 | irradiance |
+| 2 | environment reflection (cubemap, SSR) |
+| 3 | specular |
+| 4 | normals |
 | 5 | roughness |
-| 6 | metal |
-| 7 | depth |
-| 8 | what is covered, and how |
-| 9 | the picture before Luster |
-| 10 | only the text |
-| 11 | layers: red coat, green fuzz, blue light below the surface or glass |
+| 6 | metalness |
+| 7 | height |
+| 8 | coverage and shader type |
+| 9 | framebuffer before Luster |
+| 10 | text only |
+| 11 | layer weights: red coat, green fuzz, blue subsurface or transmission |
 | 0 | off |
 
 Common mistakes:
 
 - **Changed a VMT and nothing happens:** save it, wait a few seconds, then `luster_reload`. If a changed texture stays old, restart the game.
-- **The light comes from the wrong side:** the normal map is an OpenGL one. Invert the green channel.
-- **Everything looks wet:** the roughness is too low, or you used a glossiness map.
-- **Metal is black:** the map has no cubemaps, or the colour texture is black where the metal is.
-- **Roughness or bumps look off all over:** the texture was saved as sRGB.
+- **Lighting looks inverted:** the normal map uses the OpenGL convention. Invert the green channel.
+- **Too glossy everywhere:** the roughness is too low, or you used a glossiness map.
+- **Metal is black:** the map has no cubemaps, or base colour is black where metalness is 1.
+- **Roughness or normals are off all over:** the texture was saved as sRGB instead of linear.
 
-## 13. Settings and speed
+## 13. ConVars and performance
 
-In the game: **spawn menu > Options > Visuals > Luster**.
+In the game: **spawn menu > Options > Visuals > Luster**. There are presets at the top, and you can save your own.
 
 | Command | Default | |
 |---|---|---|
 | `luster` | 1 | on or off |
-| `luster_strength` | 1 | reflections, 0 to 2 |
-| `luster_relief` | 1 | bumps and depth, 0 to 2 |
-| `luster_models` | 1 | also on props, people and weapons |
-| `luster_range` | 1200 | how far away models still get it, 200 to 5000 |
-| `luster_cull` | 1 | leave out what is behind walls |
-| `luster_exopbr` | 1 | draw materials made for ExoPBR, from the next map on |
+| `luster_strength` | 1 | specular intensity, 0 to 2 |
+| `luster_relief` | 1 | normal and parallax scale, 0 to 2 |
+| `luster_ssr` | 0 | screen-space reflections, see [14](#14-screen-space-reflections-experimental) |
+| `luster_models` | 1 | render on models: props, NPCs, players, viewmodels |
+| `luster_range` | 1200 | draw distance on models in units, 200 to 5000 |
+| `luster_cull` | 1 | occlusion culling |
+| `luster_exopbr` | 1 | render materials made for ExoPBR, from the next map on |
 | `luster_debug` | 0 | see above |
 | `luster_reload` | | looks at every material again |
+| `luster_measure` | | measures the frame time with and without Luster at your position. Takes 4 seconds, stand still |
 
 What it costs: about 0.5 to 2 ms a frame at 1080p, measured on one PC on a map with 368 Luster materials. A map with nothing marked costs next to nothing. Luster Gallery, where everything you see is marked, takes about 4 to 10 ms, up to 12 on DirectX 9.
 
-Every marked surface is drawn a second time. So mark what people look at, and leave out what is tiny or far away. A shorter `luster_range` is the quickest way to more frames.
+Every marked surface is rendered in an additional pass. Mark what people look at, and leave out what is tiny or far away. Lowering `luster_range` saves the most frame time.
 
-On the first visit to a map its cubemaps are copied to `data/luster/cubemaps`, because the game leaves out the small sizes that rough things need. Only the ones of the last map are kept.
+On the first visit to a map its cubemaps are copied to `data/luster/cubemaps`, because the game drops the small mips that rough materials need. Only the ones of the last map are kept.
 
 It works on the normal DirectX 9 game and on shaderapidx12. Linux and macOS haven't been tried.
 
-## 14. Addons made for ExoPBR
+## 14. Screen-space reflections (experimental)
+
+`luster_ssr 1`, or **spawn menu > Options > Visuals > Luster**. Off by default.
+
+![SSR](pictures/ssr.gif)
+
+The reflection vector is ray marched against the depth buffer and the hit is refined with a binary search. The hit colour is blurred by roughness and distance. SSR fades out towards rough surfaces, at the edges of the screen and where the depth doesn't match, and the parallax-corrected cubemap takes over there.
+
+- With a coat, SSR applies to the coat instead of the base.
+- It is a player setting, there is no VMT key for it. Tune your material with SSR off, so it looks right for everybody.
+- Only what is on screen can be reflected. Thin geometry can be missed, and there is some noise.
+- The cost depends on resolution and on how much of the screen is reflective: check it on your map with `luster_measure`. DX9 also needs a depth pass (`NeedsDepthPass`), so the scene is drawn once more and large maps cost more.
+
+## 15. ExoPBR compatibility
 
 They work, with or without ExoPBR installed, and you don't have to change anything. The flashlight works on them too.
 
 If ExoPBR is installed as well, Luster switches it off and draws its materials. The console says so. `luster_exopbr 0` gives them back to ExoPBR from the next map on.
 
-## 15. What it can't do
+## 16. Limitations
 
 - Water, sky, sprites, particles and other addons' shaders stay as they are, apart from ExoPBR's.
-- Reflections come from cubemaps. They don't show players or props.
-- It adds no new shadows. Light and shadow are the game's own.
-- Each thing gets highlights from the sun, one spotlight and three round lights, the ones that light it most. With layers it is two round lights.
-- No layers on blended ground.
+- Ambient specular comes from static cubemaps. Players and props only show up with [`luster_ssr 1`](#14-screen-space-reflections-experimental).
+- Static `light` and `light_spot` entities only count through the lightmaps and cubemaps, without analytic specular.
+- No additional shadow maps. Shadows are the game's own.
+- Analytic specular per object: the sun, one spotlight and the three strongest point lights. With layers it is two point lights.
+- No OpenPBR layers on blend materials.
 - From OpenPBR these are missing: `base_diffuse_roughness`, `subsurface_radius`, `transmission_depth` and scattering inside glass, dispersion, and an anisotropic coat.
-- Glass bends what is on the screen. What is outside of it can't be seen in the glass.
+- Refraction samples the framebuffer. What is off screen can't be refracted.
 
 ## Help
 
