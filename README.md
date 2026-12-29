@@ -4,7 +4,9 @@ PBR materials for Garry's Mod: roughness, metal, parallax depth, occlusion and g
 
 Luster is a framework. It changes nothing by itself: a material gets it when you mark it.
 
-![Off and on](pictures/barrel.jpg)
+![Off and on](pictures/hero.gif)
+
+The quickest way to see what it can do is [Luster Gallery](https://steamcommunity.com/sharedfiles/filedetails/?id=3865641931), a map with 174 materials. Look at one to read its keys, press **R** to change them with sliders, and copy them into your own VMT.
 
 **Contents**
 
@@ -149,7 +151,7 @@ The scale and the tint can be changed by proxies, so it can flicker or pulse:
 
 Glow doesn't light up what is around it. Use a light for that.
 
-![Glow](pictures/glow.jpg)
+![Glow](pictures/glow.gif)
 
 ## 6. Glass, fences and blended ground
 
@@ -169,6 +171,8 @@ Glow doesn't light up what is around it. Use a light for that.
 ## 7. Layers: coat, fuzz, film and more
 
 Roughness and metal are enough for most things. For the rest there are the layers of [OpenPBR](https://academysoftwarefoundation.github.io/OpenPBR/), the open standard that Blender, MaterialX and others use or are close to. The keys have the same names and mean the same, so numbers from there can be copied.
+
+![Layers](pictures/layers.gif)
 
 Add them to any material that has `$luster`. This is car paint:
 
@@ -300,9 +304,11 @@ The keys of the layers are in [7](#7-layers-coat-fuzz-film-and-more).
 ## 10. For mappers
 
 - **Place cubemaps.** Reflections come from them. Put an `env_cubemap` into every room and every different area outside, at about eye height, and run `buildcubemaps` in the game after compiling. Without them reflections are wrong or missing.
+- Bigger cubemaps give sharper mirrors: up to 256 wide is used. If they are black, build them again.
 - Compile with HDR if you can, and build the cubemaps in HDR as well.
 - Luster reads the map's own light, so good lightmaps matter more than anything else. A smaller lightmap scale helps on surfaces that people see up close.
 - Doors, lifts and other brush entities work.
+- Seal the map and use areaportals. Luster leaves out what the game says can't be seen, so good visibility makes it a lot quicker.
 - Your materials can be packed into the BSP as usual.
 
 ## 11. Releasing your addon
@@ -325,6 +331,8 @@ Type `luster_debug 10`, look at the thing and read the text. It says what Luster
 | Luster can't work with the shader ... | see the list in [9](#9-all-keys) |
 | it is $no_draw or $additive | those are left alone |
 | does not work on this renderer | the game runs below DirectX 9 |
+
+![Views](pictures/views.gif)
 
 The other views:
 
@@ -362,13 +370,16 @@ In the game: **spawn menu > Options > Visuals > Luster**.
 | `luster_relief` | 1 | bumps and depth, 0 to 2 |
 | `luster_models` | 1 | also on props, people and weapons |
 | `luster_range` | 1200 | how far away models still get it, 200 to 5000 |
+| `luster_cull` | 1 | leave out what is behind walls |
 | `luster_exopbr` | 1 | draw materials made for ExoPBR, from the next map on |
 | `luster_debug` | 0 | see above |
 | `luster_reload` | | looks at every material again |
 
-What it costs: about 0.5 to 2 ms a frame at 1080p, measured on one PC on a map with 368 Luster materials. A map with nothing marked costs next to nothing.
+What it costs: about 0.5 to 2 ms a frame at 1080p, measured on one PC on a map with 368 Luster materials. A map with nothing marked costs next to nothing. Luster Gallery, where everything you see is marked, takes about 4 to 10 ms, up to 12 on DirectX 9.
 
 Every marked surface is drawn a second time. So mark what people look at, and leave out what is tiny or far away. A shorter `luster_range` is the quickest way to more frames.
+
+On the first visit to a map its cubemaps are copied to `data/luster/cubemaps`, because the game leaves out the small sizes that rough things need. Only the ones of the last map are kept.
 
 It works on the normal DirectX 9 game and on shaderapidx12. Linux and macOS haven't been tried.
 
@@ -383,7 +394,7 @@ If ExoPBR is installed as well, Luster switches it off and draws its materials. 
 - Water, sky, sprites, particles and other addons' shaders stay as they are, apart from ExoPBR's.
 - Reflections come from cubemaps. They don't show players or props.
 - It adds no new shadows. Light and shadow are the game's own.
-- Of all lamps from the lamp tool, only the nearest one gives a highlight. Your own flashlight comes first. From lights made in Lua it is the nearest three, or two on a material with layers.
+- Each thing gets highlights from the sun, one spotlight and three round lights, the ones that light it most. With layers it is two round lights.
 - No layers on blended ground.
 - From OpenPBR these are missing: `base_diffuse_roughness`, `subsurface_radius`, `transmission_depth` and scattering inside glass, dispersion, and an anisotropic coat.
 - Glass bends what is on the screen. What is outside of it can't be seen in the glass.
