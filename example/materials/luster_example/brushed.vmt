@@ -1,0 +1,8 @@
+"VertexLitGeneric"
+{
+	"$basetexture" "luster_example/brushed"
+	"$luster" "luster_example/brushed_n"
+	"$lustermetal" "1"
+	"$specular_roughness_anisotropy" "0.9"
+	"$specular_color" "[.95 .97 1]"
+}

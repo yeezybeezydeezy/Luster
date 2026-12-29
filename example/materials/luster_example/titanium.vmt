@@ -1,0 +1,10 @@
+"VertexLitGeneric"
+{
+	"$basetexture" "luster_example/titanium"
+	"$luster" "luster_example/brushed_n"
+	"$lustermetal" "1"
+	"$thin_film_weight" "1"
+	"$thin_film_thickness" "0.16"
+	"$thin_film_ior" "2.4"
+	"$lusterlayers" "luster_example/titanium_layers"
+}

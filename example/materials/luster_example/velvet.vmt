@@ -1,0 +1,8 @@
+"VertexLitGeneric"
+{
+	"$basetexture" "luster_example/velvet"
+	"$luster" "luster_example/velvet_n"
+	"$fuzz_weight" "1"
+	"$fuzz_color" "[.80 .16 .26]"
+	"$fuzz_roughness" "0.35"
+}

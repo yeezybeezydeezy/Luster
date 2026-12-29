@@ -1,0 +1,8 @@
+"VertexLitGeneric"
+{
+	"$basetexture" "luster_example/carpaint"
+	"$luster" "luster_example/carpaint_n"
+	"$lustermetal" "0.6"
+	"$coat_weight" "1"
+	"$coat_roughness" "0.03"
+}

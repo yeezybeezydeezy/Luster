@@ -1,0 +1,11 @@
+"VertexLitGeneric"
+{
+	"$basetexture" "luster_example/clear"
+	"$luster" "luster_example/smooth_n"
+	"$lusterarm" "luster_example/clear_arm"
+	"$translucent" "1"
+	"$specular_ior" "1.33"
+	"$thin_film_weight" "1"
+	"$thin_film_thickness" "0.42"
+	"$thin_film_ior" "1.8"
+}

@@ -1,0 +1,9 @@
+"VertexLitGeneric"
+{
+	"$basetexture" "luster_example/clear"
+	"$luster" "luster_example/smooth_n"
+	"$lusterarm" "luster_example/clear_arm"
+	"$translucent" "1"
+	"$transmission_weight" "1"
+	"$lusterthickness" "16"
+}

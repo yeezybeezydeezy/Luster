@@ -1,0 +1,8 @@
+"VertexLitGeneric"
+{
+	"$basetexture" "luster_example/carbon"
+	"$luster" "luster_example/carbon_n"
+	"$lustermetal" "0.3"
+	"$coat_weight" "1"
+	"$coat_roughness" "0.02"
+}

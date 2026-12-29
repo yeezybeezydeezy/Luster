@@ -1,6 +1,6 @@
 # Luster
 
-PBR materials for Garry's Mod: roughness, metal, parallax depth, occlusion and glow. On maps, props, people, weapons and glass. Players only subscribe [on the Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3865402876), there is nothing else to install.
+PBR materials for Garry's Mod: roughness, metal, parallax depth, occlusion and glow, and the layers of OpenPBR: clear coat, fuzz, brushed metal, light below the surface, thin films and glass that bends. On maps, props, people, weapons and glass. Players only subscribe [on the Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3865402876), there is nothing else to install.
 
 Luster is a framework. It changes nothing by itself: a material gets it when you mark it.
 
@@ -14,14 +14,15 @@ Luster is a framework. It changes nothing by itself: a material gets it when you
 4. [Parallax depth](#4-parallax-depth)
 5. [Glow](#5-glow)
 6. [Glass, fences and blended ground](#6-glass-fences-and-blended-ground)
-7. [Materials that aren't yours (Lua)](#7-materials-that-arent-yours-lua)
-8. [All keys](#8-all-keys)
-9. [For mappers](#9-for-mappers)
-10. [Releasing your addon](#10-releasing-your-addon)
-11. [When something doesn't work](#11-when-something-doesnt-work)
-12. [Settings and speed](#12-settings-and-speed)
-13. [Addons made for ExoPBR](#13-addons-made-for-exopbr)
-14. [What it can't do](#14-what-it-cant-do)
+7. [Layers: coat, fuzz, film and more](#7-layers-coat-fuzz-film-and-more)
+8. [Materials that aren't yours (Lua)](#8-materials-that-arent-yours-lua)
+9. [All keys](#9-all-keys)
+10. [For mappers](#10-for-mappers)
+11. [Releasing your addon](#11-releasing-your-addon)
+12. [When something doesn't work](#12-when-something-doesnt-work)
+13. [Settings and speed](#13-settings-and-speed)
+14. [Addons made for ExoPBR](#14-addons-made-for-exopbr)
+15. [What it can't do](#15-what-it-cant-do)
 
 The `example` folder has materials for every case below. They come with Luster: look in **spawn menu > Luster** and in the **Material tool** under `luster_example`.
 
@@ -165,7 +166,78 @@ Glow doesn't light up what is around it. Use a light for that.
 
 `$lusterarm` isn't used on blended ground. The roughness is the alpha of `$basetexture` and `$basetexture2`.
 
-## 7. Materials that aren't yours (Lua)
+## 7. Layers: coat, fuzz, film and more
+
+Roughness and metal are enough for most things. For the rest there are the layers of [OpenPBR](https://academysoftwarefoundation.github.io/OpenPBR/), the open standard that Blender, MaterialX and others use or are close to. The keys have the same names and mean the same, so numbers from there can be copied.
+
+Add them to any material that has `$luster`. This is car paint:
+
+```
+"$lustermetal" "0.6"
+"$coat_weight" "1"
+"$coat_roughness" "0.03"
+```
+
+**Coat.** Lacquer, varnish, wet ground.
+
+| Key | Default | |
+|---|---|---|
+| `$coat_weight` | 0 | how much of it there is |
+| `$coat_roughness` | 0 | |
+| `$coat_color` | `[1 1 1]` | colour of what shines through it |
+| `$coat_ior` | 1.6 | higher reflects more. Water is 1.33 |
+| `$coat_darkening` | 1 | what is under a coat looks darker and richer. 0 turns that off |
+
+**Fuzz.** Velvet, felt, dust.
+
+| Key | Default | |
+|---|---|---|
+| `$fuzz_weight` | 0 | |
+| `$fuzz_color` | `[1 1 1]` | |
+| `$fuzz_roughness` | 0.5 | low: only a thin edge |
+
+**The shine itself.**
+
+| Key | Default | |
+|---|---|---|
+| `$specular_weight` | 1 | less makes it duller, metal stays as it is |
+| `$specular_color` | `[1 1 1]` | on metal it is the colour near the edge |
+| `$specular_ior` | 1.5 | how strongly it reflects from the front. Water 1.33, diamond 2.4 |
+| `$specular_roughness_anisotropy` | 0 | brushed metal: the shine gets long and narrow |
+| `$lusterangle` | 0 | which way it gets long, in degrees. 0 is along the width of the texture |
+
+**Light below the surface.** Wax, jade, leaves, skin. For things that aren't see-through.
+
+| Key | Default | |
+|---|---|---|
+| `$subsurface_weight` | 0 | |
+| `$subsurface_color` | `[1 1 1]` | colour of the light that comes out, times `$basetexture` |
+
+**Thin film.** Oil, soap, heated metal.
+
+| Key | Default | |
+|---|---|---|
+| `$thin_film_weight` | 0 | |
+| `$thin_film_thickness` | 0.5 | in micrometres, 0 to 1. This picks the colours |
+| `$thin_film_ior` | 1.4 | 1.2 to 2.6. The further from the material's own, the stronger the colours |
+
+**Glass that bends or blurs.** For `$translucent` materials. With your own maps the roughness blurs what is behind it. The alpha of `$basetexture` should be low but not 0, about 0.04 (10 of 255).
+
+| Key | Default | |
+|---|---|---|
+| `$transmission_weight` | 0 | |
+| `$transmission_color` | `[1 1 1]` | |
+| `$lusterthickness` | 4 | how thick it is in units, up to 64. More bends more, 0 doesn't bend |
+
+**Only in some places.** `$lusterlayers` is a map for all of them: red is the coat, green the fuzz, blue the light below the surface (or the glass), alpha how thick the film is. Each one times its key. Save it without sRGB, like the other maps.
+
+Colours are linear, as in Blender's number fields. Proxies can change every number, so a floor can get wet slowly. `luster_debug 11` shows where the layers are, and the text lists the numbers of what you look at.
+
+A material with layers costs more than one without, on DirectX 9 about twice as much, because it has to be drawn in two steps there. Each glass that bends also copies the picture once, up to 12 a frame.
+
+The examples `carpaint`, `carbon`, `velvet`, `brushed`, `jade`, `titanium`, `frosted`, `crystal` and `bubble` are in the Material tool.
+
+## 8. Materials that aren't yours (Lua)
 
 Put this into a clientside file. No VMT is changed.
 
@@ -197,12 +269,14 @@ end)
 | `roughness`, `metal`, `depth` | `$lusterroughness`, `$lustermetal`, `$lusterdepth` |
 | `glow`, `glowscale`, `glowbase` | `$lusterglow`, `$lusterglowscale`, `$lusterglowbase` |
 | `glowtint` | `$lusterglowtint`, as a `Vector` |
+| `coat_weight`, `fuzz_color` and all others from [7](#7-layers-coat-fuzz-film-and-more) | the key with that name. Colours as a `Vector` |
+| `angle`, `thickness`, `layers` | `$lusterangle`, `$lusterthickness`, `$lusterlayers` |
 
 Later than that, for example from a menu, check `if Luster and Luster.Add then` and call it directly.
 
 To find the name of a material, look at it with `luster_debug 10`.
 
-## 8. All keys
+## 9. All keys
 
 | Key | Default | |
 |---|---|---|
@@ -217,11 +291,13 @@ To find the name of a material, look at it with `luster_debug 10`.
 | `$lusterglowtint` | `[1 1 1]` | |
 | `$lusterglowbase` | 0 | 1: times the colour of `$basetexture` |
 
+The keys of the layers are in [7](#7-layers-coat-fuzz-film-and-more).
+
 `$lusterarm`, `$lusterglow` and `$luster2` only count when `$luster` is a texture.
 
 **Shaders it works with:** LightmappedGeneric, VertexLitGeneric, WorldVertexTransition, WorldTwoTextureBlend, Lightmapped_4WayBlend (first texture), LightmappedReflective, UnlitGeneric, UnlitTwoTexture, Teeth. Refract and the eye shaders get a clear shine on top.
 
-## 9. For mappers
+## 10. For mappers
 
 - **Place cubemaps.** Reflections come from them. Put an `env_cubemap` into every room and every different area outside, at about eye height, and run `buildcubemaps` in the game after compiling. Without them reflections are wrong or missing.
 - Compile with HDR if you can, and build the cubemaps in HDR as well.
@@ -229,14 +305,14 @@ To find the name of a material, look at it with `luster_debug 10`.
 - Doors, lifts and other brush entities work.
 - Your materials can be packed into the BSP as usual.
 
-## 10. Releasing your addon
+## 11. Releasing your addon
 
 - Add Luster under **Required items** on your Workshop page, so people get it along with yours.
 - Don't put a copy of Luster into your addon. Yours would stay old.
 - Somebody without Luster sees your material with the normal game shader. Nothing turns pink or black.
 - **Servers:** Luster has to be on the server too. Put it into the server's Workshop collection and add `resource.AddWorkshop("3865402876")` on the server, so that players download it.
 
-## 11. When something doesn't work
+## 12. When something doesn't work
 
 Type `luster_debug 10`, look at the thing and read the text. It says what Luster made of the material, or why it left it alone:
 
@@ -246,7 +322,7 @@ Type `luster_debug 10`, look at the thing and read the text. It says what Luster
 | there is no texture ... | the path is wrong. It starts below `materials/` and has no `.vtf` |
 | see-through materials need $lusterarm | add one, or use `"$luster" "1"` |
 | blended ground needs $luster2 as well | add it |
-| Luster can't work with the shader ... | see the list in [8](#8-all-keys) |
+| Luster can't work with the shader ... | see the list in [9](#9-all-keys) |
 | it is $no_draw or $additive | those are left alone |
 | does not work on this renderer | the game runs below DirectX 9 |
 
@@ -264,6 +340,7 @@ The other views:
 | 8 | what is covered, and how |
 | 9 | the picture before Luster |
 | 10 | only the text |
+| 11 | layers: red coat, green fuzz, blue light below the surface or glass |
 | 0 | off |
 
 Common mistakes:
@@ -274,7 +351,7 @@ Common mistakes:
 - **Metal is black:** the map has no cubemaps, or the colour texture is black where the metal is.
 - **Roughness or bumps look off all over:** the texture was saved as sRGB.
 
-## 12. Settings and speed
+## 13. Settings and speed
 
 In the game: **spawn menu > Options > Visuals > Luster**.
 
@@ -295,21 +372,24 @@ Every marked surface is drawn a second time. So mark what people look at, and le
 
 It works on the normal DirectX 9 game and on shaderapidx12. Linux and macOS haven't been tried.
 
-## 13. Addons made for ExoPBR
+## 14. Addons made for ExoPBR
 
 They work, with or without ExoPBR installed, and you don't have to change anything. The flashlight works on them too.
 
 If ExoPBR is installed as well, Luster switches it off and draws its materials. The console says so. `luster_exopbr 0` gives them back to ExoPBR from the next map on.
 
-## 14. What it can't do
+## 15. What it can't do
 
 - Water, sky, sprites, particles and other addons' shaders stay as they are, apart from ExoPBR's.
 - Reflections come from cubemaps. They don't show players or props.
 - It adds no new shadows. Light and shadow are the game's own.
-- Of all lamps from the lamp tool, only the nearest one gives a highlight. Your own flashlight comes first. From lights made in Lua it is the nearest three.
+- Of all lamps from the lamp tool, only the nearest one gives a highlight. Your own flashlight comes first. From lights made in Lua it is the nearest three, or two on a material with layers.
+- No layers on blended ground.
+- From OpenPBR these are missing: `base_diffuse_roughness`, `subsurface_radius`, `transmission_depth` and scattering inside glass, dispersion, and an anisotropic coat.
+- Glass bends what is on the screen. What is outside of it can't be seen in the glass.
 
 ## Help
 
 Questions, bugs and things you made: [Wellby Home Products on Discord](https://discord.gg/NJQppy68Z9).
 
-The examples are made from [Poly Haven](https://polyhaven.com) assets (CC0).
+The examples are made from [Poly Haven](https://polyhaven.com) assets (CC0). The layers follow [OpenPBR](https://github.com/AcademySoftwareFoundation/OpenPBR), the fuzz uses the fits from [MaterialX](https://github.com/AcademySoftwareFoundation/MaterialX) (both Apache 2.0), and [Remix Plus](https://github.com/RemixPlus/remix-plus) was the inspiration.

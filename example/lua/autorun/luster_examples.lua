@@ -1,6 +1,6 @@
--- Examples: three props in the spawn menu and five materials in the Material tool
+-- Examples: three props in the spawn menu and fourteen materials in the Material tool
 AddCSLuaFile()
-for _, n in ipairs({ "simple", "brick", "plate", "glow", "glass" }) do list.Add("OverrideMaterials", "luster_example/" .. n) end
+for _, n in ipairs({ "simple", "brick", "plate", "glow", "glass", "carpaint", "carbon", "velvet", "brushed", "jade", "titanium", "frosted", "crystal", "bubble" }) do list.Add("OverrideMaterials", "luster_example/" .. n) end
 if SERVER then return end
 hook.Add("PopulatePropMenu", "Luster", function()
     local t = {}

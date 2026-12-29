@@ -1,0 +1,9 @@
+"VertexLitGeneric"
+{
+	"$basetexture" "luster_example/jade"
+	"$luster" "luster_example/smooth_n"
+	"$subsurface_weight" "1"
+	"$subsurface_color" "[.75 1 .6]"
+	"$coat_weight" "0.5"
+	"$coat_roughness" "0.12"
+}
