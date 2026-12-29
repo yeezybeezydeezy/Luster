@@ -1,0 +1,11 @@
+"LightmappedGeneric"
+{
+	"$surfaceprop" "wood"
+	"$basetexture" "luster_library/parquet"
+	"$bumpmap" "luster_library/parquet_n"
+	"$luster" "luster_library/parquet_n"
+	"$lusterarm" "luster_library/parquet_arm"
+	"$lusterdepth" "0.2"
+	"$coat_weight" "0.8"
+	"$coat_roughness" "0.12"
+}

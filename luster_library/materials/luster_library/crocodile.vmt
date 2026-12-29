@@ -1,0 +1,10 @@
+"VertexLitGeneric"
+{
+	"$basetexture" "luster_library/crocodile"
+	"$luster" "luster_library/crocodile_n"
+	"$bumpmap" "luster_library/crocodile_n"
+	"$lustermetal" "0"
+	"$lusterroughness" "0.46"
+	"$coat_weight" "0.4"
+	"$coat_roughness" "0.22"
+}

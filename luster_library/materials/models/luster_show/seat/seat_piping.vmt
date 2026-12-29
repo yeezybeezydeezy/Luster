@@ -1,0 +1,10 @@
+"VertexLitGeneric"
+{
+	"$basetexture" "models/luster_show/c_piping"
+	"$luster" "models/luster_show/flat_n"
+	"$lusterroughness" "0.9"
+	"$lustermetal" "0"
+	"$lusterdepth" "0"
+	"$fuzz_weight" "0.6"
+	"$fuzz_color" "[.5 .14 .14]"
+}

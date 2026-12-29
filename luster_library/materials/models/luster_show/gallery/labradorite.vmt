@@ -1,0 +1,13 @@
+"VertexLitGeneric"
+{
+	"$basetexture" "luster_library/labradorite"
+	"$luster" "luster_library/labradorite_n"
+	"$bumpmap" "luster_library/labradorite_n"
+	"$lusterarm" "luster_library/labradorite_arm"
+	"$lusterlayers" "luster_library/labradorite_layers"
+	"$thin_film_weight" "1"
+	"$thin_film_thickness" "0.42"
+	"$thin_film_ior" "2.3"
+	"$coat_weight" "1"
+	"$coat_roughness" "0.03"
+}

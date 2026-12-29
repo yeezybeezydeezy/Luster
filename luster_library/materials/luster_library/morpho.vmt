@@ -1,0 +1,11 @@
+"VertexLitGeneric"
+{
+	"$basetexture" "luster_library/morpho"
+	"$luster" "luster_library/morpho_n"
+	"$bumpmap" "luster_library/morpho_n"
+	"$lustermetal" "0.8"
+	"$lusterroughness" "0.34"
+	"$thin_film_weight" "0.8"
+	"$thin_film_thickness" "0.24"
+	"$thin_film_ior" "2.3"
+}

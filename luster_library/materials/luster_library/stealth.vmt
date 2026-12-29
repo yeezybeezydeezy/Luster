@@ -1,0 +1,10 @@
+"VertexLitGeneric"
+{
+	"$surfaceprop" "metal"
+	"$basetexture" "luster_library/stealth"
+	"$luster" "luster_library/stealth_n"
+	"$bumpmap" "luster_library/stealth_n"
+	"$lustermetal" "0"
+	"$lusterroughness" "0.72"
+	"$specular_weight" "0.6"
+}

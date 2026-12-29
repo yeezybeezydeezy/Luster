@@ -1,0 +1,12 @@
+"VertexLitGeneric"
+{
+	"$basetexture" "models/luster_show/wax_drip"
+	"$bumpmap" "models/luster_show/wax_drip_n"
+	"$luster" "models/luster_show/wax_drip_n"
+	"$lustermetal" "0"
+	"$lusterdepth" "0"
+	"$subsurface_weight" "1"
+	"$subsurface_color" "[1 .74 .42]"
+	"$coat_weight" "0.3"
+	"$coat_roughness" "0.3"
+}

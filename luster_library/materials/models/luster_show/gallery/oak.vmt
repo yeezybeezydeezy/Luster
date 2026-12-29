@@ -1,0 +1,10 @@
+"VertexLitGeneric"
+{
+	"$surfaceprop" "wood"
+	"$basetexture" "luster_library/oak"
+	"$luster" "luster_library/oak_n"
+	"$bumpmap" "luster_library/oak_n"
+	"$lustermetal" "0"
+	"$lusterroughness" "0.52"
+	"$specular_weight" "0.8"
+}

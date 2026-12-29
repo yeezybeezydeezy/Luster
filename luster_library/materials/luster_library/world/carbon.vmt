@@ -1,0 +1,11 @@
+"LightmappedGeneric"
+{
+	"$surfaceprop" "tile"
+	"$basetexture" "luster_library/carbon"
+	"$luster" "luster_library/carbon_n"
+	"$bumpmap" "luster_library/carbon_n"
+	"$lustermetal" "0.3"
+	"$lusterroughness" "0.38"
+	"$coat_weight" "1"
+	"$coat_roughness" "0.03"
+}

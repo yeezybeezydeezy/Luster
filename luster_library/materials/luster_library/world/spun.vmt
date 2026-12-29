@@ -1,0 +1,10 @@
+"LightmappedGeneric"
+{
+	"$surfaceprop" "metal"
+	"$basetexture" "luster_library/spun"
+	"$luster" "luster_library/spun_n"
+	"$bumpmap" "luster_library/spun_n"
+	"$lustermetal" "1"
+	"$specular_roughness_anisotropy" "0.95"
+	"$lusterangle" "90"
+}

@@ -1,0 +1,11 @@
+"VertexLitGeneric"
+{
+	"$basetexture" "luster_library/alabaster"
+	"$luster" "luster_library/flat_n"
+	"$lustermetal" "0"
+	"$lusterroughness" "0.3"
+	"$subsurface_weight" "1"
+	"$subsurface_color" "[1 0.7 0.38]"
+	"$coat_weight" "0.4"
+	"$coat_roughness" "0.1"
+}

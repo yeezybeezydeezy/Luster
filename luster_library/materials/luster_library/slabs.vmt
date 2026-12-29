@@ -1,0 +1,11 @@
+"VertexLitGeneric"
+{
+	"$surfaceprop" "concrete"
+	"$basetexture" "luster_library/slabs"
+	"$bumpmap" "luster_library/slabs_n"
+	"$luster" "luster_library/slabs_n"
+	"$lusterarm" "luster_library/slabs_arm"
+	"$lusterdepth" "0.6"
+	"$coat_weight" "0.3"
+	"$coat_roughness" "0.34"
+}

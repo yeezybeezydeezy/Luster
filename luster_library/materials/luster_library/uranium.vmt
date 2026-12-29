@@ -1,0 +1,13 @@
+"VertexLitGeneric"
+{
+	"$surfaceprop" "glass"
+	"$basetexture" "luster_library/uranium"
+	"$luster" "luster_library/flat_n"
+	"$lusterarm" "luster_library/uranium_arm"
+	"$lusterglow" "luster_library/uranium_glow"
+	"$translucent" "1"
+	"$transmission_color" "[0.5 1 0.22]"
+	"$lusterthickness" "16"
+	"$lusterglowscale" "0.14"
+	"$transmission_weight" "1"
+}

@@ -1,0 +1,22 @@
+"LightmappedGeneric"
+{
+	"$surfaceprop" "metal"
+	"$basetexture" "luster_library/circuit"
+	"$luster" "luster_library/circuit_n"
+	"$bumpmap" "luster_library/circuit_n"
+	"$lusterarm" "luster_library/circuit_arm"
+	"$lusterglow" "luster_library/circuit_glow"
+	"$lusterglowscale" "1"
+	"$coat_weight" "0.8"
+	"$coat_roughness" "0.05"
+	"Proxies"
+	{
+		"Sine"
+		{
+			"resultvar" "$lusterglowscale"
+			"sinemin" "0.05"
+			"sinemax" "1.3"
+			"sineperiod" "2.4"
+		}
+	}
+}

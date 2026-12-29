@@ -1,0 +1,12 @@
+"LightmappedGeneric"
+{
+	"$basetexture" "luster_library/jelly"
+	"$luster" "luster_library/jelly_n"
+	"$bumpmap" "luster_library/jelly_n"
+	"$lustermetal" "0"
+	"$lusterroughness" "0.1"
+	"$subsurface_weight" "1"
+	"$subsurface_color" "[1 0.08 0.16]"
+	"$coat_weight" "1"
+	"$coat_roughness" "0.03"
+}

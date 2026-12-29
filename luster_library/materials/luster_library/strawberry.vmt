@@ -1,0 +1,12 @@
+"VertexLitGeneric"
+{
+	"$basetexture" "luster_library/strawberry"
+	"$luster" "luster_library/strawberry_n"
+	"$bumpmap" "luster_library/strawberry_n"
+	"$lustermetal" "0"
+	"$lusterroughness" "0.3"
+	"$subsurface_weight" "0.7"
+	"$subsurface_color" "[1 0.22 0.14]"
+	"$coat_weight" "0.8"
+	"$coat_roughness" "0.08"
+}

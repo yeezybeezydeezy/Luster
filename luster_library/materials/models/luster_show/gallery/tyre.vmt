@@ -1,0 +1,9 @@
+"VertexLitGeneric"
+{
+	"$surfaceprop" "rubber"
+	"$basetexture" "luster_library/tyre"
+	"$luster" "luster_library/tyre_n"
+	"$bumpmap" "luster_library/tyre_n"
+	"$lustermetal" "0"
+	"$lusterroughness" "0.72"
+}

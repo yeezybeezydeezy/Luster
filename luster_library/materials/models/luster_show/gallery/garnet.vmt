@@ -1,0 +1,12 @@
+"VertexLitGeneric"
+{
+	"$surfaceprop" "glass"
+	"$basetexture" "luster_library/garnet"
+	"$luster" "luster_library/flat_n"
+	"$lusterarm" "luster_library/garnet_arm"
+	"$translucent" "1"
+	"$specular_ior" "1.75"
+	"$transmission_color" "[0.75 0.04 0.06]"
+	"$lusterthickness" "32"
+	"$transmission_weight" "1"
+}

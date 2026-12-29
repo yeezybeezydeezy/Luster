@@ -1,0 +1,13 @@
+"VertexLitGeneric"
+{
+	"$surfaceprop" "carpet"
+	"$basetexture" "luster_library/shotsilk"
+	"$luster" "luster_library/shotsilk_n"
+	"$bumpmap" "luster_library/shotsilk_n"
+	"$lustermetal" "0.3"
+	"$lusterroughness" "0.34"
+	"$specular_roughness_anisotropy" "0.7"
+	"$fuzz_weight" "1"
+	"$fuzz_color" "[0.02 0.5 0.42]"
+	"$fuzz_roughness" "0.6"
+}

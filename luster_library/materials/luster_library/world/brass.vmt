@@ -1,0 +1,9 @@
+"LightmappedGeneric"
+{
+	"$surfaceprop" "metal"
+	"$basetexture" "luster_library/brass"
+	"$bumpmap" "luster_library/brass_n"
+	"$luster" "luster_library/brass_n"
+	"$lusterarm" "luster_library/brass_arm"
+	"$lusterdepth" "0"
+}

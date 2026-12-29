@@ -1,0 +1,11 @@
+"LightmappedGeneric"
+{
+	"$surfaceprop" "tile"
+	"$basetexture" "luster_library/granite"
+	"$bumpmap" "luster_library/granite_n"
+	"$luster" "luster_library/granite_n"
+	"$lusterarm" "luster_library/granite_arm"
+	"$lusterdepth" "0.3"
+	"$coat_weight" "0.8"
+	"$coat_roughness" "0.05"
+}

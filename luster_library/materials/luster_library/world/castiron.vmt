@@ -1,0 +1,9 @@
+"LightmappedGeneric"
+{
+	"$surfaceprop" "metal"
+	"$basetexture" "luster_library/castiron"
+	"$luster" "luster_library/castiron_n"
+	"$bumpmap" "luster_library/castiron_n"
+	"$lustermetal" "0.8"
+	"$lusterroughness" "0.58"
+}

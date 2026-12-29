@@ -1,0 +1,10 @@
+"VertexLitGeneric"
+{
+	"$basetexture" "luster_library/galaxy"
+	"$luster" "luster_library/flat_n"
+	"$lusterarm" "luster_library/galaxy_arm"
+	"$lusterglow" "luster_library/galaxy_glow"
+	"$lusterglowscale" "1.1"
+	"$coat_weight" "1"
+	"$coat_roughness" "0.03"
+}

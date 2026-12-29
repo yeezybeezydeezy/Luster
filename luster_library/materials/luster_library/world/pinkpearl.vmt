@@ -1,0 +1,14 @@
+"LightmappedGeneric"
+{
+	"$basetexture" "luster_library/pinkpearl"
+	"$luster" "luster_library/flat_n"
+	"$lustermetal" "0"
+	"$lusterroughness" "0.26"
+	"$thin_film_weight" "0.6"
+	"$thin_film_thickness" "0.4"
+	"$thin_film_ior" "1.9"
+	"$subsurface_weight" "0.6"
+	"$subsurface_color" "[1 0.8 0.76]"
+	"$coat_weight" "0.8"
+	"$coat_roughness" "0.1"
+}

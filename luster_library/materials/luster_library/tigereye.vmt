@@ -1,0 +1,13 @@
+"VertexLitGeneric"
+{
+	"$surfaceprop" "tile"
+	"$basetexture" "luster_library/tigereye"
+	"$luster" "luster_library/tigereye_n"
+	"$bumpmap" "luster_library/tigereye_n"
+	"$lustermetal" "0.55"
+	"$lusterroughness" "0.34"
+	"$specular_roughness_anisotropy" "0.95"
+	"$lusterangle" "90"
+	"$coat_weight" "1"
+	"$coat_roughness" "0.03"
+}

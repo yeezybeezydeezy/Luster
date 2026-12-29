@@ -1,0 +1,9 @@
+"LightmappedGeneric"
+{
+	"$surfaceprop" "carpet"
+	"$basetexture" "luster_library/sequins"
+	"$luster" "luster_library/sequins_n"
+	"$bumpmap" "luster_library/sequins_n"
+	"$lustermetal" "1"
+	"$lusterroughness" "0.16"
+}

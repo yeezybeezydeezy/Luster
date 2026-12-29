@@ -1,0 +1,10 @@
+"VertexLitGeneric"
+{
+	"$basetexture" "models/luster_show/hide"
+	"$bumpmap" "models/luster_show/hide_n"
+	"$luster" "models/luster_show/hide_n"
+	"$lusterarm" "models/luster_show/hide_arm"
+	"$lusterdepth" "0"
+	"$coat_weight" "0.25"
+	"$coat_roughness" "0.35"
+}

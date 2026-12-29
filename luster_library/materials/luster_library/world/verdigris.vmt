@@ -1,0 +1,8 @@
+"LightmappedGeneric"
+{
+	"$surfaceprop" "metal"
+	"$basetexture" "luster_library/verdigris"
+	"$luster" "luster_library/verdigris_n"
+	"$bumpmap" "luster_library/verdigris_n"
+	"$lusterarm" "luster_library/verdigris_arm"
+}

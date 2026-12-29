@@ -1,0 +1,12 @@
+"LightmappedGeneric"
+{
+	"$basetexture" "luster_library/aura"
+	"$luster" "luster_library/aura_n"
+	"$bumpmap" "luster_library/aura_n"
+	"$lustermetal" "0.75"
+	"$lusterroughness" "0.08"
+	"$lusterlayers" "luster_library/aura_layers"
+	"$thin_film_weight" "1"
+	"$thin_film_thickness" "0.46"
+	"$thin_film_ior" "2.2"
+}

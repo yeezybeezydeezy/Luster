@@ -1,0 +1,14 @@
+"LightmappedGeneric"
+{
+	"$basetexture" "luster_library/dragon"
+	"$luster" "luster_library/dragon_n"
+	"$bumpmap" "luster_library/dragon_n"
+	"$lustermetal" "0.8"
+	"$lusterroughness" "0.26"
+	"$lusterlayers" "luster_library/dragon_layers"
+	"$thin_film_weight" "0.7"
+	"$thin_film_thickness" "0.42"
+	"$thin_film_ior" "2.1"
+	"$coat_weight" "1"
+	"$coat_roughness" "0.03"
+}

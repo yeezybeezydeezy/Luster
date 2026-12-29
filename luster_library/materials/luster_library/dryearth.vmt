@@ -1,0 +1,9 @@
+"VertexLitGeneric"
+{
+	"$surfaceprop" "dirt"
+	"$basetexture" "luster_library/dryearth"
+	"$luster" "luster_library/dryearth_n"
+	"$bumpmap" "luster_library/dryearth_n"
+	"$lustermetal" "0"
+	"$lusterroughness" "0.95"
+}

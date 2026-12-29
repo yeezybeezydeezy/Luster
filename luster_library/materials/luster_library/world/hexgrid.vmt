@@ -1,0 +1,19 @@
+"LightmappedGeneric"
+{
+	"$basetexture" "luster_library/hexgrid"
+	"$luster" "luster_library/hexgrid_n"
+	"$bumpmap" "luster_library/hexgrid_n"
+	"$lusterarm" "luster_library/hexgrid_arm"
+	"$lusterglow" "luster_library/hexgrid_glow"
+	"$lusterglowscale" "1"
+	"Proxies"
+	{
+		"Sine"
+		{
+			"resultvar" "$lusterglowscale"
+			"sinemin" "0.25"
+			"sinemax" "2"
+			"sineperiod" "3.4"
+		}
+	}
+}

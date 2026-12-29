@@ -1,0 +1,10 @@
+"VertexLitGeneric"
+{
+	"$basetexture" "models/luster_show/carbon"
+	"$bumpmap" "models/luster_show/carbon_n"
+	"$luster" "models/luster_show/carbon_n"
+	"$lusterarm" "models/luster_show/carbon_arm"
+	"$lusterdepth" "0"
+	"$coat_weight" "1"
+	"$coat_roughness" "0.05"
+}

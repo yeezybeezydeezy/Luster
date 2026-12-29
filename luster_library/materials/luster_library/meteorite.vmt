@@ -1,0 +1,8 @@
+"VertexLitGeneric"
+{
+	"$surfaceprop" "metal"
+	"$basetexture" "luster_library/meteorite"
+	"$luster" "luster_library/meteorite_n"
+	"$bumpmap" "luster_library/meteorite_n"
+	"$lustermetal" "1"
+}

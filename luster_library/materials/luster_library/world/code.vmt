@@ -1,0 +1,10 @@
+"LightmappedGeneric"
+{
+	"$basetexture" "luster_library/code"
+	"$luster" "luster_library/flat_n"
+	"$lusterarm" "luster_library/code_arm"
+	"$lusterglow" "luster_library/code_glow"
+	"$lusterglowscale" "1.5"
+	"$coat_weight" "1"
+	"$coat_roughness" "0.03"
+}

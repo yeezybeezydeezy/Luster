@@ -1,0 +1,19 @@
+"VertexLitGeneric"
+{
+	"$basetexture" "luster_library/embers"
+	"$luster" "luster_library/embers_n"
+	"$bumpmap" "luster_library/embers_n"
+	"$lusterarm" "luster_library/embers_arm"
+	"$lusterglow" "luster_library/embers_glow"
+	"$lusterglowscale" "2"
+	"Proxies"
+	{
+		"Sine"
+		{
+			"resultvar" "$lusterglowscale"
+			"sinemin" "1.1"
+			"sinemax" "2.4"
+			"sineperiod" "3.1"
+		}
+	}
+}

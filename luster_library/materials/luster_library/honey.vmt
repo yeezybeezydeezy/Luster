@@ -1,0 +1,12 @@
+"VertexLitGeneric"
+{
+	"$surfaceprop" "glass"
+	"$basetexture" "luster_library/honey"
+	"$luster" "luster_library/honey_n"
+	"$bumpmap" "luster_library/honey_n"
+	"$lusterarm" "luster_library/honey_arm"
+	"$translucent" "1"
+	"$transmission_color" "[1 0.52 0.06]"
+	"$lusterthickness" "16"
+	"$transmission_weight" "1"
+}

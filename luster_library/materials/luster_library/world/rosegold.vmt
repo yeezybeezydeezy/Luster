@@ -1,0 +1,9 @@
+"LightmappedGeneric"
+{
+	"$surfaceprop" "metal"
+	"$basetexture" "luster_library/rosegold"
+	"$luster" "luster_library/rosegold_n"
+	"$bumpmap" "luster_library/rosegold_n"
+	"$lustermetal" "1"
+	"$lusterroughness" "0.3"
+}

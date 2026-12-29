@@ -1,0 +1,11 @@
+"LightmappedGeneric"
+{
+	"$surfaceprop" "metal"
+	"$basetexture" "luster_library/candyblue"
+	"$luster" "luster_library/candyblue_n"
+	"$bumpmap" "luster_library/candyblue_n"
+	"$lustermetal" "0.75"
+	"$lusterroughness" "0.34"
+	"$coat_weight" "1"
+	"$coat_roughness" "0.03"
+}

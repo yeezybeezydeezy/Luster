@@ -1,0 +1,13 @@
+"VertexLitGeneric"
+{
+	"$surfaceprop" "metal"
+	"$basetexture" "luster_library/bismuth"
+	"$luster" "luster_library/bismuth_n"
+	"$bumpmap" "luster_library/bismuth_n"
+	"$lustermetal" "1"
+	"$lusterroughness" "0.16"
+	"$lusterlayers" "luster_library/bismuth_layers"
+	"$thin_film_weight" "1"
+	"$thin_film_thickness" "0.3"
+	"$thin_film_ior" "2.4"
+}

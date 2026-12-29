@@ -1,0 +1,13 @@
+"LightmappedGeneric"
+{
+	"$basetexture" "luster_library/beetle"
+	"$luster" "luster_library/beetle_n"
+	"$bumpmap" "luster_library/beetle_n"
+	"$lustermetal" "1"
+	"$lusterroughness" "0.2"
+	"$thin_film_weight" "1"
+	"$thin_film_thickness" "0.4"
+	"$thin_film_ior" "2.2"
+	"$coat_weight" "1"
+	"$coat_roughness" "0.03"
+}

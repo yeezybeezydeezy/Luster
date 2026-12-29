@@ -1,0 +1,11 @@
+"VertexLitGeneric"
+{
+	"$basetexture" "models/luster_show/c_weld"
+	"$luster" "models/luster_show/flat_n"
+	"$lusterroughness" "0.3"
+	"$lustermetal" "1"
+	"$lusterdepth" "0"
+	"$thin_film_weight" "0.6"
+	"$thin_film_thickness" "0.05"
+	"$thin_film_ior" "2.4"
+}

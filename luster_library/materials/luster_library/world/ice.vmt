@@ -1,0 +1,12 @@
+"LightmappedGeneric"
+{
+	"$surfaceprop" "glass"
+	"$basetexture" "luster_library/ice"
+	"$luster" "luster_library/ice_n"
+	"$bumpmap" "luster_library/ice_n"
+	"$lusterarm" "luster_library/ice_arm"
+	"$translucent" "1"
+	"$transmission_color" "[0.72 0.92 1]"
+	"$lusterthickness" "16"
+	"$transmission_weight" "1"
+}

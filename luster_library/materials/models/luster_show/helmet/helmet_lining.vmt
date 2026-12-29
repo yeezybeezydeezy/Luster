@@ -1,0 +1,10 @@
+"VertexLitGeneric"
+{
+	"$basetexture" "models/luster_show/quilt"
+	"$bumpmap" "models/luster_show/quilt_n"
+	"$luster" "models/luster_show/quilt_n"
+	"$lusterarm" "models/luster_show/quilt_arm"
+	"$lusterdepth" "0"
+	"$fuzz_weight" "0.5"
+	"$fuzz_color" "[.45 .36 .28]"
+}

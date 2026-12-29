@@ -1,0 +1,11 @@
+"VertexLitGeneric"
+{
+	"$surfaceprop" "tile"
+	"$basetexture" "luster_library/kintsugi"
+	"$luster" "luster_library/kintsugi_n"
+	"$bumpmap" "luster_library/kintsugi_n"
+	"$lusterarm" "luster_library/kintsugi_arm"
+	"$lusterlayers" "luster_library/kintsugi_layers"
+	"$coat_weight" "1"
+	"$coat_roughness" "0.05"
+}

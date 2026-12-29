@@ -1,0 +1,9 @@
+"VertexLitGeneric"
+{
+	"$surfaceprop" "rock"
+	"$basetexture" "luster_library/stone"
+	"$bumpmap" "luster_library/stone_n"
+	"$luster" "luster_library/stone_n"
+	"$lusterarm" "luster_library/stone_arm"
+	"$lusterdepth" "2"
+}

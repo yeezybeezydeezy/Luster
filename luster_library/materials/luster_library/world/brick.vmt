@@ -1,0 +1,9 @@
+"LightmappedGeneric"
+{
+	"$surfaceprop" "brick"
+	"$basetexture" "luster_library/brick"
+	"$bumpmap" "luster_library/brick_n"
+	"$luster" "luster_library/brick_n"
+	"$lusterarm" "luster_library/brick_arm"
+	"$lusterdepth" "2.5"
+}

@@ -1,0 +1,12 @@
+"VertexLitGeneric"
+{
+	"$basetexture" "models/luster_show/decals"
+	"$alphatest" "1"
+	"$alphatestreference" ".5"
+	"$luster" "models/luster_show/flat_n"
+	"$lusterarm" "models/luster_show/decals_arm"
+	"$lusterdepth" "0"
+	"$decal" "1"
+	"$coat_weight" "1"
+	"$coat_roughness" "0.05"
+}

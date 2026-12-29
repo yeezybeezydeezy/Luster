@@ -1,0 +1,23 @@
+"LightmappedGeneric"
+{
+	"$basetexture" "luster_library/deepsea"
+	"$luster" "luster_library/deepsea_n"
+	"$bumpmap" "luster_library/deepsea_n"
+	"$lusterarm" "luster_library/deepsea_arm"
+	"$lusterglow" "luster_library/deepsea_glow"
+	"$lusterglowscale" "1.4"
+	"$subsurface_weight" "0.6"
+	"$subsurface_color" "[0.3 0.8 1]"
+	"$coat_weight" "1"
+	"$coat_roughness" "0.03"
+	"Proxies"
+	{
+		"Sine"
+		{
+			"resultvar" "$lusterglowscale"
+			"sinemin" "0.5"
+			"sinemax" "1.7"
+			"sineperiod" "5"
+		}
+	}
+}

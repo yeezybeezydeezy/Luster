@@ -1,0 +1,11 @@
+"VertexLitGeneric"
+{
+	"$surfaceprop" "glass"
+	"$basetexture" "luster_library/frosted"
+	"$luster" "luster_library/flat_n"
+	"$lusterarm" "luster_library/frosted_arm"
+	"$translucent" "1"
+	"$transmission_color" "[0.8 0.95 0.92]"
+	"$lusterthickness" "8"
+	"$transmission_weight" "1"
+}

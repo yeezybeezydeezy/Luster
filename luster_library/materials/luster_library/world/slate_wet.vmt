@@ -1,0 +1,13 @@
+"LightmappedGeneric"
+{
+	"$surfaceprop" "rock"
+	"$basetexture" "luster_library/slate_wet"
+	"$bumpmap" "luster_library/slate_wet_n"
+	"$luster" "luster_library/slate_wet_n"
+	"$lusterarm" "luster_library/slate_wet_arm"
+	"$lusterdepth" "1.5"
+	"$coat_weight" "1"
+	"$coat_roughness" "0.03"
+	"$coat_ior" "1.33"
+	"$lusterlayers" "luster_library/slate_wet_layers"
+}

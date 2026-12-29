@@ -1,0 +1,11 @@
+"LightmappedGeneric"
+{
+	"$surfaceprop" "carpet"
+	"$basetexture" "luster_library/quilted"
+	"$luster" "luster_library/quilted_n"
+	"$bumpmap" "luster_library/quilted_n"
+	"$lustermetal" "0"
+	"$lusterroughness" "0.34"
+	"$coat_weight" "0.35"
+	"$coat_roughness" "0.25"
+}

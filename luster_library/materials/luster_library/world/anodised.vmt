@@ -1,0 +1,12 @@
+"LightmappedGeneric"
+{
+	"$surfaceprop" "metal"
+	"$basetexture" "luster_library/anodised"
+	"$luster" "luster_library/anodised_n"
+	"$bumpmap" "luster_library/anodised_n"
+	"$lustermetal" "1"
+	"$lusterroughness" "0.24"
+	"$thin_film_weight" "1"
+	"$thin_film_thickness" "0.075"
+	"$thin_film_ior" "2.4"
+}

@@ -1,0 +1,13 @@
+"LightmappedGeneric"
+{
+	"$surfaceprop" "carpet"
+	"$basetexture" "luster_library/silk"
+	"$luster" "luster_library/silk_n"
+	"$bumpmap" "luster_library/silk_n"
+	"$lustermetal" "0.35"
+	"$lusterroughness" "0.32"
+	"$specular_roughness_anisotropy" "0.8"
+	"$specular_color" "[1 0.92 0.8]"
+	"$fuzz_weight" "0.3"
+	"$fuzz_color" "[0.9 0.75 0.6]"
+}

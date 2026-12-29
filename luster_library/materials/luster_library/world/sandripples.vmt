@@ -1,0 +1,9 @@
+"LightmappedGeneric"
+{
+	"$surfaceprop" "sand"
+	"$basetexture" "luster_library/sandripples"
+	"$luster" "luster_library/sandripples_n"
+	"$bumpmap" "luster_library/sandripples_n"
+	"$lustermetal" "0"
+	"$lusterroughness" "0.92"
+}

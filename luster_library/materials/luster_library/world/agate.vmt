@@ -1,0 +1,12 @@
+"LightmappedGeneric"
+{
+	"$surfaceprop" "tile"
+	"$basetexture" "luster_library/agate"
+	"$luster" "luster_library/flat_n"
+	"$lustermetal" "0"
+	"$lusterroughness" "0.26"
+	"$subsurface_weight" "0.5"
+	"$subsurface_color" "[0.7 0.85 1]"
+	"$coat_weight" "1"
+	"$coat_roughness" "0.03"
+}

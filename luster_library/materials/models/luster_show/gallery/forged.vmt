@@ -1,0 +1,11 @@
+"VertexLitGeneric"
+{
+	"$surfaceprop" "tile"
+	"$basetexture" "luster_library/forged"
+	"$luster" "luster_library/forged_n"
+	"$bumpmap" "luster_library/forged_n"
+	"$lustermetal" "0.6"
+	"$lusterroughness" "0.34"
+	"$coat_weight" "1"
+	"$coat_roughness" "0.03"
+}

@@ -1,0 +1,9 @@
+"VertexLitGeneric"
+{
+	"$surfaceprop" "gravel"
+	"$basetexture" "luster_library/gravel"
+	"$bumpmap" "luster_library/gravel_n"
+	"$luster" "luster_library/gravel_n"
+	"$lusterarm" "luster_library/gravel_arm"
+	"$lusterdepth" "0"
+}

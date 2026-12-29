@@ -1,0 +1,8 @@
+"LightmappedGeneric"
+{
+	"$surfaceprop" "metal"
+	"$basetexture" "luster_library/goldleaf"
+	"$luster" "luster_library/goldleaf_n"
+	"$bumpmap" "luster_library/goldleaf_n"
+	"$lusterarm" "luster_library/goldleaf_arm"
+}

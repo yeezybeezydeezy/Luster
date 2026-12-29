@@ -1,0 +1,13 @@
+"VertexLitGeneric"
+{
+	"$surfaceprop" "plastic"
+	"$basetexture" "luster_library/soap"
+	"$luster" "luster_library/soap_n"
+	"$bumpmap" "luster_library/soap_n"
+	"$lustermetal" "0"
+	"$lusterroughness" "0.36"
+	"$subsurface_weight" "1"
+	"$subsurface_color" "[1 0.7 0.68]"
+	"$coat_weight" "0.3"
+	"$coat_roughness" "0.15"
+}

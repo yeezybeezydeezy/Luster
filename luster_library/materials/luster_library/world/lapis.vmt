@@ -1,0 +1,9 @@
+"LightmappedGeneric"
+{
+	"$surfaceprop" "tile"
+	"$basetexture" "luster_library/lapis"
+	"$luster" "luster_library/flat_n"
+	"$lusterarm" "luster_library/lapis_arm"
+	"$coat_weight" "1"
+	"$coat_roughness" "0.03"
+}

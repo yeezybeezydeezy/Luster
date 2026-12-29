@@ -1,0 +1,12 @@
+"VertexLitGeneric"
+{
+	"$basetexture" "models/luster_show/seat_velvet"
+	"$bumpmap" "models/luster_show/seat_velvet_n"
+	"$luster" "models/luster_show/seat_velvet_n"
+	"$lusterarm" "models/luster_show/seat_velvet_arm"
+	"$lusterdepth" "0"
+	"$fuzz_weight" "1"
+	"$fuzz_color" "[.62 .17 .17]"
+	"$fuzz_roughness" "0.4"
+	"$lusterlayers" "models/luster_show/seat_velvet_layers"
+}

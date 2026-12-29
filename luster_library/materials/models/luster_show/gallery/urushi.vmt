@@ -1,0 +1,9 @@
+"VertexLitGeneric"
+{
+	"$basetexture" "luster_library/urushi"
+	"$luster" "luster_library/urushi_n"
+	"$bumpmap" "luster_library/urushi_n"
+	"$lusterarm" "luster_library/urushi_arm"
+	"$coat_weight" "1"
+	"$coat_roughness" "0.03"
+}

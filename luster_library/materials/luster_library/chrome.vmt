@@ -1,0 +1,8 @@
+"VertexLitGeneric"
+{
+	"$surfaceprop" "metal"
+	"$basetexture" "luster_library/chrome"
+	"$luster" "luster_library/flat_n"
+	"$lustermetal" "1"
+	"$lusterroughness" "0.03"
+}

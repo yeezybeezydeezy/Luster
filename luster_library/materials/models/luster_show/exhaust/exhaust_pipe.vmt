@@ -1,0 +1,9 @@
+"VertexLitGeneric"
+{
+	"$basetexture" "models/luster_show/pipe"
+	"$bumpmap" "models/luster_show/pipe_n"
+	"$luster" "models/luster_show/pipe_n"
+	"$lusterarm" "models/luster_show/pipe_arm"
+	"$lusterdepth" "0"
+	"$specular_roughness_anisotropy" "0.6"
+}

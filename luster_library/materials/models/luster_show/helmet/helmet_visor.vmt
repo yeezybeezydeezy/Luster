@@ -1,0 +1,17 @@
+"VertexLitGeneric"
+{
+	"$basetexture" "models/luster_show/c_visor"
+	"$luster" "models/luster_show/flat_n"
+	"$lusterroughness" "0.05"
+	"$lustermetal" "0"
+	"$lusterdepth" "0"
+	"$lusterarm" "models/luster_show/c_visor_arm"
+	"$translucent" "1"
+	"$nocull" "1"
+	"$transmission_weight" "1"
+	"$transmission_color" "[.95 .62 .25]"
+	"$lusterthickness" "2"
+	"$thin_film_weight" "0.2"
+	"$thin_film_thickness" "0.36"
+	"$thin_film_ior" "1.7"
+}

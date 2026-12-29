@@ -1,0 +1,9 @@
+"LightmappedGeneric"
+{
+	"$surfaceprop" "wood"
+	"$basetexture" "luster_library/bark"
+	"$luster" "luster_library/bark_n"
+	"$bumpmap" "luster_library/bark_n"
+	"$lustermetal" "0"
+	"$lusterroughness" "0.95"
+}

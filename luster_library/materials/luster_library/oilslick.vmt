@@ -1,0 +1,15 @@
+"VertexLitGeneric"
+{
+	"$basetexture" "luster_library/oilslick"
+	"$luster" "luster_library/oilslick_n"
+	"$bumpmap" "luster_library/oilslick_n"
+	"$lustermetal" "0"
+	"$lusterroughness" "0.7"
+	"$lusterlayers" "luster_library/oilslick_layers"
+	"$coat_weight" "1"
+	"$coat_roughness" "0.02"
+	"$coat_ior" "1.45"
+	"$thin_film_weight" "1"
+	"$thin_film_thickness" "0.62"
+	"$thin_film_ior" "1.6"
+}

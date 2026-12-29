@@ -1,0 +1,12 @@
+"LightmappedGeneric"
+{
+	"$surfaceprop" "glass"
+	"$basetexture" "luster_library/bubble"
+	"$luster" "luster_library/flat_n"
+	"$lusterarm" "luster_library/bubble_arm"
+	"$translucent" "1"
+	"$specular_ior" "1.33"
+	"$thin_film_weight" "1"
+	"$thin_film_thickness" "0.42"
+	"$thin_film_ior" "1.8"
+}

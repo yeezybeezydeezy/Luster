@@ -1,0 +1,16 @@
+"VertexLitGeneric"
+{
+	"$basetexture" "luster_library/disc"
+	"$luster" "luster_library/disc_n"
+	"$bumpmap" "luster_library/disc_n"
+	"$lustermetal" "1"
+	"$lusterroughness" "0.12"
+	"$lusterlayers" "luster_library/disc_layers"
+	"$thin_film_weight" "1"
+	"$thin_film_thickness" "1"
+	"$thin_film_ior" "2.6"
+	"$specular_roughness_anisotropy" "0.9"
+	"$lusterangle" "90"
+	"$coat_weight" "1"
+	"$coat_roughness" "0.03"
+}

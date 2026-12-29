@@ -1,0 +1,12 @@
+"VertexLitGeneric"
+{
+	"$surfaceprop" "carpet"
+	"$basetexture" "luster_library/houndstooth"
+	"$luster" "luster_library/houndstooth_n"
+	"$bumpmap" "luster_library/houndstooth_n"
+	"$lustermetal" "0"
+	"$lusterroughness" "0.9"
+	"$fuzz_weight" "0.5"
+	"$fuzz_color" "[0.5 0.5 0.5]"
+	"$fuzz_roughness" "0.7"
+}

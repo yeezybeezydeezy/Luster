@@ -1,0 +1,20 @@
+"LightmappedGeneric"
+{
+	"$basetexture" "luster_library/plasma"
+	"$luster" "luster_library/flat_n"
+	"$lusterarm" "luster_library/plasma_arm"
+	"$lusterglow" "luster_library/plasma_glow"
+	"$lusterglowscale" "1.6"
+	"$coat_weight" "1"
+	"$coat_roughness" "0.03"
+	"Proxies"
+	{
+		"Sine"
+		{
+			"resultvar" "$lusterglowscale"
+			"sinemin" "1.0"
+			"sinemax" "2.0"
+			"sineperiod" "1.7"
+		}
+	}
+}

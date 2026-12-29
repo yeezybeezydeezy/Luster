@@ -1,0 +1,13 @@
+"VertexLitGeneric"
+{
+	"$basetexture" "models/luster_show/c_crystal"
+	"$luster" "models/luster_show/flat_n"
+	"$lusterroughness" "0.04"
+	"$lustermetal" "0"
+	"$lusterdepth" "0"
+	"$lusterarm" "models/luster_show/c_crystal_arm"
+	"$translucent" "1"
+	"$transmission_weight" "1"
+	"$lusterthickness" "3"
+	"$specular_ior" "1.55"
+}

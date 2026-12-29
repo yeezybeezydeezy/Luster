@@ -1,0 +1,8 @@
+"VertexLitGeneric"
+{
+	"$basetexture" "models/luster_show/old_brass"
+	"$bumpmap" "models/luster_show/old_brass_n"
+	"$luster" "models/luster_show/old_brass_n"
+	"$lusterarm" "models/luster_show/old_brass_arm"
+	"$lusterdepth" "0"
+}

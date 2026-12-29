@@ -1,0 +1,10 @@
+"LightmappedGeneric"
+{
+	"$surfaceprop" "metal"
+	"$basetexture" "luster_library/crackle"
+	"$luster" "luster_library/crackle_n"
+	"$bumpmap" "luster_library/crackle_n"
+	"$lusterarm" "luster_library/crackle_arm"
+	"$coat_weight" "0.7"
+	"$coat_roughness" "0.08"
+}

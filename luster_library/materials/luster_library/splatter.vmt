@@ -1,0 +1,11 @@
+"VertexLitGeneric"
+{
+	"$surfaceprop" "metal"
+	"$basetexture" "luster_library/splatter"
+	"$luster" "luster_library/splatter_n"
+	"$bumpmap" "luster_library/splatter_n"
+	"$lustermetal" "0"
+	"$lusterroughness" "0.3"
+	"$coat_weight" "0.8"
+	"$coat_roughness" "0.08"
+}

@@ -1,0 +1,15 @@
+"LightmappedGeneric"
+{
+	"$basetexture" "luster_library/moonstone"
+	"$luster" "luster_library/flat_n"
+	"$lustermetal" "0"
+	"$lusterroughness" "0.2"
+	"$lusterlayers" "luster_library/moonstone_layers"
+	"$thin_film_weight" "0.7"
+	"$thin_film_thickness" "0.26"
+	"$thin_film_ior" "2.0"
+	"$subsurface_weight" "1"
+	"$subsurface_color" "[0.66 0.82 1]"
+	"$coat_weight" "1"
+	"$coat_roughness" "0.03"
+}

@@ -1,0 +1,8 @@
+"VertexLitGeneric"
+{
+	"$basetexture" "models/luster_show/c_steel"
+	"$luster" "models/luster_show/flat_n"
+	"$lusterroughness" "0.35"
+	"$lustermetal" "1"
+	"$lusterdepth" "0"
+}

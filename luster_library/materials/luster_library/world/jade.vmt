@@ -1,0 +1,11 @@
+"LightmappedGeneric"
+{
+	"$basetexture" "luster_library/jade"
+	"$luster" "luster_library/flat_n"
+	"$lustermetal" "0"
+	"$lusterroughness" "0.28"
+	"$subsurface_weight" "1"
+	"$subsurface_color" "[0.7 1 0.6]"
+	"$coat_weight" "0.8"
+	"$coat_roughness" "0.06"
+}

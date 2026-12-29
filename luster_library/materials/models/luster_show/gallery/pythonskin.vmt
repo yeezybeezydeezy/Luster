@@ -1,0 +1,11 @@
+"VertexLitGeneric"
+{
+	"$surfaceprop" "carpet"
+	"$basetexture" "luster_library/pythonskin"
+	"$luster" "luster_library/pythonskin_n"
+	"$bumpmap" "luster_library/pythonskin_n"
+	"$lustermetal" "0"
+	"$lusterroughness" "0.38"
+	"$coat_weight" "0.6"
+	"$coat_roughness" "0.18"
+}

@@ -1,0 +1,10 @@
+"LightmappedGeneric"
+{
+	"$surfaceprop" "metal"
+	"$basetexture" "luster_library/camo"
+	"$luster" "luster_library/camo_n"
+	"$bumpmap" "luster_library/camo_n"
+	"$lustermetal" "0"
+	"$lusterroughness" "0.55"
+	"$specular_weight" "0.8"
+}

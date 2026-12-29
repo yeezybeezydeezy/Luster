@@ -1,0 +1,9 @@
+"VertexLitGeneric"
+{
+	"$surfaceprop" "carpet"
+	"$basetexture" "luster_library/lame"
+	"$luster" "luster_library/lame_n"
+	"$bumpmap" "luster_library/lame_n"
+	"$lustermetal" "1"
+	"$lusterroughness" "0.22"
+}

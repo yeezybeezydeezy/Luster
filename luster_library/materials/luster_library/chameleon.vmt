@@ -1,0 +1,14 @@
+"VertexLitGeneric"
+{
+	"$surfaceprop" "metal"
+	"$basetexture" "luster_library/chameleon"
+	"$luster" "luster_library/chameleon_n"
+	"$bumpmap" "luster_library/chameleon_n"
+	"$lustermetal" "1"
+	"$lusterroughness" "0.3"
+	"$thin_film_weight" "1"
+	"$thin_film_thickness" "0.66"
+	"$thin_film_ior" "2.2"
+	"$coat_weight" "1"
+	"$coat_roughness" "0.03"
+}

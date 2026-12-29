@@ -1,0 +1,12 @@
+"VertexLitGeneric"
+{
+	"$surfaceprop" "glass"
+	"$basetexture" "luster_library/fluted"
+	"$luster" "luster_library/fluted_n"
+	"$bumpmap" "luster_library/fluted_n"
+	"$lusterarm" "luster_library/fluted_arm"
+	"$translucent" "1"
+	"$transmission_color" "[0.92 1 0.98]"
+	"$lusterthickness" "20"
+	"$transmission_weight" "1"
+}

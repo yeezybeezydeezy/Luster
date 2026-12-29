@@ -1,0 +1,11 @@
+"LightmappedGeneric"
+{
+	"$surfaceprop" "wood"
+	"$basetexture" "luster_library/burl"
+	"$luster" "luster_library/burl_n"
+	"$bumpmap" "luster_library/burl_n"
+	"$lustermetal" "0"
+	"$lusterroughness" "0.4"
+	"$coat_weight" "1"
+	"$coat_roughness" "0.03"
+}

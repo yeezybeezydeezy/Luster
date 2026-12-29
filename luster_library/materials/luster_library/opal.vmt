@@ -1,0 +1,15 @@
+"VertexLitGeneric"
+{
+	"$basetexture" "luster_library/opal"
+	"$luster" "luster_library/opal_n"
+	"$bumpmap" "luster_library/opal_n"
+	"$lusterarm" "luster_library/opal_arm"
+	"$lusterlayers" "luster_library/opal_layers"
+	"$thin_film_weight" "1"
+	"$thin_film_thickness" "0.6"
+	"$thin_film_ior" "2.2"
+	"$subsurface_weight" "0.5"
+	"$subsurface_color" "[0.7 0.9 1]"
+	"$coat_weight" "1"
+	"$coat_roughness" "0.03"
+}

@@ -1,0 +1,10 @@
+"VertexLitGeneric"
+{
+	"$basetexture" "models/luster_show/walnut"
+	"$bumpmap" "models/luster_show/walnut_n"
+	"$luster" "models/luster_show/walnut_n"
+	"$lusterarm" "models/luster_show/walnut_arm"
+	"$lusterdepth" "0"
+	"$coat_weight" "1"
+	"$coat_roughness" "0.14"
+}

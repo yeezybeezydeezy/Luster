@@ -1,0 +1,8 @@
+"LightmappedGeneric"
+{
+	"$surfaceprop" "metal"
+	"$basetexture" "luster_library/damascus"
+	"$luster" "luster_library/damascus_n"
+	"$bumpmap" "luster_library/damascus_n"
+	"$lustermetal" "1"
+}

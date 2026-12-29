@@ -1,0 +1,12 @@
+"LightmappedGeneric"
+{
+	"$basetexture" "luster_library/holofoil"
+	"$luster" "luster_library/holofoil_n"
+	"$bumpmap" "luster_library/holofoil_n"
+	"$lustermetal" "1"
+	"$lusterroughness" "0.14"
+	"$lusterlayers" "luster_library/holofoil_layers"
+	"$thin_film_weight" "1"
+	"$thin_film_thickness" "0.85"
+	"$thin_film_ior" "2.5"
+}

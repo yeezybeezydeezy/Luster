@@ -1,0 +1,12 @@
+"LightmappedGeneric"
+{
+	"$surfaceprop" "glass"
+	"$basetexture" "luster_library/topaz"
+	"$luster" "luster_library/flat_n"
+	"$lusterarm" "luster_library/topaz_arm"
+	"$translucent" "1"
+	"$specular_ior" "1.62"
+	"$transmission_color" "[1 0.48 0.66]"
+	"$lusterthickness" "32"
+	"$transmission_weight" "1"
+}

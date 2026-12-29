@@ -1,0 +1,11 @@
+"LightmappedGeneric"
+{
+	"$basetexture" "luster_library/carrara"
+	"$luster" "luster_library/flat_n"
+	"$lustermetal" "0"
+	"$lusterroughness" "0.32"
+	"$subsurface_weight" "0.6"
+	"$subsurface_color" "[1 0.92 0.82]"
+	"$coat_weight" "0.6"
+	"$coat_roughness" "0.06"
+}

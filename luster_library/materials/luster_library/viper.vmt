@@ -1,0 +1,12 @@
+"VertexLitGeneric"
+{
+	"$basetexture" "luster_library/viper"
+	"$luster" "luster_library/viper_n"
+	"$bumpmap" "luster_library/viper_n"
+	"$lustermetal" "0"
+	"$lusterroughness" "0.32"
+	"$coat_weight" "0.6"
+	"$coat_roughness" "0.1"
+	"$thin_film_weight" "0.25"
+	"$thin_film_thickness" "0.4"
+}

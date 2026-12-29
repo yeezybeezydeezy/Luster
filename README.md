@@ -8,6 +8,12 @@ Luster is a framework. It changes nothing by itself: a material gets it when you
 
 The quickest way to see what it can do is [Luster Gallery](https://steamcommunity.com/sharedfiles/filedetails/?id=3865641931), a map with 174 materials. Look at one to read its keys, press **R** to change them with sliders, and copy them into your own VMT.
 
+**More pages**
+
+- [Material library](MATERIALS.md): 190 materials to download, with a picture of each
+- [What every key looks like](KEYS.md): every number from low to high
+- [Recipes](RECIPES.md): car paint, velvet, wet ground, glass and others to copy, and how to do common things
+
 **Contents**
 
 1. [Your first material](#1-your-first-material)
@@ -234,6 +240,8 @@ Add them to any material that has `$luster`. This is car paint:
 | `$lusterthickness` | 4 | how thick it is in units, up to 64. More bends more, 0 doesn't bend |
 
 **Only in some places.** `$lusterlayers` is a map for all of them: red is the coat, green the fuzz, blue the light below the surface (or the glass), alpha how thick the film is. Each one times its key. Save it without sRGB, like the other maps.
+
+Pictures of all of them from low to high are in [What every key looks like](KEYS.md), and whole materials in [Recipes](RECIPES.md).
 
 Colours are linear, as in Blender's number fields. Proxies can change every number, so a floor can get wet slowly. `luster_debug 11` shows where the layers are, and the text lists the numbers of what you look at.
 

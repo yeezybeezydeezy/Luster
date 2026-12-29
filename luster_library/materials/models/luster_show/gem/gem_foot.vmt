@@ -1,0 +1,6 @@
+"VertexLitGeneric"
+{
+	"$basetexture" "models/luster_show/gallery/foot"
+	"$luster" "models/luster_show/flat_n"
+	"$lusterdepth" "0"
+}

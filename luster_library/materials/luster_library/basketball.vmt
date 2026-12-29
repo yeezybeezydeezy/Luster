@@ -1,0 +1,8 @@
+"VertexLitGeneric"
+{
+	"$basetexture" "luster_library/basketball"
+	"$luster" "luster_library/basketball_n"
+	"$bumpmap" "luster_library/basketball_n"
+	"$lustermetal" "0"
+	"$lusterroughness" "0.55"
+}

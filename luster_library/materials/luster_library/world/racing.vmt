@@ -1,0 +1,10 @@
+"LightmappedGeneric"
+{
+	"$surfaceprop" "metal"
+	"$basetexture" "luster_library/racing"
+	"$luster" "luster_library/racing_n"
+	"$bumpmap" "luster_library/racing_n"
+	"$lusterarm" "luster_library/racing_arm"
+	"$coat_weight" "1"
+	"$coat_roughness" "0.03"
+}

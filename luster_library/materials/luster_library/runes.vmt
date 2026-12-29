@@ -1,0 +1,19 @@
+"VertexLitGeneric"
+{
+	"$basetexture" "luster_library/runes"
+	"$luster" "luster_library/runes_n"
+	"$bumpmap" "luster_library/runes_n"
+	"$lusterarm" "luster_library/runes_arm"
+	"$lusterglow" "luster_library/runes_glow"
+	"$lusterglowscale" "1.3"
+	"Proxies"
+	{
+		"Sine"
+		{
+			"resultvar" "$lusterglowscale"
+			"sinemin" "0.2"
+			"sinemax" "1.8"
+			"sineperiod" "4"
+		}
+	}
+}

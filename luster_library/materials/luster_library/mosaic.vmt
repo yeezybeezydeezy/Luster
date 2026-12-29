@@ -1,0 +1,11 @@
+"VertexLitGeneric"
+{
+	"$surfaceprop" "tile"
+	"$basetexture" "luster_library/mosaic"
+	"$bumpmap" "luster_library/mosaic_n"
+	"$luster" "luster_library/mosaic_n"
+	"$lusterarm" "luster_library/mosaic_arm"
+	"$lusterdepth" "0.3"
+	"$coat_weight" "0.7"
+	"$coat_roughness" "0.08"
+}

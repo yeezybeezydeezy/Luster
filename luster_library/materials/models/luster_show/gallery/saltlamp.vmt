@@ -1,0 +1,11 @@
+"VertexLitGeneric"
+{
+	"$basetexture" "luster_library/saltlamp"
+	"$luster" "luster_library/saltlamp_n"
+	"$bumpmap" "luster_library/saltlamp_n"
+	"$lusterarm" "luster_library/saltlamp_arm"
+	"$lusterglow" "luster_library/saltlamp_glow"
+	"$lusterglowscale" "0.5"
+	"$subsurface_weight" "1"
+	"$subsurface_color" "[1 0.5 0.26]"
+}

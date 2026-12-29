@@ -1,0 +1,11 @@
+"LightmappedGeneric"
+{
+	"$surfaceprop" "metal"
+	"$basetexture" "luster_library/hammertone"
+	"$luster" "luster_library/hammertone_n"
+	"$bumpmap" "luster_library/hammertone_n"
+	"$lustermetal" "0.4"
+	"$lusterroughness" "0.3"
+	"$coat_weight" "1"
+	"$coat_roughness" "0.03"
+}

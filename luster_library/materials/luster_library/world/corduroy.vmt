@@ -1,0 +1,12 @@
+"LightmappedGeneric"
+{
+	"$surfaceprop" "carpet"
+	"$basetexture" "luster_library/corduroy"
+	"$luster" "luster_library/corduroy_n"
+	"$bumpmap" "luster_library/corduroy_n"
+	"$lustermetal" "0"
+	"$lusterroughness" "0.95"
+	"$fuzz_weight" "0.8"
+	"$fuzz_color" "[0.6 0.36 0.18]"
+	"$fuzz_roughness" "0.5"
+}

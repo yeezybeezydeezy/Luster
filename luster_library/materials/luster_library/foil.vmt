@@ -1,0 +1,9 @@
+"VertexLitGeneric"
+{
+	"$surfaceprop" "metal"
+	"$basetexture" "luster_library/foil"
+	"$luster" "luster_library/foil_n"
+	"$bumpmap" "luster_library/foil_n"
+	"$lustermetal" "1"
+	"$lusterroughness" "0.16"
+}

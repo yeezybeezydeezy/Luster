@@ -1,0 +1,9 @@
+"LightmappedGeneric"
+{
+	"$surfaceprop" "metal"
+	"$basetexture" "luster_library/knurl"
+	"$luster" "luster_library/knurl_n"
+	"$bumpmap" "luster_library/knurl_n"
+	"$lustermetal" "1"
+	"$lusterroughness" "0.28"
+}

@@ -1,0 +1,10 @@
+"LightmappedGeneric"
+{
+	"$surfaceprop" "wood"
+	"$basetexture" "luster_library/inlay"
+	"$luster" "luster_library/inlay_n"
+	"$bumpmap" "luster_library/inlay_n"
+	"$lusterarm" "luster_library/inlay_arm"
+	"$coat_weight" "0.8"
+	"$coat_roughness" "0.05"
+}

@@ -1,0 +1,12 @@
+"LightmappedGeneric"
+{
+	"$surfaceprop" "wood"
+	"$basetexture" "luster_library/zebrano"
+	"$luster" "luster_library/zebrano_n"
+	"$bumpmap" "luster_library/zebrano_n"
+	"$lustermetal" "0"
+	"$lusterroughness" "0.42"
+	"$specular_roughness_anisotropy" "0.4"
+	"$coat_weight" "0.6"
+	"$coat_roughness" "0.12"
+}

@@ -1,0 +1,9 @@
+"LightmappedGeneric"
+{
+	"$surfaceprop" "concrete"
+	"$basetexture" "luster_library/boards"
+	"$bumpmap" "luster_library/boards_n"
+	"$luster" "luster_library/boards_n"
+	"$lusterarm" "luster_library/boards_arm"
+	"$lusterdepth" "1.2"
+}

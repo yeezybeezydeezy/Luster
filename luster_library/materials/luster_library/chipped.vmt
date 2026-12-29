@@ -1,0 +1,8 @@
+"VertexLitGeneric"
+{
+	"$surfaceprop" "metal"
+	"$basetexture" "luster_library/chipped"
+	"$luster" "luster_library/chipped_n"
+	"$bumpmap" "luster_library/chipped_n"
+	"$lusterarm" "luster_library/chipped_arm"
+}

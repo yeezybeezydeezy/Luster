@@ -1,0 +1,12 @@
+"VertexLitGeneric"
+{
+	"$surfaceprop" "glass"
+	"$basetexture" "luster_library/seaglass"
+	"$luster" "luster_library/seaglass_n"
+	"$bumpmap" "luster_library/seaglass_n"
+	"$lusterarm" "luster_library/seaglass_arm"
+	"$translucent" "1"
+	"$transmission_color" "[0.3 0.85 0.68]"
+	"$lusterthickness" "8"
+	"$transmission_weight" "1"
+}

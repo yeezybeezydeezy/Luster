@@ -1,0 +1,11 @@
+"VertexLitGeneric"
+{
+	"$basetexture" "luster_library/golfball"
+	"$luster" "luster_library/golfball_n"
+	"$bumpmap" "luster_library/golfball_n"
+	"$lustermetal" "0"
+	"$lusterroughness" "0.28"
+	"$subsurface_weight" "0.3"
+	"$coat_weight" "0.8"
+	"$coat_roughness" "0.05"
+}

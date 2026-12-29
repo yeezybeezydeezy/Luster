@@ -1,0 +1,10 @@
+"VertexLitGeneric"
+{
+	"$basetexture" "models/luster_show/brushed"
+	"$bumpmap" "models/luster_show/brushed_n"
+	"$luster" "models/luster_show/brushed_n"
+	"$lusterarm" "models/luster_show/brushed_arm"
+	"$lusterdepth" "0"
+	"$specular_roughness_anisotropy" "0.85"
+	"$lusterangle" "90"
+}

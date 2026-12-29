@@ -1,0 +1,12 @@
+"LightmappedGeneric"
+{
+	"$basetexture" "luster_library/peppermint"
+	"$luster" "luster_library/peppermint_n"
+	"$bumpmap" "luster_library/peppermint_n"
+	"$lustermetal" "0"
+	"$lusterroughness" "0.24"
+	"$subsurface_weight" "0.7"
+	"$subsurface_color" "[1 0.82 0.8]"
+	"$coat_weight" "0.9"
+	"$coat_roughness" "0.05"
+}

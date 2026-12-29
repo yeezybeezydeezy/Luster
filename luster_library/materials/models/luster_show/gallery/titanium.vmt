@@ -1,0 +1,13 @@
+"VertexLitGeneric"
+{
+	"$surfaceprop" "metal"
+	"$basetexture" "luster_library/titanium"
+	"$luster" "luster_library/titanium_n"
+	"$bumpmap" "luster_library/titanium_n"
+	"$lustermetal" "1"
+	"$lusterlayers" "luster_library/titanium_layers"
+	"$thin_film_weight" "1"
+	"$thin_film_thickness" "0.09"
+	"$thin_film_ior" "2.4"
+	"$specular_roughness_anisotropy" "0.7"
+}

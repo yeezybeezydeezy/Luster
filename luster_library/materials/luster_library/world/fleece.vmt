@@ -1,0 +1,12 @@
+"LightmappedGeneric"
+{
+	"$surfaceprop" "carpet"
+	"$basetexture" "luster_library/fleece"
+	"$luster" "luster_library/fleece_n"
+	"$bumpmap" "luster_library/fleece_n"
+	"$lustermetal" "0"
+	"$lusterroughness" "0.96"
+	"$fuzz_weight" "1"
+	"$fuzz_color" "[0.95 0.92 0.86]"
+	"$fuzz_roughness" "0.6"
+}

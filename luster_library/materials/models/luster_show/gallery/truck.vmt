@@ -1,0 +1,8 @@
+"VertexLitGeneric"
+{
+	"$surfaceprop" "metal"
+	"$basetexture" "luster_library/truck"
+	"$luster" "luster_library/truck_n"
+	"$bumpmap" "luster_library/truck_n"
+	"$lustermetal" "0"
+}

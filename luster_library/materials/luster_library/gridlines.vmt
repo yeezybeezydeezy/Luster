@@ -1,0 +1,10 @@
+"VertexLitGeneric"
+{
+	"$basetexture" "luster_library/gridlines"
+	"$luster" "luster_library/flat_n"
+	"$lusterarm" "luster_library/gridlines_arm"
+	"$lusterglow" "luster_library/gridlines_glow"
+	"$lusterglowscale" "1.3"
+	"$coat_weight" "1"
+	"$coat_roughness" "0.03"
+}

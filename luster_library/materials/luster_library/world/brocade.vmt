@@ -1,0 +1,11 @@
+"LightmappedGeneric"
+{
+	"$surfaceprop" "carpet"
+	"$basetexture" "luster_library/brocade"
+	"$luster" "luster_library/brocade_n"
+	"$bumpmap" "luster_library/brocade_n"
+	"$lusterarm" "luster_library/brocade_arm"
+	"$lusterlayers" "luster_library/brocade_layers"
+	"$fuzz_weight" "0.8"
+	"$fuzz_color" "[0.4 0.1 0.5]"
+}

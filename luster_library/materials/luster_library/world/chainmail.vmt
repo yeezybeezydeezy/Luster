@@ -1,0 +1,9 @@
+"LightmappedGeneric"
+{
+	"$surfaceprop" "metal"
+	"$basetexture" "luster_library/chainmail"
+	"$luster" "luster_library/chainmail_n"
+	"$bumpmap" "luster_library/chainmail_n"
+	"$lustermetal" "1"
+	"$lusterroughness" "0.3"
+}

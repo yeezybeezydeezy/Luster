@@ -1,0 +1,8 @@
+"LightmappedGeneric"
+{
+	"$surfaceprop" "carpet"
+	"$basetexture" "luster_library/hivis"
+	"$luster" "luster_library/hivis_n"
+	"$bumpmap" "luster_library/hivis_n"
+	"$lusterarm" "luster_library/hivis_arm"
+}

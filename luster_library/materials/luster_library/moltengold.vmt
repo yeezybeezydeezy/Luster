@@ -1,0 +1,19 @@
+"VertexLitGeneric"
+{
+	"$basetexture" "luster_library/moltengold"
+	"$luster" "luster_library/moltengold_n"
+	"$bumpmap" "luster_library/moltengold_n"
+	"$lusterarm" "luster_library/moltengold_arm"
+	"$lusterglow" "luster_library/moltengold_glow"
+	"$lusterglowscale" "1.5"
+	"Proxies"
+	{
+		"Sine"
+		{
+			"resultvar" "$lusterglowscale"
+			"sinemin" "0.9"
+			"sinemax" "1.9"
+			"sineperiod" "6"
+		}
+	}
+}

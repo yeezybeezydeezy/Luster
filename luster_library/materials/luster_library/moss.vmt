@@ -1,0 +1,12 @@
+"VertexLitGeneric"
+{
+	"$surfaceprop" "grass"
+	"$basetexture" "luster_library/moss"
+	"$luster" "luster_library/moss_n"
+	"$bumpmap" "luster_library/moss_n"
+	"$lustermetal" "0"
+	"$lusterroughness" "0.96"
+	"$fuzz_weight" "0.8"
+	"$fuzz_color" "[0.42 0.58 0.14]"
+	"$fuzz_roughness" "0.6"
+}

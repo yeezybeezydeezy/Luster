@@ -1,0 +1,10 @@
+"VertexLitGeneric"
+{
+	"$surfaceprop" "metal"
+	"$basetexture" "luster_library/bigflake"
+	"$luster" "luster_library/bigflake_n"
+	"$bumpmap" "luster_library/bigflake_n"
+	"$lusterarm" "luster_library/bigflake_arm"
+	"$coat_weight" "1"
+	"$coat_roughness" "0.03"
+}

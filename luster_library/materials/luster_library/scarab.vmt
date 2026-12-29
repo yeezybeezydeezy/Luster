@@ -1,0 +1,13 @@
+"VertexLitGeneric"
+{
+	"$basetexture" "luster_library/scarab"
+	"$luster" "luster_library/scarab_n"
+	"$bumpmap" "luster_library/scarab_n"
+	"$lustermetal" "1"
+	"$lusterroughness" "0.2"
+	"$thin_film_weight" "0.8"
+	"$thin_film_thickness" "0.34"
+	"$thin_film_ior" "2.0"
+	"$coat_weight" "1"
+	"$coat_roughness" "0.03"
+}

@@ -1,0 +1,14 @@
+"VertexLitGeneric"
+{
+	"$basetexture" "luster_library/nacre"
+	"$luster" "luster_library/nacre_n"
+	"$bumpmap" "luster_library/nacre_n"
+	"$lustermetal" "0.25"
+	"$lusterroughness" "0.22"
+	"$lusterlayers" "luster_library/nacre_layers"
+	"$thin_film_weight" "1"
+	"$thin_film_thickness" "0.55"
+	"$thin_film_ior" "2.0"
+	"$coat_weight" "1"
+	"$coat_roughness" "0.04"
+}

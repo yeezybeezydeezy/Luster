@@ -1,0 +1,19 @@
+"VertexLitGeneric"
+{
+	"$basetexture" "luster_library/lava"
+	"$luster" "luster_library/lava_n"
+	"$bumpmap" "luster_library/lava_n"
+	"$lusterarm" "luster_library/lava_arm"
+	"$lusterglow" "luster_library/lava_glow"
+	"$lusterglowscale" "2"
+	"Proxies"
+	{
+		"Sine"
+		{
+			"resultvar" "$lusterglowscale"
+			"sinemin" "1.0"
+			"sinemax" "2.6"
+			"sineperiod" "5"
+		}
+	}
+}

@@ -1,0 +1,12 @@
+"LightmappedGeneric"
+{
+	"$basetexture" "luster_library/peacock"
+	"$luster" "luster_library/peacock_n"
+	"$bumpmap" "luster_library/peacock_n"
+	"$lustermetal" "0.8"
+	"$lusterroughness" "0.36"
+	"$lusterlayers" "luster_library/peacock_layers"
+	"$thin_film_weight" "0.9"
+	"$thin_film_thickness" "0.55"
+	"$thin_film_ior" "2.1"
+}

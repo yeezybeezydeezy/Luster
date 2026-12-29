@@ -1,0 +1,11 @@
+"LightmappedGeneric"
+{
+	"$surfaceprop" "glass"
+	"$basetexture" "luster_library/cranberry"
+	"$luster" "luster_library/flat_n"
+	"$lusterarm" "luster_library/cranberry_arm"
+	"$translucent" "1"
+	"$transmission_color" "[1 0.16 0.3]"
+	"$lusterthickness" "12"
+	"$transmission_weight" "1"
+}

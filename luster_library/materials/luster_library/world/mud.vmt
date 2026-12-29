@@ -1,0 +1,13 @@
+"LightmappedGeneric"
+{
+	"$surfaceprop" "mud"
+	"$basetexture" "luster_library/mud"
+	"$luster" "luster_library/mud_n"
+	"$bumpmap" "luster_library/mud_n"
+	"$lustermetal" "0"
+	"$lusterroughness" "0.8"
+	"$lusterlayers" "luster_library/mud_layers"
+	"$coat_weight" "1"
+	"$coat_roughness" "0.03"
+	"$coat_ior" "1.33"
+}

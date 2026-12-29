@@ -1,0 +1,12 @@
+"VertexLitGeneric"
+{
+	"$basetexture" "luster_library/rainbowobsidian"
+	"$luster" "luster_library/flat_n"
+	"$lusterarm" "luster_library/rainbowobsidian_arm"
+	"$lusterlayers" "luster_library/rainbowobsidian_layers"
+	"$thin_film_weight" "1"
+	"$thin_film_thickness" "0.62"
+	"$thin_film_ior" "2.1"
+	"$coat_weight" "1"
+	"$coat_roughness" "0.03"
+}

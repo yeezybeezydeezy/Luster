@@ -1,0 +1,9 @@
+"LightmappedGeneric"
+{
+	"$surfaceprop" "tile"
+	"$basetexture" "luster_library/obsidian"
+	"$luster" "luster_library/obsidian_n"
+	"$bumpmap" "luster_library/obsidian_n"
+	"$lustermetal" "0"
+	"$lusterroughness" "0.06"
+}

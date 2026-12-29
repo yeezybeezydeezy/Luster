@@ -1,0 +1,10 @@
+"VertexLitGeneric"
+{
+	"$surfaceprop" "tile"
+	"$basetexture" "luster_library/redgranite"
+	"$luster" "luster_library/flat_n"
+	"$lustermetal" "0"
+	"$lusterroughness" "0.3"
+	"$coat_weight" "1"
+	"$coat_roughness" "0.03"
+}

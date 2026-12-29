@@ -1,0 +1,11 @@
+"VertexLitGeneric"
+{
+	"$basetexture" "models/luster_show/c_cream"
+	"$luster" "models/luster_show/flat_n"
+	"$lusterroughness" "0.4"
+	"$lustermetal" "0"
+	"$lusterdepth" "0"
+	"$coat_weight" "1"
+	"$coat_roughness" "0.05"
+	"$decal" "1"
+}

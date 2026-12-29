@@ -1,0 +1,13 @@
+"LightmappedGeneric"
+{
+	"$surfaceprop" "watermelon"
+	"$basetexture" "luster_library/watermelon"
+	"$luster" "luster_library/watermelon_n"
+	"$bumpmap" "luster_library/watermelon_n"
+	"$lustermetal" "0"
+	"$lusterroughness" "0.36"
+	"$subsurface_weight" "0.4"
+	"$subsurface_color" "[0.6 1 0.4]"
+	"$coat_weight" "0.5"
+	"$coat_roughness" "0.12"
+}

@@ -1,0 +1,11 @@
+"VertexLitGeneric"
+{
+	"$surfaceprop" "rock"
+	"$basetexture" "luster_library/cobble"
+	"$bumpmap" "luster_library/cobble_n"
+	"$luster" "luster_library/cobble_n"
+	"$lusterarm" "luster_library/cobble_arm"
+	"$lusterdepth" "2"
+	"$coat_weight" "0.35"
+	"$coat_roughness" "0.24"
+}

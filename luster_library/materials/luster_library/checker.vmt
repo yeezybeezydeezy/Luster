@@ -1,0 +1,11 @@
+"VertexLitGeneric"
+{
+	"$surfaceprop" "tile"
+	"$basetexture" "luster_library/checker"
+	"$luster" "luster_library/checker_n"
+	"$bumpmap" "luster_library/checker_n"
+	"$lustermetal" "0"
+	"$lusterlayers" "luster_library/checker_layers"
+	"$coat_weight" "1"
+	"$coat_roughness" "0.03"
+}

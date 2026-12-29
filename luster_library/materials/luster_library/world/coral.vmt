@@ -1,0 +1,10 @@
+"LightmappedGeneric"
+{
+	"$basetexture" "luster_library/coral"
+	"$luster" "luster_library/coral_n"
+	"$bumpmap" "luster_library/coral_n"
+	"$lustermetal" "0"
+	"$lusterroughness" "0.65"
+	"$subsurface_weight" "0.8"
+	"$subsurface_color" "[1 0.42 0.32]"
+}
