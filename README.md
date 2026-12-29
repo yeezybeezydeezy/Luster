@@ -428,4 +428,4 @@ If ExoPBR is installed as well, Luster switches it off and draws its materials. 
 
 Questions, bugs and things you made: [Wellby Home Products on Discord](https://discord.gg/NJQppy68Z9).
 
-The examples are made from [Poly Haven](https://polyhaven.com) assets (CC0). The layers follow [OpenPBR](https://github.com/AcademySoftwareFoundation/OpenPBR), the fuzz uses the fits from [MaterialX](https://github.com/AcademySoftwareFoundation/MaterialX) (both Apache 2.0), and [Remix Plus](https://github.com/RemixPlus/remix-plus) was the inspiration.
+The examples are made from [Poly Haven](https://polyhaven.com) assets (CC0). The layers follow [OpenPBR](https://github.com/AcademySoftwareFoundation/OpenPBR), and the fuzz uses the fits from [MaterialX](https://github.com/AcademySoftwareFoundation/MaterialX) (both Apache 2.0).
