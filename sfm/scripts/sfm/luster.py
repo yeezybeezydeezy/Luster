@@ -8,6 +8,7 @@ import json
 import math
 import os
 import re
+import zipfile
 
 import sfmApp
 
@@ -231,7 +232,20 @@ def from_pbr(old):
 
 
 def from_library(choice):
-    return load(find("materials/%s%s.vmt" % (LIBRARY, choice)))[1]
+    """A material of the library. It is one packed file, and the textures come out of it when they are first used."""
+    with zipfile.ZipFile(find("scripts/sfm/luster/library.zip")) as pack:
+        keys = parse(pack.read(choice + ".vmt"))[1]
+        for value in keys.values():
+            if isinstance(value, dict) or not value.startswith(LIBRARY):
+                continue
+            entry, path = pack.getinfo(value[len(LIBRARY):] + ".vtf"), os.path.join("usermod", "materials", *(value + ".vtf").split("/"))
+            if os.path.exists(path) and os.path.getsize(path) == entry.file_size:
+                continue
+            if not os.path.isdir(os.path.dirname(path)):
+                os.makedirs(os.path.dirname(path))
+            with open(path, "wb") as f:
+                f.write(pack.read(entry))
+    return keys
 
 
 def colour(text, default):

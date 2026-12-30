@@ -222,7 +222,6 @@ def make(name, out):
     # the shader takes level sqrt(rough) * (levels - 1.5) * 1.1 - 0.2
     mips = [sharp] + [blurred(chain, SIZE >> k, min(((k + 0.2) / (1.1 * (levels - 1.5))) ** 2, 1)) for k in range(1, levels)]
     out.mkdir(parents=True, exist_ok=True)
-    write(out / f"{name}.hdr.vtf", mips)
     write(out / f"{name}.vtf", mips)
     show = lambda c: Image.fromarray((np.clip(c / (1 + c * 0.35), 0, 1) ** (1 / 2.2) * 255).astype(np.uint8))
     d = np.stack(np.meshgrid(np.linspace(-np.pi, np.pi, 512, endpoint=False), np.linspace(np.pi / 2, -np.pi / 2, 256)), -1)

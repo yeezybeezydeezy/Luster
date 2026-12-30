@@ -92,6 +92,8 @@ sampler Compress : register(s8);
 sampler Stretch : register(s9);
 sampler BumpCompress : register(s14);
 sampler BumpStretch : register(s7);
+#else
+sampler InFront : register(s8); // what SFM's contact shade was made from: normals and depth
 #endif
 
 struct V2P
@@ -272,6 +274,9 @@ float4 main(V2P i) : COLOR
 	s.colour *= body;
 
 	float contact = lerp(1, tex2D(Contact, ComputeScreenPos(i.at)).r, cAround.z);
+	#if !WRINKLE // a model with glass in it is missing there, and would get the shade of what is behind it
+	if (abs(tex2D(InFront, ComputeScreenPos(i.at)).a - i.world.w) > i.world.w * 0.01 + fwidth(i.world.w) * 2) contact = 1;
+	#endif
 	float3 color = 0;
 	#if PASS == 0
 	#if BRUSH

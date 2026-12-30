@@ -29,9 +29,9 @@ class Edit(object):
 
 
 def entry(menu, names):
-    """An entry of SFM's script menu, by the names on the way to it."""
+    """An entry of SFM's script menu, by the names on the way to it. SFM names it after the file, and makes that small letters in a Workshop item."""
     for action in menu.actions():
-        if action.text() == names[0]:
+        if action.text().lower() == names[0].lower():
             return entry(action.menu(), names[1:]) if action.menu() else action
 
 

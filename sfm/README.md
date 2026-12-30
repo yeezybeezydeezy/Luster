@@ -9,7 +9,7 @@ The materials half of Luster as a shader for SFM, with a window to use it from. 
 
 ## Using it
 
-Open **Scripts > Wellby > Luster**. Pick a model in the shot, then one of its materials.
+[Subscribe on the Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3866628734), start SFM and press OK when it offers the download. Start SFM once more and open **Scripts > wellby > luster**. Pick a model in the shot, then one of its materials.
 
 | Button | |
 |---|---|
@@ -62,6 +62,15 @@ python plugin/build.py
 ```
 
 That makes `luster.dll` and the shaders in `plugin/bin`. In `SourceFilmmaker/game/usermod` the DLL goes to `addons`, the `.vcs` files to `shaders/fxc`, and the contents of `scripts` to `scripts`. `tool/surroundings.py <materials folder>` makes the surroundings.
+
+The window takes its library from one file. This makes it from [luster_library.zip](https://github.com/yeezybeezydeezy/Luster/releases/latest/download/luster_library.zip), unzipped:
+
+```
+python tool/luster.py luster_library made
+python tool/pack.py made/materials/luster_library scripts/sfm/luster/library.zip
+```
+
+The one on the Workshop also has finer normal maps for everything that shines.
 
 `python plugin/build.py plugin` only builds the DLL, `python plugin/build.py shaders luster_ps30` one shader.
 

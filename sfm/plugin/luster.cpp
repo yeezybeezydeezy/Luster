@@ -58,6 +58,7 @@ BEGIN_VS_SHADER(Luster, "Metal and roughness with the layers of OpenPBR")
 		SHADER_PARAM(THIN_FILM_WEIGHT, SHADER_PARAM_TYPE_FLOAT, "0", "")
 		SHADER_PARAM(THIN_FILM_THICKNESS, SHADER_PARAM_TYPE_FLOAT, "0.5", "in micrometres")
 		SHADER_PARAM(THIN_FILM_IOR, SHADER_PARAM_TYPE_FLOAT, "1.4", "")
+		SHADER_PARAM(INFRONT, SHADER_PARAM_TYPE_TEXTURE, "", "")
 	END_SHADER_PARAMS
 
 	float Number(IMaterialVar **params, int i) { return params[i]->GetFloatValue(); }
@@ -120,6 +121,7 @@ BEGIN_VS_SHADER(Luster, "Metal and roughness with the layers of OpenPBR")
 		if (!params[ENVMAP]->IsDefined())
 			params[ENVMAP]->SetStringValue("env_cubemap");
 		params[FLASHLIGHTTEXTURE]->SetStringValue("effects/flashlight_border");
+		params[INFRONT]->SetStringValue("_rt_IFM_Front_ND_Buffer");
 
 		SET_FLAGS2(MATERIAL_VAR2_SUPPORTS_FLASHLIGHT);
 		SET_FLAGS2(MATERIAL_VAR2_USE_FLASHLIGHT);
@@ -147,6 +149,7 @@ BEGIN_VS_SHADER(Luster, "Metal and roughness with the layers of OpenPBR")
 	SHADER_INIT
 	{
 		LoadTexture(FLASHLIGHTTEXTURE, TEXTUREFLAGS_SRGB);
+		LoadTexture(INFRONT);
 		if (params[BASETEXTURE]->IsDefined()) LoadTexture(BASETEXTURE, TEXTUREFLAGS_SRGB);
 		if (params[LUSTER]->IsDefined()) LoadBumpMap(LUSTER);
 		if (params[LUSTERARM]->IsDefined()) LoadTexture(LUSTERARM);
@@ -191,6 +194,8 @@ BEGIN_VS_SHADER(Luster, "Metal and roughness with the layers of OpenPBR")
 				pShaderShadow->EnableSRGBRead(SHADER_SAMPLER8, true);
 				pShaderShadow->EnableSRGBRead(SHADER_SAMPLER9, true);
 			}
+			else
+				pShaderShadow->EnableTexture(SHADER_SAMPLER8, true);
 			if (IS_FLAG_SET(MATERIAL_VAR_NOCULL))
 				pShaderShadow->EnableCulling(false);
 			if (lamp)
@@ -245,6 +250,8 @@ BEGIN_VS_SHADER(Luster, "Metal and roughness with the layers of OpenPBR")
 				BindOr(SHADER_SAMPLER14, params, BUMPCOMPRESS, pShaderAPI, TEXTURE_NORMALMAP_FLAT);
 				BindOr(SHADER_SAMPLER7, params, BUMPSTRETCH, pShaderAPI, TEXTURE_NORMALMAP_FLAT);
 			}
+			else
+				BindOr(SHADER_SAMPLER8, params, INFRONT, pShaderAPI, TEXTURE_BLACK);
 			if (brush)
 				pShaderAPI->BindStandardTexture(SHADER_SAMPLER7, TEXTURE_LIGHTMAP_BUMPED);
 			pShaderAPI->BindStandardTexture(SHADER_SAMPLER12, TEXTURE_FRAME_BUFFER_FULL_TEXTURE_0);
