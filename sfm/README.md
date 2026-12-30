@@ -40,6 +40,10 @@ Add an override material to the model in the Element Viewer, give it the `$` key
 
 `$luster` is the normal map. `$lusterarm` holds occlusion, roughness and metal in red, green and blue. Leave `$model` out for brushes. The rest of the keys are in the [parameter reference](../KEYS.md).
 
+`"$luster" "1"` works as in Garry's Mod: the material keeps its own textures, with `$bumpmap` as the normal map.
+
+Faces keep their wrinkle maps: `$compress` and `$stretch` for the colour, `$bumpcompress` and `$bumpstretch` for the normal map.
+
 Three things differ from Garry's Mod: the shader is named `Luster` and not `VertexLitGeneric`, `$envmap` has to be there, and `$lustergem` turns on the inside of cut stones. `tool/luster.py` changes a folder of Garry's Mod materials over:
 
 ```

@@ -13,6 +13,7 @@ struct V2P
 	float4 world : TEXCOORD1;  // w: depth
 	float4 normal : TEXCOORD2; // w: depth on the screen
 	float4 atten : TEXCOORD3;  // four lights, or xy: from one lightmap to the next
+	float wrinkle : TEXCOORD4; // below 0 where a face is squeezed, above where it is stretched
 };
 
 V2P main(float4 pos : POSITION, float4 weights : BLENDWEIGHT, float4 indices : BLENDINDICES, float4 normal : NORMAL, float2 uv : TEXCOORD0,
@@ -21,8 +22,9 @@ V2P main(float4 pos : POSITION, float4 weights : BLENDWEIGHT, float4 indices : B
 	V2P o;
 	float3 n, world, turned;
 	DecompressVertex_Normal(normal, n);
+	o.wrinkle = 0;
 	#if !BRUSH
-	ApplyMorph(flex, flexNormal, pos.xyz, n);
+	ApplyMorph(flex, flexNormal, pos.xyz, n, o.wrinkle);
 	#endif
 	SkinPositionAndNormal(SKINNING, pos, n, weights, indices, world, turned);
 	o.pos = mul(float4(world, 1), cViewProj);
@@ -85,11 +87,20 @@ sampler Arm : register(s10);
 sampler Layers : register(s11);
 sampler Frame : register(s12);
 sampler Contact : register(s13);
+#if WRINKLE
+sampler Compress : register(s8);
+sampler Stretch : register(s9);
+sampler BumpCompress : register(s14);
+sampler BumpStretch : register(s7);
+#endif
 
 struct V2P
 {
 	float2 at : VPOS;
 	float4 uv : TEXCOORD0; float4 world : TEXCOORD1; float4 normal : TEXCOORD2; float4 atten : TEXCOORD3;
+	#if WRINKLE
+	float wrinkle : TEXCOORD4;
+	#endif
 };
 
 float Grey(float3 c) { return dot(c, float3(0.2126, 0.7152, 0.0722)); }
@@ -199,6 +210,11 @@ float4 main(V2P i) : COLOR
 	}
 
 	float4 base = tex2Dgrad(Base, uv, ux, uy), bump = tex2Dgrad(Bump, uv, ux, uy);
+	#if WRINKLE
+	float squeezed = saturate(-i.wrinkle), stretched = saturate(i.wrinkle), rest = 1 - squeezed - stretched;
+	base.rgb = base.rgb * rest + tex2Dgrad(Compress, uv, ux, uy).rgb * squeezed + tex2Dgrad(Stretch, uv, ux, uy).rgb * stretched;
+	bump = bump * rest + tex2Dgrad(BumpCompress, uv, ux, uy) * squeezed + tex2Dgrad(BumpStretch, uv, ux, uy) * stretched;
+	#endif
 	clip(base.a - cPlain.w);
 	#if ARM
 	float4 arm = tex2Dgrad(Arm, uv, ux, uy);

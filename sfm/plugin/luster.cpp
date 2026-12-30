@@ -11,7 +11,11 @@ BEGIN_VS_SHADER(Luster, "Metal and roughness with the layers of OpenPBR")
 		SHADER_PARAM(BUMPMAP, SHADER_PARAM_TYPE_TEXTURE, "", "only for materials shared with Garry's Mod")
 		SHADER_PARAM(ENVMAP, SHADER_PARAM_TYPE_TEXTURE, "env_cubemap", "what it reflects")
 		SHADER_PARAM(ALPHATESTREFERENCE, SHADER_PARAM_TYPE_FLOAT, "0", "")
-		SHADER_PARAM(LUSTER, SHADER_PARAM_TYPE_TEXTURE, "", "normal map, height in alpha")
+		SHADER_PARAM(LUSTER, SHADER_PARAM_TYPE_TEXTURE, "", "normal map, height in alpha. 1 goes by the textures the material already has")
+		SHADER_PARAM(COMPRESS, SHADER_PARAM_TYPE_TEXTURE, "", "base colour where a face is squeezed")
+		SHADER_PARAM(STRETCH, SHADER_PARAM_TYPE_TEXTURE, "", "base colour where a face is stretched")
+		SHADER_PARAM(BUMPCOMPRESS, SHADER_PARAM_TYPE_TEXTURE, "", "normal map where a face is squeezed")
+		SHADER_PARAM(BUMPSTRETCH, SHADER_PARAM_TYPE_TEXTURE, "", "normal map where a face is stretched")
 		SHADER_PARAM(LUSTERARM, SHADER_PARAM_TYPE_TEXTURE, "", "occlusion, roughness, metal, height")
 		SHADER_PARAM(MRAOTEXTURE, SHADER_PARAM_TYPE_TEXTURE, "", "in place of $lusterarm, as the PBR shader has it: metal, roughness, occlusion. Height is in the normal map")
 		SHADER_PARAM(METALNESSFACTOR, SHADER_PARAM_TYPE_FLOAT, "1", "times the metal of $mraotexture")
@@ -63,8 +67,30 @@ BEGIN_VS_SHADER(Luster, "Metal and roughness with the layers of OpenPBR")
 			|| Number(params, THIN_FILM_WEIGHT) > 0 || Number(params, SPECULAR_ROUGHNESS_ANISOTROPY) > 0 || Number(params, LUSTERFLAKES) > 0;
 	}
 
+	bool Wrinkled(IMaterialVar **params)
+	{
+		return IS_FLAG_SET(MATERIAL_VAR_MODEL) && !IS_FLAG_SET(MATERIAL_VAR_TRANSLUCENT)
+			&& (params[COMPRESS]->IsDefined() || params[STRETCH]->IsDefined() || params[BUMPCOMPRESS]->IsDefined() || params[BUMPSTRETCH]->IsDefined());
+	}
+
 	SHADER_INIT_PARAMS()
 	{
+		if (params[LUSTER]->IsDefined() && !strcmp(params[LUSTER]->GetStringValue(), "1"))
+		{
+			InitIntParam(LUSTERPLAIN, params, 1);
+			InitFloatParam(LUSTERROUGHNESS, params, 0.6f);
+			if (params[BUMPMAP]->IsDefined())
+				params[LUSTER]->SetStringValue(params[BUMPMAP]->GetStringValue());
+			else
+				params[LUSTER]->SetUndefined();
+		}
+		if (Wrinkled(params))
+		{
+			const int from[] = { BASETEXTURE, BASETEXTURE, LUSTER, LUSTER }, to[] = { COMPRESS, STRETCH, BUMPCOMPRESS, BUMPSTRETCH };
+			for (int i = 0; i < ARRAYSIZE(to); i++)
+				if (!params[to[i]]->IsDefined() && params[from[i]]->IsDefined())
+					params[to[i]]->SetStringValue(params[from[i]]->GetStringValue());
+		}
 		InitFloatParam(LUSTERROUGHNESS, params, 1);
 		InitFloatParam(METALNESSFACTOR, params, 1);
 		InitFloatParam(AOFACTOR, params, 1);
@@ -127,12 +153,19 @@ BEGIN_VS_SHADER(Luster, "Metal and roughness with the layers of OpenPBR")
 		if (params[MRAOTEXTURE]->IsDefined()) LoadTexture(MRAOTEXTURE);
 		if (params[LUSTERGLOW]->IsDefined()) LoadTexture(LUSTERGLOW, TEXTUREFLAGS_SRGB);
 		if (params[LUSTERLAYERS]->IsDefined()) LoadTexture(LUSTERLAYERS);
+		if (Wrinkled(params))
+		{
+			if (params[COMPRESS]->IsDefined()) LoadTexture(COMPRESS, TEXTUREFLAGS_SRGB);
+			if (params[STRETCH]->IsDefined()) LoadTexture(STRETCH, TEXTUREFLAGS_SRGB);
+			if (params[BUMPCOMPRESS]->IsDefined()) LoadBumpMap(BUMPCOMPRESS);
+			if (params[BUMPSTRETCH]->IsDefined()) LoadBumpMap(BUMPSTRETCH);
+		}
 		LoadCubeMap(ENVMAP, TEXTUREFLAGS_ALL_MIPS | (g_pHardwareConfig->GetHDRType() == HDR_TYPE_NONE ? TEXTUREFLAGS_SRGB : 0));
 	}
 
 	SHADER_DRAW
 	{
-		bool lamp = UsingFlashlight(params), brush = !IS_FLAG_SET(MATERIAL_VAR_MODEL), glass = IS_FLAG_SET(MATERIAL_VAR_TRANSLUCENT) != 0;
+		bool lamp = UsingFlashlight(params), brush = !IS_FLAG_SET(MATERIAL_VAR_MODEL), glass = IS_FLAG_SET(MATERIAL_VAR_TRANSLUCENT) != 0, wrinkles = Wrinkled(params);
 
 		SHADOW_STATE
 		{
@@ -150,6 +183,14 @@ BEGIN_VS_SHADER(Luster, "Metal and roughness with the layers of OpenPBR")
 			pShaderShadow->EnableSRGBRead(SHADER_SAMPLER3, true);
 			pShaderShadow->EnableSRGBRead(SHADER_SAMPLER12, true);
 			pShaderShadow->EnableSRGBRead(SHADER_SAMPLER13, true);
+			if (wrinkles)
+			{
+				static const Sampler_t more[] = { SHADER_SAMPLER8, SHADER_SAMPLER9, SHADER_SAMPLER14 };
+				for (int i = 0; i < ARRAYSIZE(more); i++)
+					pShaderShadow->EnableTexture(more[i], true);
+				pShaderShadow->EnableSRGBRead(SHADER_SAMPLER8, true);
+				pShaderShadow->EnableSRGBRead(SHADER_SAMPLER9, true);
+			}
 			if (IS_FLAG_SET(MATERIAL_VAR_NOCULL))
 				pShaderShadow->EnableCulling(false);
 			if (lamp)
@@ -179,7 +220,7 @@ BEGIN_VS_SHADER(Luster, "Metal and roughness with the layers of OpenPBR")
 			pShaderShadow->VertexShaderVertexFormat(VERTEX_POSITION | VERTEX_NORMAL | (brush ? 0 : VERTEX_FORMAT_COMPRESSED), brush ? 3 : 1, NULL, 0);
 			pShaderShadow->SetVertexShader("luster_vs30", brush * VS_COMBOS);
 			int ambient = pass == PASS_AMBIENT;
-			pShaderShadow->SetPixelShader("luster_ps30", (filter + 3 * pass + 9 * (params[LUSTERARM]->IsTexture() || params[MRAOTEXTURE]->IsTexture()) + 18 * layers + 36 * (ambient && glass) + 72 * (ambient && brush)) * PS_COMBOS);
+			pShaderShadow->SetPixelShader("luster_ps30", (filter + 3 * pass + 9 * (params[LUSTERARM]->IsTexture() || params[MRAOTEXTURE]->IsTexture()) + 18 * layers + 36 * (ambient && glass) + 72 * (ambient && brush) + 144 * wrinkles) * PS_COMBOS);
 
 			PI_BeginCommandBuffer();
 			PI_SetPixelShaderAmbientLightCube(PSREG_AMBIENT_CUBE);
@@ -197,6 +238,13 @@ BEGIN_VS_SHADER(Luster, "Metal and roughness with the layers of OpenPBR")
 			bool turnedAround = !params[LUSTERARM]->IsTexture() && params[MRAOTEXTURE]->IsTexture();
 			BindOr(SHADER_SAMPLER10, params, turnedAround ? MRAOTEXTURE : LUSTERARM, pShaderAPI, TEXTURE_WHITE);
 			BindOr(SHADER_SAMPLER11, params, LUSTERLAYERS, pShaderAPI, TEXTURE_WHITE);
+			if (wrinkles)
+			{
+				BindOr(SHADER_SAMPLER8, params, COMPRESS, pShaderAPI, TEXTURE_WHITE);
+				BindOr(SHADER_SAMPLER9, params, STRETCH, pShaderAPI, TEXTURE_WHITE);
+				BindOr(SHADER_SAMPLER14, params, BUMPCOMPRESS, pShaderAPI, TEXTURE_NORMALMAP_FLAT);
+				BindOr(SHADER_SAMPLER7, params, BUMPSTRETCH, pShaderAPI, TEXTURE_NORMALMAP_FLAT);
+			}
 			if (brush)
 				pShaderAPI->BindStandardTexture(SHADER_SAMPLER7, TEXTURE_LIGHTMAP_BUMPED);
 			pShaderAPI->BindStandardTexture(SHADER_SAMPLER12, TEXTURE_FRAME_BUFFER_FULL_TEXTURE_0);
@@ -313,7 +361,7 @@ BEGIN_VS_SHADER(Luster, "Metal and roughness with the layers of OpenPBR")
 			pShaderAPI->SetVertexShaderIndex(brush ? 0 : (pShaderAPI->GetCurrentNumBones() > 0) + 2 * (int)vertexCompression);
 			pShaderAPI->SetPixelShaderIndex(lights.m_nNumLights + 5 * shadows + 10 * (lamp && light.m_bUberlight));
 		}
-		Draw();
+		Draw(!pShaderAPI || params[ALPHA]->GetFloatValue() > 0); // 0 hides it, as in the shaders SFM has
 	}
 
 	static float Front(float ior) { float f = (MAX(ior, 1.0f) - 1) / (MAX(ior, 1.0f) + 1); return f * f; }

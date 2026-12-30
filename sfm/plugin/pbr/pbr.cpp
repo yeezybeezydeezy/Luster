@@ -6,7 +6,7 @@
 //
 // From https://github.com/ficool2/sfm_pbr, so that materials made for it work with Luster alone.
 // Changed: the versions of the shaders (see pbr.hlsl), maps without cubemaps no longer crash, and the
-// stretched normal map of wrinkle maps is switched on. See LICENSE for the terms.
+// stretched normal map of wrinkle maps works. See LICENSE for the terms.
 //
 //==================================================================================================
 
@@ -34,7 +34,7 @@ const Sampler_t SAMPLER_EMISSIVE = SHADER_SAMPLER11;
 const Sampler_t SAMPLER_SPECULAR = SHADER_SAMPLER12;
 const Sampler_t SAMPLER_SSAO = SHADER_SAMPLER13;
 const Sampler_t SAMPLER_BUMPCOMPRESS = SHADER_SAMPLER14;
-const Sampler_t SAMPLER_BUMPSTRETCH = SHADER_SAMPLER15;
+const Sampler_t SAMPLER_BUMPSTRETCH = SHADER_SAMPLER7;  // SFM never binds 15. The lightmap in 7 is only for brushes
 
 // Convars
 static ConVar mat_fullbright("mat_fullbright", "0", FCVAR_CHEAT);

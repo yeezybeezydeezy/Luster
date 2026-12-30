@@ -15,7 +15,7 @@ from luster_parts import Tool, find
 
 NOTE = "// Made with Luster for SFM"
 LIBRARY = "luster_library/"
-KEPT = "$basetexture $bumpmap $color $color2 $alphatest $alphatestreference $translucent $nocull $basetexturetransform $surfaceprop $additive".split()
+KEPT = "$basetexture $bumpmap $compress $stretch $bumpcompress $bumpstretch $color $color2 $alphatest $alphatestreference $translucent $nocull $basetexturetransform $surfaceprop $additive".split()
 OLD = ".before_luster"  # what a .vmt of the user's own is called while ours is in its place
 
 # What there is to reflect. Many maps have no cubemaps, and metal is black without

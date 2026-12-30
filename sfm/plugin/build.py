@@ -13,9 +13,9 @@ VCVARS = "C:/Program Files/Microsoft Visual Studio/2022/Community/VC/Auxiliary/B
 # name: source, defines, static combos, dynamic combos (first one counts fastest), which of them exist
 SHADERS = {
     "luster_vs30": ("luster.hlsl", ["VERTEX"], {"BRUSH": 2}, {"SKINNING": 2, "COMPRESSED_VERTS": 2}, lambda c: not (c["BRUSH"] and (c["SKINNING"] or c["COMPRESSED_VERTS"]))),
-    "luster_ps30": ("luster.hlsl", [], {"FILTER": 3, "PASS": 3, "ARM": 2, "LAYERS": 2, "GLASS": 2, "BRUSH": 2}, {"LIGHTS": 5, "SHADOWS": 2, "UBERLIGHT": 2}, lambda c:
+    "luster_ps30": ("luster.hlsl", [], {"FILTER": 3, "PASS": 3, "ARM": 2, "LAYERS": 2, "GLASS": 2, "BRUSH": 2, "WRINKLE": 2}, {"LIGHTS": 5, "SHADOWS": 2, "UBERLIGHT": 2}, lambda c:
                     (c["PASS"] == 0 or not (c["BRUSH"] or c["GLASS"])) and (c["PASS"] != 1 or not c["LIGHTS"]) and (c["PASS"] == 1 or not (c["FILTER"] or c["SHADOWS"] or c["UBERLIGHT"]))
-                    and not (c["BRUSH"] and c["LIGHTS"]) and not (c["PASS"] == 2 and c["LAYERS"])),
+                    and not (c["BRUSH"] and c["LIGHTS"]) and not (c["PASS"] == 2 and c["LAYERS"]) and not (c["WRINKLE"] and (c["BRUSH"] or c["GLASS"]))),
     "luster_pbr_vs30": ("pbr/pbr.hlsl", ["VERTEX"], {"LIGHTMAPPED": 2}, {"SKINNING": 2, "COMPRESSED_VERTS": 2}, lambda c: not (c["LIGHTMAPPED"] and (c["SKINNING"] or c["COMPRESSED_VERTS"]))),
     "luster_pbr_ps30": ("pbr/pbr.hlsl", [], {"FLASHLIGHTDEPTHFILTERMODE": 3, "PASS": 3, "LIGHTMAPPED": 2, "USEENVAMBIENT": 2, "EMISSIVE": 2, "SPECULAR": 2, "PARALLAXOCCLUSION": 2, "WRINKLEMAP": 2, "WARP": 3},
                         {"NUM_LIGHTS": 5, "FLASHLIGHTSHADOWS": 2, "UBERLIGHT": 2}, lambda c:
