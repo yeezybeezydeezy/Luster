@@ -1,12 +1,15 @@
 # Luster
 
-Physically based rendering for Garry's Mod: a metalness/roughness material framework with GGX specular, image-based lighting from cubemaps, parallax occlusion mapping, emissive, screen-space reflections, and OpenPBR layers: coat, fuzz, anisotropy, subsurface, thin film and transmission. For brushes, displacements, models, viewmodels and glass. Players only subscribe [on the Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3865402876), there is nothing else to install.
+A rendering framework for Garry's Mod, in two parts:
 
-Luster is a framework and opt-in per material: only materials with the `$luster` key are rendered by it.
+- **Materials.** A metalness/roughness workflow with GGX specular, image-based lighting from cubemaps, parallax occlusion mapping, emissive, and OpenPBR layers: coat, fuzz, anisotropy, subsurface, thin film and transmission. For brushes, displacements, models, viewmodels and glass. Opt-in: only materials with the `$luster` key are rendered by it.
+- **Lighting.** Shadow maps for the sun and dynamic lights, contact shadows, volumetric light, ambient occlusion with a colour bounce, screen-space reflections, and experimental caustics and rain. These cover the whole scene, need no special materials except for SSR, caustics and rain, and are off until the player turns them on.
+
+It runs on the stock DirectX 9 game and on shaderapidx12. Players only subscribe [on the Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3865402876), there is nothing else to install.
 
 ![Off and on](pictures/hero.gif)
 
-The quickest way to see what it can do is [Luster Gallery](https://steamcommunity.com/sharedfiles/filedetails/?id=3865641931), a map with 174 materials. Look at one to read its keys, press **R** to edit them live, and copy the result as a VMT.
+The quickest way to see what it can do is [Luster Gallery](https://steamcommunity.com/sharedfiles/filedetails/?id=3865641931), a map with 174 materials and a room for the lighting features. Look at one to read its keys, press **R** to edit them live, and copy the result as a VMT.
 
 **More pages**
 
@@ -31,8 +34,13 @@ The quickest way to see what it can do is [Luster Gallery](https://steamcommunit
 13. [Debugging](#13-debugging)
 14. [ConVars and performance](#14-convars-and-performance)
 15. [Screen-space reflections (experimental)](#15-screen-space-reflections-experimental)
-16. [ExoPBR compatibility](#16-exopbr-compatibility)
-17. [Limitations](#17-limitations)
+16. [Shadow maps](#16-shadow-maps)
+17. [Volumetric light](#17-volumetric-light)
+18. [Ambient occlusion](#18-ambient-occlusion)
+19. [Caustics (experimental)](#19-caustics-experimental)
+20. [Rain (experimental)](#20-rain-experimental)
+21. [ExoPBR compatibility](#21-exopbr-compatibility)
+22. [Limitations](#22-limitations)
 
 The `example` folder has materials for every case below. They come with Luster: look in **spawn menu > Luster** and in the **Material tool** under `luster_example`.
 
@@ -275,6 +283,8 @@ end)
 | `Luster.Add(name, settings)` | marks a material. Without settings it is the same as `"$luster" "1"` |
 | `Luster.Remove(name)` | takes that back |
 | `Luster.Cubemap(pos, corner, corner)` | sets the parallax correction box of the `env_cubemap` at `pos`, see [10](#10-notes-for-mappers) |
+| `Luster.Volume(corner, corner)` | a box indoors in which volumetric light shows, see [17](#17-volumetric-light) |
+| `Luster.Rain(amount)` | how wet it is outside, 0 to 1. Without a value the player's setting counts again. Client only, see [20](#20-rain-experimental) |
 | hook `LusterLoaded` | runs once while the map loads, when every addon is there |
 
 | Setting | Same as |
@@ -401,6 +411,11 @@ In the game: **spawn menu > Options > Visuals > Luster**. There are presets at t
 | `luster_relief` | 1 | normal and parallax scale, 0 to 2 |
 | `luster_pcc` | 1 | parallax-corrected cubemaps, see [10](#10-notes-for-mappers) |
 | `luster_ssr` | 0 | screen-space reflections, see [15](#15-screen-space-reflections-experimental) |
+| `luster_shadows` | 0 | shadow maps, see [16](#16-shadow-maps) |
+| `luster_volumetrics` | 0 | volumetric light, see [17](#17-volumetric-light) |
+| `luster_ao` | 0 | ambient occlusion, see [18](#18-ambient-occlusion) |
+| `luster_caustics` | 0 | light through glass, see [19](#19-caustics-experimental) |
+| `luster_rain` | 0 | wet ground, see [20](#20-rain-experimental) |
 | `luster_models` | 1 | render on models: props, NPCs, players, viewmodels |
 | `luster_range` | 1200 | draw distance on models in units, 200 to 5000 |
 | `luster_cull` | 1 | occlusion culling |
@@ -410,6 +425,8 @@ In the game: **spawn menu > Options > Visuals > Luster**. There are presets at t
 | `luster_measure` | | measures the frame time with and without Luster at your position. Takes 4 seconds, stand still |
 
 What it costs: about 0.5 to 2 ms a frame at 1080p, measured on one PC on a map with 368 Luster materials. A map with nothing marked costs next to nothing. Luster Gallery, where everything you see is marked, takes about 4 to 10 ms, up to 12 on DirectX 9.
+
+The lighting features come on top. Rough numbers for Luster Gallery at 1080p on the same PC: shadow maps 2 to 3 ms, volumetric light and ambient occlusion together usually under 1 ms. On DirectX 9 any of them, like SSR, needs a depth pass (`NeedsDepthPass`), so the scene is drawn once more. That pass is shared, it is paid once.
 
 Every marked surface is rendered in an additional pass. Mark what people look at, and leave out what is tiny or far away. Lowering `luster_range` saves the most frame time.
 
@@ -426,22 +443,128 @@ It works on the normal DirectX 9 game and on shaderapidx12. Linux and macOS have
 The reflection vector is ray marched against the depth buffer and the hit is refined with a binary search. The hit colour is blurred by roughness and distance. SSR fades out towards rough surfaces, at the edges of the screen and where the depth doesn't match, and the parallax-corrected cubemap takes over there.
 
 - With a coat, SSR applies to the coat instead of the base.
-- It is a player setting, there is no VMT key for it. Tune your material with SSR off, so it looks right for everybody.
+- Like all lighting features it is a player setting, there is no VMT key for it. Tune your material with SSR off, so it looks right for everybody.
 - Only what is on screen can be reflected. Thin geometry can be missed, and there is some noise.
 - The cost depends on resolution and on how much of the screen is reflective: check it on your map with `luster_measure`. DX9 also needs a depth pass (`NeedsDepthPass`), so the scene is drawn once more and large maps cost more.
 
-## 16. ExoPBR compatibility
+## 16. Shadow maps
 
-They work, with or without ExoPBR installed, and you don't have to change anything. The flashlight works on them too.
+`luster_shadows 1`, or **spawn menu > Options > Visuals > Luster > Dynamic shadows**. Off by default.
+
+![Shadow maps](pictures/shadows.gif)
+
+**Sun.** Four cascades around the player. Players, NPCs, props, doors and other moving things cast into the sunlight that is baked into the map. The map itself is in the shadow maps too, so nothing is darkened twice where a wall already shades it. Penumbras widen with the distance to the caster (contact hardening).
+
+**Dynamic lights.** The ones that matter most in the picture get an omnidirectional shadow map each, and what they add behind an obstacle is taken off again. The game lets these lights shine through walls, with a shadow map they stop there. This covers `light_dynamic`, `gmod_light` and `DynamicLight()`.
+
+**Contact shadows.** For dynamic lights a short ray through the depth buffer fills in what is too small for the shadow map, like the foot of a can.
+
+| Command | Default | |
+|---|---|---|
+| `luster_shadows_strength` | 1 | opacity, 0 to 1 |
+| `luster_shadows_softness` | 1 | penumbra scale, 1 is the real sun, up to 6 |
+| `luster_shadows_size` | 1024 | pixels along one cascade: 512, 1024 or 2048 |
+| `luster_shadows_range` | 3000 | shadow distance in units, 500 to 8000 |
+| `luster_shadows_lights` | 2 | dynamic lights with a shadow map at the same time, 0 to 4 |
+| `luster_shadows_contact` | 8 | length of the contact shadows in units, 0 is off |
+| `luster_shadows_debug` | 0 | marks every place that is in one of these shadows |
+
+For mappers and addon makers:
+
+- The sun is read from `light_environment`. A map without one has no sun shadows.
+- An entity whose bounding box contains the light casts no shadow from it, so a lamp model doesn't block its own bulb. A lampshade that should cast has to be its own entity.
+- A moving brush entity keeps the light it was baked with. For something that turns in the sun use a model.
+
+## 17. Volumetric light
+
+`luster_volumetrics 1`. Needs `luster_shadows 1`.
+
+Single scattering, ray marched at half resolution through the shadow maps. Only the sun and dynamic lights that have a shadow map are visible in the air.
+
+It works outdoors. A place counts as outdoors when the sky is above it: the eye for the sun, the lamp itself for a dynamic light. Indoors the air is clear, except in a box that a map or addon asks for:
+
+```lua
+hook.Add("LusterLoaded", "MyMap", function()
+    Luster.Volume(Vector(-256, -128, 0), Vector(256, 128, 192))
+end)
+```
+
+| Command | Default | |
+|---|---|---|
+| `luster_volumetrics_density` | 1 | scattering density, 0 to 5 |
+| `luster_volumetrics_indoors` | 0 | 1 turns it on in every room |
+| `luster_volumetrics_anisotropy` | 0.6 | Henyey-Greenstein g of the sunlight. 0 is even in all directions, higher is brighter towards the sun |
+
+## 18. Ambient occlusion
+
+`luster_ao 1`.
+
+![Ambient occlusion](pictures/ao.gif)
+
+SSAO from the depth buffer at half resolution with a bilateral blur, plus one directional colour bounce from the occluders (SSDO). It is applied before reflections, so highlights aren't darkened.
+
+| Command | Default | |
+|---|---|---|
+| `luster_ao_strength` | 1 | intensity, 0 to 2 |
+| `luster_ao_radius` | 32 | radius in units, 4 to 96 |
+| `luster_ao_bounce` | 0.5 | colour bounce, 0 is plain occlusion |
+
+It comes on top of ambient occlusion that is already baked into the lightmaps. If corners get too dark, lower the strength.
+
+## 19. Caustics (experimental)
+
+`luster_caustics 1`, or 2 for dispersion.
+
+![Caustics](pictures/caustics.jpg)
+
+Rays from the sun and up to three lamps are traced through the triangles of a transparent prop, refracted at each side and collected in a float map for every floor or wall they land on. The colour comes from the glass, and its shadow is part of the map. The penumbra blurs it by the size of the lamp.
+
+- It works on props whose material has `$transmission_weight`, not on glass that is part of the map.
+- The rays are traced in Lua, spread over several frames, once for each place a prop comes to rest at. While it moves there are no caustics.
+- Up to 10 props at once, within 900 units, and models up to 12000 triangles.
+- It lands on flat surfaces. Frosted glass gives caustics as sharp as clear glass.
+
+| Command | Default | |
+|---|---|---|
+| `luster_caustics_strength` | 1 | intensity, 0 to 3 |
+| `luster_caustics_detail` | 64 | rays per axis, 16 to 128 |
+
+## 20. Rain (experimental)
+
+`luster_rain 0.8`. 0 is dry, 1 is soaked.
+
+Marked ground under the open sky gets darker and glossier, puddles form in the low parts of the height map, and drops make rings in them. Under a roof it stays dry. Props get wet and dry one by one.
+
+Luster draws no falling rain and plays no sound. It is meant to go with a weather addon, which sets the amount from client Lua:
+
+```lua
+Luster.Rain(0.8) -- soaked
+Luster.Rain(0)   -- dry
+Luster.Rain()    -- back to the player's setting
+```
+
+`luster_rain_time` is the number of seconds until dry ground is soaked, 12 by default.
+
+- The first time it rains on a map, the materials are loaded again to find out what lies under the sky.
+- Only marked materials get wet. On a map with few of them it looks half dry.
+- Glass doesn't get wet, and there are no streaks on walls.
+- On DirectX 9 layered materials get wet without the drop rings.
+
+## 21. ExoPBR compatibility
+
+Materials made for ExoPBR work, with or without ExoPBR installed, and you don't have to change anything. The flashlight works on them too.
 
 If ExoPBR is installed as well, Luster switches it off and draws its materials. The console says so. `luster_exopbr 0` gives them back to ExoPBR from the next map on.
 
-## 17. Limitations
+## 22. Limitations
 
 - Water, sky, sprites, particles and other addons' shaders stay as they are, apart from ExoPBR's.
 - Ambient specular comes from static cubemaps. Players and props only show up with [`luster_ssr 1`](#15-screen-space-reflections-experimental).
 - Static `light` and `light_spot` entities only count through the lightmaps and cubemaps, without analytic specular.
-- No additional shadow maps. Shadows are the game's own.
+- Shadow maps cover the sun and dynamic lights. Static `light` and `light_spot` entities stay baked, flashlights and `env_projectedtexture` keep the game's own shadows.
+- Volumetric light needs a shadow map, so lights without one aren't visible in the air.
+- Ambient occlusion, contact shadows and SSR only know what is on screen.
+- There is no real-time global illumination. The colour bounce of the ambient occlusion only reaches as far as its radius.
 - Analytic specular per object: the sun, one spotlight and the three strongest point lights. With layers it is two point lights.
 - No OpenPBR layers on blend materials.
 - From OpenPBR these are missing: `base_diffuse_roughness`, `subsurface_radius`, `transmission_depth` and scattering inside glass, dispersion, and an anisotropic coat.
