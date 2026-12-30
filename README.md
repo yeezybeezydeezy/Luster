@@ -16,6 +16,7 @@ The quickest way to see what it can do is [Luster Gallery](https://steamcommunit
 - [Material library](MATERIALS.md): 190 materials to download, with a preview of each
 - [Parameter reference](KEYS.md): renders of every key across its range
 - [Recipes](RECIPES.md): car paint, velvet, wet ground, glass and others to copy, plus proxies, Lua and Blender
+- [Luster for Source Filmmaker](sfm/README.md): the materials half as a shader for SFM, with its source
 
 **Contents**
 
