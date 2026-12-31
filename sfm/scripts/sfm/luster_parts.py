@@ -57,17 +57,27 @@ class Tool(object):
         """What SFM's menu runs: the job that is waiting, or else the window."""
         self.start()
         if self.jobs:
-            self.jobs.pop(0)()
+            try:
+                self.jobs[0]()
+            finally:
+                self.jobs.pop(0)
+                if self.jobs:
+                    QtCore.QTimer.singleShot(50, self.trigger)
         else:
             self.show()
 
     def later(self, work):
-        """Runs work from SFM's menu, once this script has ended. SFM only lets scripts started there make models and move the time,
-        and it crashes when one is started while another still runs."""
+        """Runs work from SFM's menu, once this script and the jobs before it have ended. SFM only lets scripts started there make models
+        and move the time, and it crashes when one is started while another still runs."""
+        self.jobs.append(work)
+        if len(self.jobs) == 1:
+            self.trigger()
+
+    def trigger(self):
         action = entry(sfmApp.GetScriptsMenu(), ("Wellby", self.name))
         if not action:
+            del self.jobs[:]
             raise RuntimeError("%s is missing in SFM's Scripts menu" % self.name)
-        self.jobs.append(work)
         QtCore.QMetaObject.invokeMethod(action, "trigger", QtCore.Qt.QueuedConnection)
 
     def show(self):
@@ -144,11 +154,49 @@ class Colour(QtGui.QPushButton):
         return list(self.colour.getRgbF()[:3])
 
 
+class Name(QtGui.QLabel):
+    """The name of a field. A double click sets the field back."""
+    def __init__(self, text, widget, usual, changed):
+        QtGui.QLabel.__init__(self, text)
+        self.widget, self.usual, self.changed = widget, usual, changed
+        self.setToolTip(widget.toolTip() + ("\n" if widget.toolTip() else "") + "Double click: as usual")
+
+    def mouseDoubleClickEvent(self, event):
+        self.widget.show_value(self.usual)
+        if self.changed:
+            self.changed()
+
+
+class Section(QtGui.QWidget):
+    """A part of a page that folds away."""
+    def __init__(self, title, open_):
+        QtGui.QWidget.__init__(self)
+        self.head = QtGui.QToolButton()
+        self.head.setText(title)
+        self.head.setCheckable(True)
+        self.head.setToolButtonStyle(QtCore.Qt.ToolButtonTextBesideIcon)
+        self.head.setSizePolicy(QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Fixed)
+        self.head.setStyleSheet("QToolButton { border: none; padding: 5px; font-weight: bold; background: rgba(255, 255, 255, 22) }")
+        self.body = QtGui.QWidget()
+        column = QtGui.QVBoxLayout(self)
+        column.setContentsMargins(0, 0, 0, 0)
+        column.setSpacing(0)
+        column.addWidget(self.head)
+        column.addWidget(self.body)
+        self.head.toggled.connect(self.fold)
+        self.head.setChecked(open_)
+        self.fold(open_)
+
+    def fold(self, open_):
+        self.head.setArrowType(QtCore.Qt.DownArrow if open_ else QtCore.Qt.RightArrow)
+        self.body.setVisible(open_)
+
+
 class Page(QtGui.QWidget):
     """A tab with groups of fields under each other."""
     def __init__(self, tool):
         QtGui.QWidget.__init__(self)
-        self.tool, self.fields = tool, {}
+        self.tool, self.fields, self.sections = tool, {}, []
         page = QtGui.QWidget()
         self.column = QtGui.QVBoxLayout(page)
         self.note = QtGui.QLabel()
@@ -160,6 +208,7 @@ class Page(QtGui.QWidget):
         self.scroll = scroll
         whole = QtGui.QVBoxLayout(self)
         whole.setContentsMargins(0, 0, 0, 0)
+        self.whole = whole
         whole.addWidget(scroll)
         whole.addWidget(self.note)
 
@@ -174,6 +223,31 @@ class Page(QtGui.QWidget):
         form.setFieldGrowthPolicy(QtGui.QFormLayout.AllNonFixedFieldsGrow)
         return form
 
+    def section(self, title, open_=False):
+        """A group that folds away, and that search finds."""
+        part = Section(title, open_)
+        self.column.addWidget(part)
+        form = QtGui.QFormLayout(part.body)
+        form.setFieldGrowthPolicy(QtGui.QFormLayout.AllNonFixedFieldsGrow)
+        self.sections.append((part, form))
+        return form
+
+    def search(self, text):
+        """Shows only the fields with a word in their name or in what they do. All of them for an empty text."""
+        text = text.strip().lower()
+        for part, form in self.sections:
+            any_ = False
+            for row in range(form.rowCount()):
+                name, field = [form.itemAt(row, role) for role in (QtGui.QFormLayout.LabelRole, QtGui.QFormLayout.FieldRole)]
+                if name and field and name.widget() and field.widget():
+                    found = not text or text in name.widget().text().lower() or text in name.widget().toolTip().lower()
+                    name.widget().setVisible(found)
+                    field.widget().setVisible(found)
+                    any_ = any_ or found
+            part.setVisible(any_ or not text)
+            if text:
+                part.head.setChecked(any_)
+
     def buttons(self, *entries):
         line = QtGui.QHBoxLayout()
         for text, work in entries:
@@ -183,8 +257,8 @@ class Page(QtGui.QWidget):
             line.addWidget(button)
         return line
 
-    def field(self, form, name, label, widget, work):
-        form.addRow(label, widget)
+    def field(self, form, name, label, widget, work, usual=None):
+        form.addRow(label if usual is None else Name(label, widget, usual, work), widget)
         self.fields[name] = widget
         if work:
             widget.changed.connect(work)

@@ -13,7 +13,8 @@ struct V2P
 	float4 world : TEXCOORD1;  // w: depth
 	float4 normal : TEXCOORD2; // w: depth on the screen
 	float4 atten : TEXCOORD3;  // four lights, or xy: from one lightmap to the next
-	float wrinkle : TEXCOORD4; // below 0 where a face is squeezed, above where it is stretched
+	float4 own : TEXCOORD4;    // the place on the model before it moves. w: below 0 where a face is squeezed, above where it is stretched
+	float4 across : TEXCOORD5, down : TEXCOORD6, deep : TEXCOORD7; // the camera, for the pixel shader: x, y and w on the screen of a place
 };
 
 V2P main(float4 pos : POSITION, float4 weights : BLENDWEIGHT, float4 indices : BLENDINDICES, float4 normal : NORMAL, float2 uv : TEXCOORD0,
@@ -22,15 +23,17 @@ V2P main(float4 pos : POSITION, float4 weights : BLENDWEIGHT, float4 indices : B
 	V2P o;
 	float3 n, world, turned;
 	DecompressVertex_Normal(normal, n);
-	o.wrinkle = 0;
+	o.own = float4(pos.xyz, 0);
 	#if !BRUSH
-	ApplyMorph(flex, flexNormal, pos.xyz, n, o.wrinkle);
+	ApplyMorph(flex, flexNormal, pos.xyz, n, o.own.w);
 	#endif
 	SkinPositionAndNormal(SKINNING, pos, n, weights, indices, world, turned);
 	o.pos = mul(float4(world, 1), cViewProj);
 	o.uv = float4(dot(float4(uv, 0, 1), cTurn[0]), dot(float4(uv, 0, 1), cTurn[1]), light);
 	o.world = float4(world, dot(cEyeFar.xyz, world - cEyePos.xyz));
 	o.normal = float4(turned, o.pos.z);
+	float4 cx = mul(float4(1, 0, 0, 0), cViewProj), cy = mul(float4(0, 1, 0, 0), cViewProj), cz = mul(float4(0, 0, 1, 0), cViewProj), cw = mul(float4(0, 0, 0, 1), cViewProj);
+	o.across = float4(cx.x, cy.x, cz.x, cw.x); o.down = float4(cx.y, cy.y, cz.y, cw.y); o.deep = float4(cx.w, cy.w, cz.w, cw.w);
 	#if BRUSH
 	o.atten = float4(next, 0, 0);
 	#else
@@ -73,7 +76,12 @@ const float4 cFilm : register(c58);     // how much, thickness in nanometres, io
 const float4 cUnder : register(c59);    // below the surface, or of the glass. w: how much
 const float4 cAround : register(c60);   // smallest mip of the cubemap, its strength, contact shade, thickness of glass
 const float4 cRoom : register(c61);     // how much the cubemap lights the matt part, how it is turned: cosine and sine, w: how much of a cut stone
-const float4 cMaps : register(c62);     // 1 for a map with metal, roughness, occlusion, times its metal, times its occlusion
+const float4 cMaps : register(c62);     // 1 for a map with metal, roughness, occlusion, times its metal, times its occlusion. w: 1 when the map has one light for all directions here
+const float4 cWeather : register(c63);  // wet, dusty, snowed on, scratched
+const float4 cBlood : register(c64);    // w: how much
+const float4 cDust : register(c65);     // w: how large the patches are
+const float4 cBurnt : register(c66);    // how much, embers, how much of what is on the screen it reflects, how far the camera sees
+const float4 cChance : register(c67);   // other numbers in every picture
 
 sampler Base : register(s0);
 sampler Bump : register(s1);
@@ -85,8 +93,9 @@ sampler Cookie : register(s6);
 sampler Lightmap : register(s7);
 sampler Arm : register(s10);
 sampler Layers : register(s11);
-sampler Frame : register(s12);
+sampler Frame : register(s12); // with LIVE the last picture SFM made
 sampler Contact : register(s13);
+sampler Random : register(s15);
 #if WRINKLE
 sampler Compress : register(s8);
 sampler Stretch : register(s9);
@@ -100,8 +109,11 @@ struct V2P
 {
 	float2 at : VPOS;
 	float4 uv : TEXCOORD0; float4 world : TEXCOORD1; float4 normal : TEXCOORD2; float4 atten : TEXCOORD3;
-	#if WRINKLE
-	float wrinkle : TEXCOORD4;
+	#if WRINKLE || WEATHER
+	float4 own : TEXCOORD4;
+	#endif
+	#if LIVE
+	float4 across : TEXCOORD5; float4 down : TEXCOORD6; float4 deep : TEXCOORD7;
 	#endif
 };
 
@@ -142,6 +154,21 @@ float FuzzBack(float x, float y)
 	return saturate(exp(-0.5 * d * d) / (s * 2.5066) + o);
 }
 
+#if WEATHER
+// Clouds of random numbers. Green in the texture is red of the next layer
+float Noise(float3 p)
+{
+	float3 i = floor(p), f = p - i; f *= f * (3 - 2 * f);
+	float2 two = tex2Dlod(Random, float4((i.xy + float2(37, 17) * i.z + f.xy + 0.5) / 256, 0, 0)).rg;
+	return lerp(two.x, two.y, f.z);
+}
+float2 Dice2(float3 i) { return tex2Dlod(Random, float4((i.xy + float2(37, 17) * i.z + 0.5) / 256, 0, 0)).rg; }
+// 0 to 1, most of it around the middle
+float Cloud(float3 p) { return saturate((Noise(p) * 0.52 + Noise(p * 2.03 + 7.1) * 0.27 + Noise(p * 4.1 + 3.7) * 0.14 + Noise(p * 8.3 + 1.9) * 0.07 - 0.5) * 1.6 + 0.5); }
+// From nothing at 0 to everywhere at 1, first where the pattern is low
+float Grown(float much, float pattern, float soft) { return smoothstep(0, soft, much * (1 + soft) - pattern); }
+#endif
+
 struct Surface
 {
 	float3 colour, n, flat, v, f0, edge, under, along, nCoat;
@@ -181,6 +208,52 @@ float3 Lit(Surface s, float3 l, float3 c, float3 through, float wide)
 
 float3 Seen(float3 r, float rough) { r.xy = r.x * cRoom.yz + r.y * float2(-cRoom.z, cRoom.y); return texCUBElod(Probe, float4(r, sqrt(rough) * (cAround.x - 0.5) * 1.1 - 0.2)).rgb * (ENV_MAP_SCALE * cAround.y); }
 
+#if LIVE
+// What a ray from here meets among the things on the screen, or else what the cubemap shows. A rough surface sends every ray elsewhere,
+// and SFM's many samples of a frame make one picture of them
+float3 Live(V2P i, float3 n, float3 v, float rough)
+{
+	float2 dice = frac(float2(dot(i.at, float2(0.7548777, 0.5698403)), dot(i.at, float2(0.4301597, 0.2451223))) + Dice(floor(i.at / 7)) + cChance.xy);
+	float a = rough * rough, turn = dice.x * 6.2832, up = sqrt((1 - dice.y) / (1 + (a * a - 1) * dice.y)), side = sqrt(saturate(1 - up * up)) * 0.85;
+	float3 t = normalize(cross(n, abs(n.z) < 0.9 ? float3(0, 0, 1) : float3(1, 0, 0))), b = cross(n, t);
+	float3 r = reflect(-v, n), way = reflect(-v, normalize(t * (cos(turn) * side) + b * (sin(turn) * side) + n * up));
+	if (dot(way, n) < 0.01) way = r;
+	float3 sky = Seen(r, rough);
+	// from here to where the ray leaves the screen, in even steps on the screen
+	float4 from = float4(i.world.xyz + n * (0.02 + 0.0008 * i.world.w * cBurnt.w), 1);
+	float3 p0 = float3(dot(from, i.across), dot(from, i.down), dot(from, i.deep)), d = float3(dot(way, i.across.xyz), dot(way, i.down.xyz), dot(way, i.deep.xyz));
+	float reach = min(3000, d.z < 0 ? (p0.z - 1) / -d.z : 3000);
+	float3 p1 = p0 + d * reach, a0 = float3(p0.xy, 1) / p0.z, a1 = float3(p1.xy, 1) / p1.z, step_ = a1 - a0;
+	float2 edge = (sign(step_.xy) - a0.xy) / (abs(step_.xy) < 1e-6 ? 1e-6 : step_.xy);
+	step_ *= saturate(min(edge.x, edge.y)) / 56;
+	float last = p0.z, hit = 0, at_ = 0, scene = 0;
+	[loop] for (int k = 0; k < 56 && hit == 0; k++)
+	{
+		float where_ = k + frac(dice.x * 7.3 + dice.y) + 0.02; float3 a_ = a0 + step_ * where_;
+		scene = tex2Dlod(InFront, float4(a_.xy * float2(0.5, -0.5) + 0.5, 0, 0)).a * cBurnt.w;
+		float now = 1 / a_.z;
+		if (scene > 0 && max(now, last) > scene && min(now, last) < scene + 3 + scene * 0.02) { hit = 1; at_ = where_; }
+		last = now;
+	}
+	[branch] if (hit > 0)
+	{
+		float low = max(at_ - 1, 0), high = at_;
+		[loop] for (int j = 0; j < 6; j++)
+		{
+			float mid = (low + high) * 0.5; float3 a_ = a0 + step_ * mid;
+			if (1 / a_.z > tex2Dlod(InFront, float4(a_.xy * float2(0.5, -0.5) + 0.5, 0, 0)).a * cBurnt.w) high = mid; else low = mid;
+		}
+		float2 place = (a0 + step_ * high).xy;
+		float4 there = tex2Dlod(InFront, float4(place * float2(0.5, -0.5) + 0.5, 0, 0));
+		float2 rim = saturate((1 - abs(place)) * 12);
+		float sure = rim.x * rim.y * saturate(0.3 - dot(there.xyz, way) * 4) * cBurnt.z;
+		float3 light = min(max(tex2Dlod(Frame, float4(place * float2(0.5, -0.5) + 0.5, 0, 0)).rgb, 0), 40) / LINEAR_LIGHT_SCALE * cAround.y;
+		sky = lerp(sky, light, sure);
+	}
+	return sky;
+}
+#endif
+
 float4 main(V2P i) : COLOR
 {
 	float3 eye = cEye.xyz - i.world.xyz; float far = length(eye);
@@ -199,11 +272,11 @@ float4 main(V2P i) : COLOR
 		// along the eye's ray until it is under the surface
 		float up = max(dot(s.flat, s.v), 0.15), line_ = 1, before = 1, parts = floor(lerp(64, 24, up)), each = 1 / parts;
 		float2 way = float2(dot(t, -s.v), dot(b, -s.v)) * (deep / (turn * up));
-		[loop] for (int k = 0; k < 65; k++)
+		bool under = false; // and no break: the compiler makes one that never happens
+		[loop] for (int k = 0; k < 65 && !under; k++)
 		{
-			before = h; h = HeightAt(uv, level);
-			if (h >= line_ || line_ <= 0) break;
-			line_ -= each; uv += way * each;
+			before = h; h = HeightAt(uv, level); under = h >= line_ || line_ <= 0;
+			if (!under) { line_ -= each; uv += way * each; }
 		}
 		float over = h - line_, below_ = line_ + each - before;
 		uv -= way * each * (line_ < 1 ? saturate(over / max(over + below_, 1e-4)) : 0);
@@ -213,7 +286,7 @@ float4 main(V2P i) : COLOR
 
 	float4 base = tex2Dgrad(Base, uv, ux, uy), bump = tex2Dgrad(Bump, uv, ux, uy);
 	#if WRINKLE
-	float squeezed = saturate(-i.wrinkle), stretched = saturate(i.wrinkle), rest = 1 - squeezed - stretched;
+	float squeezed = saturate(-i.own.w), stretched = saturate(i.own.w), rest = 1 - squeezed - stretched;
 	base.rgb = base.rgb * rest + tex2Dgrad(Compress, uv, ux, uy).rgb * squeezed + tex2Dgrad(Stretch, uv, ux, uy).rgb * stretched;
 	bump = bump * rest + tex2Dgrad(BumpCompress, uv, ux, uy) * squeezed + tex2Dgrad(BumpStretch, uv, ux, uy) * stretched;
 	#endif
@@ -233,7 +306,69 @@ float4 main(V2P i) : COLOR
 	return float4(s.n, i.world.w);
 	#else
 
-	s.rough = clamp(s.rough * cVarnish.w, 0.045, 1);
+	s.rough *= cVarnish.w;
+	float bare = 1; // what is not covered by any weather. The layers of the material are only there
+	float3 embers = 0;
+	#if WEATHER
+	float3 place = i.own.xyz / cDust.w;
+	float big = Cloud(place * 0.09), small = Cloud(place * 0.6 + 11.3), run = Noise(float3(place.xy * 0.8, place.z * 0.06) + 31.7), relief = 0, much_;
+	[branch] if (cBurnt.x > 0)
+	{
+		much_ = Grown(cBurnt.x, big * 0.7 + small * 0.3, 0.22);
+		float ragged = small * 0.7, crack = max(saturate(1 - abs(Noise(place * 0.8 + ragged + 5.3) - 0.5) * 14), saturate(1 - abs(Noise(place * 1.9 + ragged + 25.1) - 0.5) * 11) * 0.7);
+		s.colour = lerp(s.colour, (s.colour * 0.06 + 0.004) * (1 + small * 1.5), much_);
+		s.rough = lerp(s.rough, 0.9 - 0.3 * small, much_); s.metal *= 1 - 0.85 * much_; bare *= 1 - much_;
+		relief -= (crack * 0.12 + small * 0.1) * much_;
+		embers = float3(1, 0.2, 0.025) * (cBurnt.y * much_ * (crack * crack * smoothstep(0.42, 0.62, Noise(place * 0.35 + 77)) * 6 + pow(much_ * (1 - much_) * 4, 4) * 0.35));
+	}
+	[branch] if (cWeather.w > 0)
+	{
+		// planes through the model at several slants, each one cuts the surface in a line
+		float cut = 0, wide = max(length(px), length(py)) / cDust.w;
+		for (int k = 0; k < 4; k++)
+		{
+			float3 way_ = normalize(float3(sin(k * 2.1 + 0.4), cos(k * 1.7 + 1.1), sin(k * 1.3 + 2.0) * 0.8)); float often = 0.9 + k * 0.55;
+			float t_ = dot(place, way_) * often + (Noise(place * 0.15 + k * 9.1) - 0.5) * 0.8, row = floor(t_), dice = Dice(float2(row, k * 7.3)), thin = 0.012 + 0.03 * dice * dice;
+			float line_ = saturate((thin + wide * often - abs(t_ - row - 0.2 - 0.6 * dice)) / (wide * often + 0.004)) * saturate(thin / (wide * often) + 0.25);
+			cut = max(cut, line_ * (Dice(float2(row, k * 3.1 + 50)) < cWeather.w * 1.1) * smoothstep(0.62 - 0.3 * cWeather.w, 0.72 - 0.3 * cWeather.w, Noise(place * 0.35 + float3(row * 5.7, k * 13.7, 0))));
+		}
+		cut *= saturate(cWeather.w * 4);
+		s.colour = lerp(s.colour, lerp(s.colour * 0.6 + 0.2, s.colour * 1.15 + 0.05, s.metal), cut * 0.85); s.rough = lerp(s.rough, max(s.rough, 0.42), cut); bare *= 1 - cut; relief -= cut * 0.03;
+	}
+	[branch] if (cBlood.w > 0)
+	{
+		much_ = big * 0.5 + run * 0.3 + small * 0.2;
+		float spread = cBlood.w * lerp(0.55, 1, cBlood.w), thick = Grown(spread, much_ + 0.12, 0.35); much_ = Grown(spread, much_, 0.05);
+		s.colour = lerp(s.colour, cBlood.rgb * lerp(1, 0.16, thick), much_ * (0.8 + 0.2 * thick)); s.metal *= 1 - much_; s.rough = lerp(s.rough, 0.3 - 0.18 * thick, much_); bare *= 1 - much_;
+		relief += much_ * 0.05 + thick * 0.06;
+	}
+	[branch] if (cWeather.y > 0)
+	{
+		much_ = Grown(cWeather.y, saturate(small * 0.45 + big * 0.2 + 0.35 * (1 - s.n.z) * (1 - cWeather.y)), 0.75) * lerp(0.25, 0.95, cWeather.y * cWeather.y); // it lies on top first
+		s.colour = lerp(s.colour, cDust.rgb * (0.85 + 0.3 * small), much_); s.metal *= 1 - much_; s.rough = lerp(s.rough, 0.95, much_); bare *= 1 - much_;
+	}
+	[branch] if (cWeather.x > 0)
+	{
+		much_ = Grown(cWeather.x, big * 0.5 + run * 0.5, 0.65);
+		// drops: a ball in every cell of a grid
+		float3 cell = i.own.xyz * 1.15, id = floor(cell); float2 dice_ = Dice2(id + 71); float r_ = dice_.x;
+		float3 off_ = cell - id - 0.5 - (float3(Dice2(id + 17), dice_.y) - 0.5) * 0.45;
+		float ball = sqrt(max(r_ * r_ * 0.09 - dot(off_, off_), 0)) * (r_ > 1 - cWeather.x * 0.75) * saturate(1.3 - s.flat.z);
+		float pool = much_ * saturate(s.flat.z * 4 - 2.8) * smoothstep(0.62, 0.42, big);
+		s.colour = lerp(s.colour, pow(max(s.colour, 1e-4), 1.35) * 0.72, much_ * (1 - s.metal)); // light is caught in the water
+		s.n = normalize(lerp(s.n, s.flat, max(much_ * 0.45, pool * 0.97)));
+		s.rough = lerp(s.rough, lerp(0.13, 0.05, pool), max(much_ * 0.93, ball > 0)); relief += ball * 0.5;
+	}
+	[branch] if (cWeather.z > 0)
+	{
+		much_ = smoothstep(0, 0.22, cWeather.z * 2 - (1 - s.n.z) * 1.35 - small * 0.55 - 0.15);
+		s.colour = lerp(s.colour, float3(0.58, 0.62, 0.68), much_); s.metal *= 1 - much_; s.rough = lerp(s.rough, 0.75, much_); s.n = normalize(lerp(s.n, s.flat, much_ * 0.7)); bare *= 1 - much_; embers *= 1 - much_;
+		relief += much_ * (0.4 + small * 0.6);
+	}
+	// what stands out turns the surface
+	s.n = normalize(s.n - clamp((cx * ddx(relief) + cy * ddy(relief)) / turn, -1.5, 1.5));
+	#endif
+	s.rough = clamp(s.rough, 0.045, 1);
 	float3 bent = fwidth(s.n); s.rough = min(1, sqrt(s.rough * s.rough + min(dot(bent, bent) * 0.25, 0.2))); // no sparkle from far away
 	s.f0 = lerp(cSpecular.w * cSpecular.rgb, s.colour, s.metal);
 	s.edge = 17.65 * s.metal * (1 - cSpecular.rgb) * (s.f0 * 0.537 + 0.463); // metals take the colour of the shine near their edge
@@ -248,8 +383,8 @@ float4 main(V2P i) : COLOR
 		float one = (Dice(grain + 9.1) > 0.5 ? 0.25 + 0.75 * exp2(-up * 0.35) : 0) * saturate(1.8 - 2.6 * length(cell - grain - 0.5 - slant.yz * 0.4));
 		s.n = normalize(s.n + slant * (cGrain.w * 0.45 * one)); s.rough *= 1 - 0.3 * one; s.f0 *= 1 + slant.x * cGrain.w * one * 0.9;
 	}
-	float4 much = tex2Dgrad(Layers, uv, ux, uy) * float4(cCoat.w, cFuzz.w, cUnder.w, 1); // coat, fuzz, below, how thick the film is
-	s.coat = much.x; brushed = cGrain.x;
+	float4 much = tex2Dgrad(Layers, uv, ux, uy) * float4(float3(cCoat.w, cFuzz.w, cUnder.w) * bare, 1); // coat, fuzz, below, how thick the film is
+	s.coat = much.x; brushed = cGrain.x * bare;
 	s.coatRough = max(cVarnish.x, 0.03); s.nCoat = normalize(lerp(s.flat, s.n, smoothstep(0.04, 0.2, s.coatRough))); // a smooth lacquer levels itself
 	float3 bentCoat = fwidth(s.nCoat); s.coatRough = min(1, sqrt(s.coatRough * s.coatRough + min(dot(bentCoat, bentCoat) * 0.25, 0.2)));
 	float r2 = s.rough * s.rough, c2 = s.coatRough * s.coatRough;
@@ -259,7 +394,7 @@ float4 main(V2P i) : COLOR
 	s.nv = clamp(dot(s.n, s.v), 1e-3, 1);
 	float broad = s.rough * s.rough;
 	#if LAYERS
-	[branch] if (cFilm.x > 0) s.f0 = lerp(s.f0, Film(s.f0, s.nv, much.w * cFilm.y, cFilm.z), cFilm.x);
+	[branch] if (cFilm.x > 0) s.f0 = lerp(s.f0, Film(s.f0, s.nv, much.w * cFilm.y, cFilm.z), cFilm.x * bare);
 	broad *= sqrt(2 / (1 + (1 - brushed) * (1 - brushed))); // OpenPBR's stretch: as wide as before in all
 	float nc = saturate(dot(s.nCoat, s.v)), coatBack = Mirror(cVarnish.y, s.coatRough, nc).r;
 	s.fuzz = FuzzBack(s.nv, cFilm.w) * much.y;
@@ -283,7 +418,7 @@ float4 main(V2P i) : COLOR
 	float2 b1, b2, b3;
 	b1 = i.uv.zw + i.atten.xy; b2 = b1 + i.atten.xy; b3 = b2 + i.atten.xy;
 	float3 share = saturate(float3(dot(q, bumpBasis[0]), dot(q, bumpBasis[1]), dot(q, bumpBasis[2]))); share *= share;
-	float3 light = (share.x * LightMapSample(Lightmap, b1) + share.y * LightMapSample(Lightmap, b2) + share.z * LightMapSample(Lightmap, b3)) / max(dot(share, 1), 1e-3) * cModulate.rgb;
+	float3 light = cMaps.w > 0 ? LightMapSample(Lightmap, i.uv.zw) * cModulate.rgb : (share.x * LightMapSample(Lightmap, b1) + share.y * LightMapSample(Lightmap, b2) + share.z * LightMapSample(Lightmap, b3)) / max(dot(share, 1), 1e-3) * cModulate.rgb;
 	#else
 	float3 light = PixelShaderAmbientLight(s.n, cCube);
 	#if LAYERS && LIGHTS // the map's lamps as one, there is no room for four with all the layers
@@ -312,15 +447,25 @@ float4 main(V2P i) : COLOR
 	}
 	else
 	#endif
+	#if LIVE
+		around = Live(i, s.n, s.v, s.rough);
+	#else
 		around = Seen(r, s.rough);
+	#endif
 	float closed = saturate(pow(s.nv + shade, exp2(-16 * s.rough - 1)) - 1 + shade); // Lagarde's occlusion of reflections
 	color += (light * s.colour * (1 - s.metal) * (1 - Grey(back)) * shade + around * back * closed) * s.under;
 	#if LAYERS
 	color += light * s.colour * cUnder.rgb * s.under * (0.35 * s.below * (1 - s.metal) * shade);
-	color += Seen(reflect(-s.v, s.nCoat), s.coatRough) * (coatBack * s.coat * (1 - s.fuzz) * contact) + light * cFuzz.rgb * (s.fuzz * contact);
+	float3 inCoat = 0;
+	#if LIVE
+	[branch] if (s.coat > 0) inCoat = Live(i, s.nCoat, s.v, s.coatRough);
+	#else
+	inCoat = Seen(reflect(-s.v, s.nCoat), s.coatRough);
+	#endif
+	color += inCoat * (coatBack * s.coat * (1 - s.fuzz) * contact) + light * cFuzz.rgb * (s.fuzz * contact);
 	#endif
 	float4 glow = tex2Dgrad(Glow, uv, ux, uy);
-	color += glow.rgb * cGlow.rgb * lerp(1, base.rgb, abs(cGlow.w) - 1);
+	color += glow.rgb * cGlow.rgb * lerp(1, base.rgb, abs(cGlow.w) - 1) * bare + embers;
 	#else
 	float3 L = cLamp.xyz - i.world.xyz;
 	float far2 = dot(L, L), away = sqrt(far2); L /= away;

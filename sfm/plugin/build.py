@@ -5,17 +5,20 @@ from itertools import product
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-SDK = HERE.parent / "sfm_pbr/src"  # a clone of https://github.com/ficool2/sfm_pbr
+SDK = HERE.parent / "ref/sfm_pbr/src"
 OUT = HERE / "bin"
 FXC = sorted(Path("C:/Program Files (x86)/Windows Kits/10/bin").glob("10.*/x86/fxc.exe"))[-1]
 VCVARS = "C:/Program Files/Microsoft Visual Studio/2022/Community/VC/Auxiliary/Build/vcvarsall.bat"
 
 # name: source, defines, static combos, dynamic combos (first one counts fastest), which of them exist
 SHADERS = {
+    "sfmhair_vs30": ("hair.hlsl", ["VERTEX"], {}, {"SKINNING": 2}, lambda c: True),
+    "sfmhair_ps30": ("hair.hlsl", [], {"FILTER": 3, "PASS": 3}, {"LIGHTS": 5, "SHADOWS": 2, "UBERLIGHT": 2},
+                     lambda c: (c["PASS"] != 1 or not c["LIGHTS"]) and (c["PASS"] == 1 or not (c["FILTER"] or c["SHADOWS"] or c["UBERLIGHT"]))),
     "luster_vs30": ("luster.hlsl", ["VERTEX"], {"BRUSH": 2}, {"SKINNING": 2, "COMPRESSED_VERTS": 2}, lambda c: not (c["BRUSH"] and (c["SKINNING"] or c["COMPRESSED_VERTS"]))),
-    "luster_ps30": ("luster.hlsl", [], {"FILTER": 3, "PASS": 3, "ARM": 2, "LAYERS": 2, "GLASS": 2, "BRUSH": 2, "WRINKLE": 2}, {"LIGHTS": 5, "SHADOWS": 2, "UBERLIGHT": 2}, lambda c:
+    "luster_ps30": ("luster.hlsl", [], {"FILTER": 3, "PASS": 3, "ARM": 2, "LAYERS": 2, "GLASS": 2, "BRUSH": 2, "WRINKLE": 2, "WEATHER": 2, "LIVE": 2}, {"LIGHTS": 5, "SHADOWS": 2, "UBERLIGHT": 2}, lambda c:
                     (c["PASS"] == 0 or not (c["BRUSH"] or c["GLASS"])) and (c["PASS"] != 1 or not c["LIGHTS"]) and (c["PASS"] == 1 or not (c["FILTER"] or c["SHADOWS"] or c["UBERLIGHT"]))
-                    and not (c["BRUSH"] and c["LIGHTS"]) and not (c["PASS"] == 2 and c["LAYERS"]) and not (c["WRINKLE"] and (c["BRUSH"] or c["GLASS"]))),
+                    and not (c["BRUSH"] and c["LIGHTS"]) and not (c["PASS"] == 2 and (c["LAYERS"] or c["WEATHER"])) and not (c["WRINKLE"] and (c["BRUSH"] or c["GLASS"])) and not (c["LIVE"] and (c["PASS"] or c["GLASS"] or c["WRINKLE"]))),
     "luster_pbr_vs30": ("pbr/pbr.hlsl", ["VERTEX"], {"LIGHTMAPPED": 2}, {"SKINNING": 2, "COMPRESSED_VERTS": 2}, lambda c: not (c["LIGHTMAPPED"] and (c["SKINNING"] or c["COMPRESSED_VERTS"]))),
     "luster_pbr_ps30": ("pbr/pbr.hlsl", [], {"FLASHLIGHTDEPTHFILTERMODE": 3, "PASS": 3, "LIGHTMAPPED": 2, "USEENVAMBIENT": 2, "EMISSIVE": 2, "SPECULAR": 2, "PARALLAXOCCLUSION": 2, "WRINKLEMAP": 2, "WARP": 3},
                         {"NUM_LIGHTS": 5, "FLASHLIGHTSHADOWS": 2, "UBERLIGHT": 2}, lambda c:
@@ -38,7 +41,7 @@ def compile(source, stage, defines):
         # what the preprocessor makes of it says whether it has to be compiled again
         text = Path(tmp) / "i"
         subprocess.run([FXC, "/nologo", "/P", text, "/I", SDK / "materialsystem/stdshaders", *args[12:]], capture_output=True, check=True)
-        code = b"".join(l for l in text.read_bytes().splitlines(True) if not l.startswith(b"#line"))
+        code = b"".join(l for l in text.read_bytes().splitlines(True) if not l.startswith(b"#line") and l.strip())
         kept = OUT / "obj/shaders" / hashlib.sha1(stage.encode() + code).hexdigest()
         if kept.exists():
             return kept.read_bytes()
@@ -78,7 +81,7 @@ def pack(static, dynamic, codes):
 
 def shaders(only=""):
     (OUT / "shaders/fxc").mkdir(parents=True, exist_ok=True)
-    with ThreadPoolExecutor(os.cpu_count() - 2) as pool:
+    with ThreadPoolExecutor(os.cpu_count()) as pool:
         for name, (source, defines, static, dynamic, exists) in SHADERS.items():
             if only not in name:
                 continue
@@ -99,7 +102,7 @@ def shaders(only=""):
 
 
 # what is in each product's plugin
-PRODUCTS = {"luster": ["luster.cpp", "material.cpp", "pbr/pbr.cpp"]}
+PRODUCTS = {"sfmhair": ["hair.cpp", "motion.cpp", "make.cpp", "head.cpp", "groom.cpp", "styles.cpp"], "luster": ["luster.cpp", "material.cpp", "around.cpp", "passes.cpp", "last.cpp", "pbr/pbr.cpp"]}
 
 
 def plugin(name):
@@ -109,7 +112,7 @@ def plugin(name):
     includes = [std, lib, SDK / "public", SDK / "public/tier0", SDK / "public/tier1", SDK / "materialsystem"]
     obj = OUT / "obj" / name
     obj.mkdir(parents=True, exist_ok=True)
-    libs = "interfaces tier0 vstdlib tier1 mathlib legacy_stdio_definitions user32".split()
+    libs = "interfaces tier0 vstdlib tier1 mathlib legacy_stdio_definitions user32 dxguid".split()
     lines = ["/nologo /LD /MP /O2 /MT /GR /EHsc /W0 /permissive /Zc:strictStrings-", *(f"/D{d}" for d in defines), *(f'/I"{i}"' for i in includes), *(f'"{s}"' for s in sources),
              f'/Fo"{obj.as_posix()}/" /Fe"{OUT / (name + ".dll")}"']
     link = f'/link /LIBPATH:"{SDK / "lib/public"}" ' + " ".join(f"{l}.lib" for l in libs)

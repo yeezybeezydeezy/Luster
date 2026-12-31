@@ -4,6 +4,7 @@ The materials half of Luster as a shader for SFM, with a window to use it from. 
 
 - The `Luster` shader: metalness/roughness, GGX, coat, fuzz, brushed metal, subsurface, thin film, glass and parallax, for models and for brushes
 - The same 190 materials as the [library](../MATERIALS.md)
+- Any surface of a map, weather and wear over any material, live reflections and render passes
 - Eight surroundings to reflect, because many maps have no cubemaps and metal is black without them
 - The `PBR` shader of [ficool2's sfm_pbr](https://github.com/ficool2/sfm_pbr), so models made for it work without any other addon
 
@@ -16,14 +17,75 @@ The materials half of Luster as a shader for SFM, with a window to use it from. 
 | Use Luster | Keeps the textures of the material and gives it the new shader |
 | A picture in the library | Makes it of that instead |
 | Original | Puts it back as it was |
+| Undo, Redo | Up to 100 steps back, until SFM is closed |
+| Copy, Paste | From one material to another. A library material is copied whole. Otherwise the other keeps its textures and takes the values |
+| Save | Keeps the material under a name in My materials, for every session. The files are in `usermod/luster_saved` |
+| Capture from the shot | Looks around from the middle of the model and lists what it saw under Reflects |
 
 Every slider shows at once. A changed material is a `.vmt` in `usermod/materials` under its old name, so it stays after a restart and in other sessions. If you had a file of your own there, it is kept next to it as `.before_luster` and comes back with Original.
 
-SFM shares a material between all models that wear it. The window says which others will change too.
+### Only one character
+
+SFM shares a material between all models that wear it, in every session. The window says which others will change too. Set **Changes** to **Only this character** to give one its own materials, in all shots of the session. It gets a copy of its model file with other material names in `usermod/models/luster_own` and `usermod/materials/luster_own`. Send both folders along when you give the session to someone else. Bones, face sliders and animation stay as they are.
 
 ### Animating a value
 
-Add an override material to the model in the Element Viewer, give it the `$` key you want to move and animate that attribute. `$lusterroughen`, `$color2`, `$coat_weight` and `$lusterglowscale` are good ones to start with.
+Choose it under **Keyframes** and press **Add slider**. The slider is in the animation set of the model, in the group Luster, and is keyed like any other. It moves that one model only, also where the material is shared. While it has no keyframes it follows the window.
+
+Colours have no slider. Add an override material to the model in the Element Viewer, give it the `$` key and animate that attribute.
+
+### Reflections of the set
+
+**Capture from the shot** needs a viewport that shows the shot's camera. It hides the model, takes six pictures at two exposures and puts everything back. The picture stays as it is when the set or the lights change, so capture again then. The files are in `usermod/materials/luster_surroundings/mine`.
+
+### The map
+
+Press **Pick on the map** and click a floor, a wall or the ground in the viewport. It then works like a material of a model: use it, give it one from the library, adjust it, undo it. **The map** at the end of the Model list has all of them by name.
+
+**Whole map** makes every plain material of the map a Luster one with its own textures. Blends of two textures, glass and what glows stay as they are. One Undo takes all of it back.
+
+The change is a `.vmt` too, so every session on a map with that material shows it. Water, the sky and props can't be picked, props that belong to the shot are in the Model list. Values of map materials can't have keyframes.
+
+### Weather and wear
+
+Wet, snow, dust, blood, scratches, burnt and embers go over any material, in patches that grow with the value. **Add slider** makes a character get soaked or a car catch fire during the shot. Dust colour also makes mud or ash, blood colour oil or slime. The patches stick to the model when it moves.
+
+| Key | |
+|---|---|
+| `$lusterwet`, `$lustersnow`, `$lusterdust`, `$lusterblood`, `$lusterscratches`, `$lusterburnt` | 0 to 1 |
+| `$lusterembers` | How bright the burnt parts glow, 0 to 10 |
+| `$lusterdustcolor`, `$lusterbloodcolor` | Colours |
+| `$lusterpatches` | How large the patches are |
+
+### Live reflections
+
+**Live** under Surroundings (`$lusterlive`) reflects what is on the screen: characters, what moves, and lights where they fall. SFM's samples smooth it out, so look at a finished frame or render, not at the viewport while you drag. What the camera doesn't see can't be there, so the surroundings fill in at the edges and behind things. It works on everything but glass and faces with wrinkle maps.
+
+Press **Whole map** first. SFM's own shader for plain walls and floors doesn't write their depth, so they can only be reflected live once they are Luster materials.
+
+### Render passes
+
+At the end of the window. They go to a folder, numbered by frame:
+
+| Pass | |
+|---|---|
+| Picture | PNG, what the viewport shows |
+| Depth | EXR, 16 bit float. 1 is the distance set under **Depth ends at**, further away is above 1 |
+| Normals | EXR. Red is right, green up, blue towards the camera, with the middle at 0.5 |
+| Mask | PNG for each character, with soft edges |
+| Reflections | PNG. The picture is this added to the picture without it. Only for Luster materials |
+
+SFM now and then shows black where there is a picture. Such a frame is drawn again up to three times, and what stays black is named when the export is done. They have the size of the viewport's picture. Depth, normals and masks have no motion blur or depth of field, so that those can be made from them.
+
+### Placing the textures
+
+| Key | |
+|---|---|
+| `$lustersize` | 2 makes the pattern twice as large |
+| `$lusterspin` | Turns it, in degrees |
+| `$lustermovex`, `$lustermovey` | Moves it. 1 is a whole texture |
+
+They come on top of `$basetexturetransform` and are only in the SFM version.
 
 ## Writing a material by hand
 
