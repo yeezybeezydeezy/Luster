@@ -81,7 +81,8 @@ const float4 cWeather : register(c63);  // wet, dusty, snowed on, scratched
 const float4 cBlood : register(c64);    // w: how much
 const float4 cDust : register(c65);     // w: how large the patches are
 const float4 cBurnt : register(c66);    // how much, embers, how much of what is on the screen it reflects, how far the camera sees
-const float4 cChance : register(c67);   // other numbers in every picture
+const float4 cChance : register(c67);   // xy: other numbers in every picture, how strongly flakes split the light, how wide the bands are
+const float4 cWarp : register(c68);    // the light warp: how much, times this, 1 when it begins on the side away from the light
 
 sampler Base : register(s0);
 sampler Bump : register(s1);
@@ -90,6 +91,11 @@ sampler Glow : register(s3);
 sampler ShadowMap : register(s4);
 sampler Turned : register(s5);
 sampler Cookie : register(s6);
+#if PASS == 1 // each pass has one that it doesn't need
+sampler Warp : register(s3);
+#else
+sampler Warp : register(s6);
+#endif
 sampler Lightmap : register(s7);
 sampler Arm : register(s10);
 sampler Layers : register(s11);
@@ -172,8 +178,21 @@ float Grown(float much, float pattern, float soft) { return smoothstep(0, soft, 
 struct Surface
 {
 	float3 colour, n, flat, v, f0, edge, under, along, nCoat;
-	float rough, metal, nv, broad, slim, coat, coatRough, fuzz, below;
+	float rough, metal, nv, broad, slim, coat, coatRough, fuzz, below, prism, glint;
 };
+
+#if LAYERS
+// Flakes with fine grooves send every colour another way: blue next to the shine, red furthest out, then all of it again and fainter.
+// u: how far the light is from the mirrored way, along the surface. 1 is a groove of 1000 nanometres
+float3 Split(float u)
+{
+	// what screen red, green and blue get from each wavelength: bell curves through the CIE 1931 observer, a little wider, as no two flakes have quite the same lines
+	float3 first = (u * 1000 - float3(609, 541, 451)) / float3(44, 40, 36), next = (u * 500 - float3(609, 541, 451)) / float3(44, 40, 36);
+	float3 c = float3(1.0, 0.8, 0.95) * (exp(-0.5 * first * first) + 0.25 * exp(-0.5 * next * next));
+	c.r += 0.08 * exp(-0.5 * pow((u * 1000 - 432) / 22, 2)); // violet
+	return c;
+}
+#endif
 
 // c is what a white wall facing the light would show, so everything here is times pi
 float3 Lit(Surface s, float3 l, float3 c, float3 through, float wide)
@@ -184,13 +203,18 @@ float3 Lit(Surface s, float3 l, float3 c, float3 through, float wide)
 	float broad = min(s.broad + wide, 1), slim = min(s.slim + wide, 1), a2 = broad * slim, k = lh * lh * (1 - a2 * 0.25) + a2 * 0.25;
 	float x = dot(s.along, h), q = x * x / (broad * broad) + max(1 - nh * nh - x * x, 0) / (slim * slim) + nh * nh;
 	float3 shine = f * (nl / (4 * a2 * q * q * max(k, 0.02))) * (1 + s.f0 * s.rough * s.rough * 0.8); // the last part: what goes round between the bumps
-	float3 dull = s.colour * (1 - s.metal) * (1 - Grey(f)) * nl;
+	float3 lit = nl;
+	[branch] if (cWarp.x > 0) lit = lerp(nl, tex2Dlod(Warp, float4(cWarp.z > 0 ? dot(s.n, l) * 0.5 + 0.5 : nl, 0.5, 0, 0)).rgb * cWarp.y, cWarp.x);
+	float3 dull = s.colour * (1 - s.metal) * (1 - Grey(f)) * lit;
 	#if LAYERS
 	// light that went in elsewhere comes out here: round the edge of the shadow, and from behind
 	float side = dot(s.flat, l);
 	float past = max(saturate((side + 0.5) / 2.25) - saturate(side) * 0.44, 0) + 1.2 * pow(saturate(dot(s.v, -normalize(l + s.n * 0.35))), 2);
-	dull = lerp(dull, dull * 0.5 + s.colour * cUnder.rgb * nl * 0.5 * (1 - s.metal), s.below);
+	dull = lerp(dull, dull * 0.5 + s.colour * cUnder.rgb * lit * 0.5 * (1 - s.metal), s.below);
 	float3 sum = (dull + shine) * s.under * c + s.colour * cUnder.rgb * s.under * through * (past * s.below * (1 - s.metal));
+	// flakes that split the light, below the coat
+	float3 far_ = s.v + l; far_ -= s.nCoat * dot(far_, s.nCoat);
+	sum += Split(length(far_) / cChance.w * (1 + s.glint * 0.09)) * (s.prism * (1 + s.glint * 0.8) * saturate(dot(s.nCoat, l)) * (1 - 0.1 * s.coat)) * c;
 	// the coat on it
 	float nc = saturate(dot(s.nCoat, l)), hc = saturate(dot(s.nCoat, h)), a = min(s.coatRough * s.coatRough + wide, 1); a *= a;
 	float d = hc * hc * (a - 1) + 1;
@@ -299,7 +323,7 @@ float4 main(V2P i) : COLOR
 	s.rough = cPlain.x < 0 ? -cPlain.x : base.a * cPlain.x; s.metal = cPlain.y;
 	#endif
 	s.colour = base.rgb * cColour.rgb;
-	float size = rsqrt(max(max(dot(t, t), dot(b, b)), 1e-20)); t *= size; b *= size;
+	float size = rsqrt(max(max(dot(t, t), dot(b, b)), 1e-20)) * (turn < 0 ? -1 : 1); t *= size; b *= size; // the screen's down is the world's up, so turn is below 0
 	float3 q = float3(bump.xy * 2 - 1, 0); q.z = sqrt(saturate(1 - dot(q.xy, q.xy)));
 	s.n = normalize(t * q.x + b * q.y + s.flat * max(q.z, 0.05));
 	#if PASS == 2
@@ -372,20 +396,20 @@ float4 main(V2P i) : COLOR
 	float3 bent = fwidth(s.n); s.rough = min(1, sqrt(s.rough * s.rough + min(dot(bent, bent) * 0.25, 0.2))); // no sparkle from far away
 	s.f0 = lerp(cSpecular.w * cSpecular.rgb, s.colour, s.metal);
 	s.edge = 17.65 * s.metal * (1 - cSpecular.rgb) * (s.f0 * 0.537 + 0.463); // metals take the colour of the shine near their edge
-	s.under = 1; s.nCoat = s.n; s.coat = s.fuzz = s.below = 0; s.coatRough = 1;
+	s.under = 1; s.nCoat = s.n; s.coat = s.fuzz = s.below = s.prism = s.glint = 0; s.coatRough = 1;
 	float solid = base.a * cColour.w, brushed = 0, glass = 0;
 	#if LAYERS
 	// Flakes of metal in the paint, each at a slant of its own. Never smaller than a pixel, and flatter the more of them share one
-	[branch] if (cGrain.w > 0)
+	[branch] if (cGrain.w + cChance.z > 0)
 	{
 		float up = max(log2(max(length(ux), length(uy)) * 2600) + 0.7, 0), step_ = floor(up); float2 cell = uv * 2600 * exp2(-step_), grain = floor(cell);
 		float3 slant = float3(Dice(grain), Dice(grain + 17.3), Dice(grain + 41.7)) - 0.5;
 		float one = (Dice(grain + 9.1) > 0.5 ? 0.25 + 0.75 * exp2(-up * 0.35) : 0) * saturate(1.8 - 2.6 * length(cell - grain - 0.5 - slant.yz * 0.4));
-		s.n = normalize(s.n + slant * (cGrain.w * 0.45 * one)); s.rough *= 1 - 0.3 * one; s.f0 *= 1 + slant.x * cGrain.w * one * 0.9;
+		s.n = normalize(s.n + slant * (cGrain.w * 0.45 * one)); s.rough *= 1 - 0.3 * one; s.f0 *= 1 + slant.x * cGrain.w * one * 0.9; s.glint = slant.x * 2 * one;
 	}
 	float4 much = tex2Dgrad(Layers, uv, ux, uy) * float4(float3(cCoat.w, cFuzz.w, cUnder.w) * bare, 1); // coat, fuzz, below, how thick the film is
-	s.coat = much.x; brushed = cGrain.x * bare;
-	s.coatRough = max(cVarnish.x, 0.03); s.nCoat = normalize(lerp(s.flat, s.n, smoothstep(0.04, 0.2, s.coatRough))); // a smooth lacquer levels itself
+	s.coat = much.x; s.prism = cChance.z * bare; brushed = cGrain.x * bare;
+	s.coatRough = max(cVarnish.x, 0.01); s.nCoat = normalize(lerp(s.flat, s.n, smoothstep(0.04, 0.2, s.coatRough))); // a smooth lacquer levels itself
 	float3 bentCoat = fwidth(s.nCoat); s.coatRough = min(1, sqrt(s.coatRough * s.coatRough + min(dot(bentCoat, bentCoat) * 0.25, 0.2)));
 	float r2 = s.rough * s.rough, c2 = s.coatRough * s.coatRough;
 	s.rough = lerp(s.rough, sqrt(sqrt(min(1, r2 * r2 + 2 * c2 * c2))), s.coat); // seen through a rough coat
@@ -456,6 +480,21 @@ float4 main(V2P i) : COLOR
 	color += (light * s.colour * (1 - s.metal) * (1 - Grey(back)) * shade + around * back * closed) * s.under;
 	#if LAYERS
 	color += light * s.colour * cUnder.rgb * s.under * (0.35 * s.below * (1 - s.metal) * shade);
+	[branch] if (s.prism > 0) // the same of everything around: for each colour a ring of places
+	{
+		float3 flat_ = s.nCoat * dot(s.v, s.nCoat) - s.v, side = normalize(flat_ + cross(s.nCoat, float3(0.0017, 0.0023, 0.0031))), up_ = cross(s.nCoat, side), ring = 0;
+		for (int k = 0; k < 3; k++)
+		{
+			float3 way_ = side * cos(k * 2.0944) + up_ * sin(k * 2.0944);
+			for (int m = 0; m < 3; m++)
+			{
+				float3 to_ = flat_ + way_ * ((m == 0 ? 0.609 : m == 1 ? 0.541 : 0.451) * cChance.w);
+				float over_ = 1 - dot(to_, to_);
+				if (over_ > 0) ring[m] += Seen(to_ + s.nCoat * sqrt(over_), 0.45)[m];
+			}
+		}
+		color += ring * (s.prism * 0.02 * (1 - 0.1 * s.coat) * closed);
+	}
 	float3 inCoat = 0;
 	#if LIVE
 	[branch] if (s.coat > 0) inCoat = Live(i, s.nCoat, s.v, s.coatRough);
@@ -523,7 +562,7 @@ float4 main(V2P i) : COLOR
 			// a cut stone sends most of what enters back out of its front, by way of the facets at its back. Every one of them turns it elsewhere
 			float root = sqrt(cSpecular.w), ior = (1 + root) / (1 - root);
 			float3 in_ = refract(-s.v, s.n, 1 / ior); in_ = float3(dot(in_, t), dot(in_, b), max(-dot(in_, s.n), 0.3));
-			float2 cell = (uv * abs(turn) * size + in_.xy / in_.z * cAround.w * 0.5) / (cAround.w * 0.2); cell += dot(cell, 0.366);
+			float2 cell = (uv * turn * size + in_.xy / in_.z * cAround.w * 0.5) / (cAround.w * 0.2); cell += dot(cell, 0.366);
 			float2 facet = floor(cell); cell -= facet; facet += cell.x > cell.y ? float2(0.37, 0) : float2(0, 0.61);
 			float3 dice = float3(Dice(facet), Dice(facet + 17.3), Dice(facet + 41.7));
 			float2 out_ = ior * ((dice.xy - 0.5) * 1.1 - in_.xy);

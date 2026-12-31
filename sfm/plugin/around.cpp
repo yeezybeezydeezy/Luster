@@ -7,6 +7,8 @@
 #include "materialsystem/imaterialsystem.h"
 #include "materialsystem/itexture.h"
 #include "passes.h"
+#include "icvar.h"
+#include "tier1/convar.h"
 #include "tier0/memdbgon.h"
 
 struct Vec { float x, y, z; };
@@ -73,6 +75,48 @@ extern "C" __declspec(dllexport) void MapName(char *out, int size)
 	*out = 0;
 	if (engine)
 		strcpy_s(out, size, (*(GetLevelNameFn **)engine)[51](engine));
+}
+
+// SFM leaves out what the camera doesn't see, but a mirror or light from there does. Models ask the engine whether their box is in view, and while rays need
+// them all are. The world is in the rays anyway, but only the parts of it that are drawn say which models are near
+static bool everything;
+typedef bool(__thiscall *CullBoxFn)(void *, const Vector &, const Vector &);
+typedef int(__thiscall *GetFrustumsFn)(void *, void **, int);
+static CullBoxFn cullBox;
+static GetFrustumsFn getFrustums;
+static bool __fastcall CullBoxOrNot(void *engine, void *, const Vector &least, const Vector &most) { return !everything && cullBox(engine, least, most); }
+static int __fastcall GetFrustumsOrNone(void *engine, void *, void **list, int size)
+{
+	__declspec(align(16)) static float open[128]; // planes without a direction have nothing behind them
+	const int number = getFrustums(engine, list, size);
+	for (int i = 0; everything && i < size; i++) list[i] = open;
+	return number;
+}
+
+void DrawEverything(bool on)
+{
+	static bool tried;
+	static ConVar *world;
+	if (!tried && on)
+	{
+		tried = true;
+		HMODULE module = GetModuleHandleA("engine.dll");
+		CreateInterfaceFn factory = module ? (CreateInterfaceFn)GetProcAddress(module, "CreateInterface") : NULL;
+		void ***engine = factory ? (void ***)factory("VEngineClient013", NULL) : NULL;
+		void **calls = engine ? *engine : NULL;
+		DWORD old;
+		if (calls && VirtualProtect(&calls[33], 27 * sizeof(void *), PAGE_READWRITE, &old))
+		{
+			cullBox = (CullBoxFn)calls[33];
+			getFrustums = (GetFrustumsFn)calls[59];
+			calls[33] = (void *)CullBoxOrNot;
+			calls[59] = (void *)GetFrustumsOrNone;
+			VirtualProtect(&calls[33], 27 * sizeof(void *), old, &old);
+		}
+		world = g_pCVar ? g_pCVar->FindVar("r_frustumcullworld") : NULL;
+	}
+	if (on != everything && world) world->SetValue(on ? 0 : 1);
+	everything = on;
 }
 
 struct Level

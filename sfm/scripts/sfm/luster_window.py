@@ -5,6 +5,7 @@ import sfmApp
 from PySide import QtCore, QtGui
 
 import luster
+import luster_bloom_window
 import luster_map
 import luster_passes
 from luster_parts import Colour, Page, Slider, find
@@ -35,6 +36,18 @@ class Click(QtCore.QObject):
         QtGui.QApplication.instance().removeEventFilter(self)
         QtGui.QApplication.restoreOverrideCursor()
         self.found(place)
+
+
+class Tabs(QtGui.QTabWidget):
+    def __init__(self, tool):
+        QtGui.QTabWidget.__init__(self)
+        self.pages = [Window(tool), luster_bloom_window.Bloom(tool)]
+        for page, title in zip(self.pages, ("Materials", "Render")):
+            self.addTab(page, title)
+
+    def refresh(self):
+        for page in self.pages:
+            page.refresh()
 
 
 class Window(Page):

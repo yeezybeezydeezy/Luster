@@ -41,7 +41,7 @@ class Map(object):
                 continue
             made = COPY_OF.match(name)
             shader = self.load(name)[0]
-            if shader and shader.lower() in SHADERS:
+            if shader and luster.stock(shader) in SHADERS:
                 self.names.setdefault(made.group(1) if made else name, []).append(name)
 
     def text(self, name):
@@ -154,7 +154,7 @@ class Map(object):
         found = []
         for name in self.names:
             shader, old = self.load(self.names[name][0])
-            if shader.lower() == "lightmappedgeneric" and not any(old.get(key) == "1" for key in ("$translucent", "$additive", "$selfillum")):
+            if luster.stock(shader) == "lightmappedgeneric" and not any(old.get(key) == "1" for key in ("$translucent", "$additive", "$selfillum")):
                 found.append(name)
         return found
 

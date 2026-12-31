@@ -1,12 +1,14 @@
 # Luster for Source Filmmaker
 
-The materials half of Luster as a shader for SFM, with a window to use it from. The lighting half (shadow maps, volumetric light, rain) stays in Garry's Mod: SFM has its own lights, shadows and ambient occlusion.
+Ray tracing, materials, fog and camera effects for SFM, with a window to use them from. It began as the materials half of Luster. The light, the reflections and the look of the picture are made for SFM and are not the ones from Garry's Mod.
 
 - The `Luster` shader: metalness/roughness, GGX, coat, fuzz, brushed metal, subsurface, thin film, glass and parallax, for models and for brushes
 - The same 190 materials as the [library](../MATERIALS.md)
-- Any surface of a map, weather and wear over any material, live reflections and render passes
+- Ray traced bounce light and reflections of the whole scene, contact shadows, fog, wet ground, bloom, lens and colour: see [render settings](RENDER.md)
+- Any surface of a map, weather and wear over any material, and render passes
 - Eight surroundings to reflect, because many maps have no cubemaps and metal is black without them
 - The `PBR` shader of [ficool2's sfm_pbr](https://github.com/ficool2/sfm_pbr), so models made for it work without any other addon
+- Materials of [LUX Shaders](https://steamcommunity.com/sharedfiles/filedetails/?id=3749980470) can be changed like SFM's own
 
 ## Using it
 
@@ -46,6 +48,10 @@ Press **Pick on the map** and click a floor, a wall or the ground in the viewpor
 
 The change is a `.vmt` too, so every session on a map with that material shows it. Water, the sky and props can't be picked, props that belong to the shot are in the Model list. Values of map materials can't have keyframes.
 
+### Normal maps from before 31 December 2026
+
+They were lit inside out: bumps looked like dents. That is fixed, so bumpy Luster materials look different in older sessions, and a lamp may need a small turn.
+
 ### Weather and wear
 
 Wet, snow, dust, blood, scratches, burnt and embers go over any material, in patches that grow with the value. **Add slider** makes a character get soaked or a car catch fire during the shot. Dust colour also makes mud or ash, blood colour oil or slime. The patches stick to the model when it moves.
@@ -76,6 +82,23 @@ At the end of the window. They go to a folder, numbered by frame:
 | Reflections | PNG. The picture is this added to the picture without it. Only for Luster materials |
 
 SFM now and then shows black where there is a picture. Such a frame is drawn again up to three times, and what stays black is named when the export is done. They have the size of the viewport's picture. Depth, normals and masks have no motion blur or depth of field, so that those can be made from them.
+
+### Light warps
+
+Materials from TF2, LUX and ficool2's PBR often have a `$lightwarptexture`, a strip of colours from shadow to light. Luster keeps it.
+
+| Key | |
+|---|---|
+| `$lusterwarp` | How much of it, 0 to 1. **Light warp** in the window |
+| `$lusterwarplamps` | The same in the light of SFM's lamps. SFM's own shaders only warp the light of the map, LUX and PBR both, and each starts out the way it was |
+
+Bounce light and what mirrors show are without the warp. A material that was changed with an older version gets it with **Original** and then **Use Luster**.
+
+### LUX materials
+
+**Use Luster** reads them like SFM's own, as they have the same keys under a `LUX_` name. They are also seen by the rays while they are still LUX. The model needs LUX installed for as long as any of its materials use it. Eyes, water and other special shaders have no counterpart in Luster and stay as they are.
+
+This was made from the source of LUX and tested with materials written for that, not yet with the addon itself.
 
 ### Placing the textures
 
@@ -119,11 +142,11 @@ The other surroundings are `tubes`, `loft`, `day`, `overcast`, `sunset`, `street
 You need Visual Studio 2022 with the C++ desktop workload, a Windows 10 or 11 SDK and Python 3.
 
 ```
-git clone https://github.com/ficool2/sfm_pbr
+git clone https://github.com/ficool2/sfm_pbr ref/sfm_pbr
 python plugin/build.py
 ```
 
-That makes `luster.dll` and the shaders in `plugin/bin`. In `SourceFilmmaker/game/usermod` the DLL goes to `addons`, the `.vcs` files to `shaders/fxc`, and the contents of `scripts` to `scripts`. `tool/surroundings.py <materials folder>` makes the surroundings.
+That makes `luster.dll` and the shaders in `plugin/bin`. In `SourceFilmmaker/game/usermod` the DLL goes to `addons`, the `.vcs` files to `shaders/fxc`, and `scripts`, `models` and `materials` go there as they are. `tool/surroundings.py <materials folder>` makes the surroundings.
 
 The window takes its library from one file. This makes it from [luster_library.zip](https://github.com/yeezybeezydeezy/Luster/releases/latest/download/luster_library.zip), unzipped:
 

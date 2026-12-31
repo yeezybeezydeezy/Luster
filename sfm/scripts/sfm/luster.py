@@ -45,6 +45,8 @@ KEYS = collections.OrderedDict([
     ("$lusterspin", ("Texture", "Angle", 0, 360, 0, "Turns the textures, in degrees")),
     ("$lustermovex", ("Texture", "Across", -1, 1, 0, "Moves the textures sideways. 1 is a whole texture")),
     ("$lustermovey", ("Texture", "Up", -1, 1, 0, "Moves the textures up or down")),
+    ("$lusterwarp", ("Base", "Light warp", 0, 1, 1, "How much of the material's own light warp to keep: the colours it goes through from shadow to light. 0 is natural light. Nothing changes on materials without one")),
+    ("$lusterwarplamps", ("Base", "Light warp of lamps", 0, 1, 1, "The same in the light of SFM's lamps. SFM's own shaders only warp the light of the map, LUX and PBR materials both")),
     ("$lusterdepth", ("Base", "Relief", 0, 4, 0, "Depth of the parallax in units. Needs a height map in the alpha of the normal map")),
     ("$specular_weight", ("Shine", "Strength", 0, 1, 1, "Reflection of everything that is not metal")),
     ("$specular_ior", ("Shine", "Index of refraction", 1, 3, 1.5, "1.33 is water, 1.5 plastic and glass, 1.77 ruby, 2.4 diamond")),
@@ -57,6 +59,8 @@ KEYS = collections.OrderedDict([
     ("$coat_ior", ("Coat", "Index of refraction", 1, 3, 1.6, "1.33 is water, 1.5 to 1.6 lacquer")),
     ("$coat_darkening", ("Coat", "Darkening", 0, 1, 1, "Light caught in the coat makes the base darker, like on wet stone")),
     ("$lusterflakes", ("Coat", "Metal flakes", 0, 1, 0, "Glitter in the paint")),
+    ("$lusterprism", ("Coat", "Holographic flakes", 0, 2, 0, "Split every light into bands of colour, like holographic wrap")),
+    ("$lusterprismsize", ("Coat", "Width of the bands", 0.3, 2, 1, "How far around a light they reach")),
     ("$fuzz_weight", ("Fuzz", "Amount", 0, 1, 0, "Fine fibres that light up at the edges: velvet, felt, dust, skin")),
     ("$fuzz_roughness", ("Fuzz", "Roughness", 0.02, 1, 0.5, "Low is a thin rim, high a soft veil")),
     ("$fuzz_color", ("Fuzz", "Colour", 0, 1, [1, 1, 1], "Colour of the fibres")),
@@ -83,13 +87,13 @@ KEYS = collections.OrderedDict([
     ("$lusterpatches", ("Weather and wear", "Patch size", 0.2, 5, 1, "How large the patches of all these are")),
 ])
 
-LAYERS = ("$specular_roughness_anisotropy", "$coat_weight", "$lusterflakes", "$fuzz_weight", "$subsurface_weight", "$transmission_weight", "$thin_film_weight")  # above 0 they need the larger shader
+LAYERS = ("$specular_roughness_anisotropy", "$coat_weight", "$lusterflakes", "$lusterprism", "$fuzz_weight", "$subsurface_weight", "$transmission_weight", "$thin_film_weight")  # above 0 they need the larger shader
 WEATHER = ("$lusterwet", "$lustersnow", "$lusterdust", "$lusterblood", "$lusterscratches", "$lusterburnt")  # and these one more
 
 
 def window():
     import luster_window
-    return luster_window.Window(tool)
+    return luster_window.Tabs(tool)
 
 
 tool = Tool("Luster", "luster", window)
@@ -228,6 +232,12 @@ def load(path):
     return shader, keys
 
 
+def stock(shader):
+    """The shader of SFM that a material is written for. The LUX addon has them all under the same name with LUX_ in front, with the same keys."""
+    shader = shader.lower()
+    return shader[4:] if shader.startswith("lux_") else shader
+
+
 def number(text, default):
     try:
         return float(text)
@@ -242,7 +252,7 @@ def own(name):
         return old
     if shader.lower() == "pbr":
         return from_pbr(old)
-    if shader.lower() not in ("vertexlitgeneric", "unlitgeneric", "phong", "character", "customhero"):
+    if stock(shader) not in ("vertexlitgeneric", "unlitgeneric", "phong", "character", "customhero"):
         raise ValueError("%s uses the shader %s, which has no counterpart in Luster." % (name, shader))
     new = collections.OrderedDict((key, old[key]) for key in KEPT if key in old)
     new["$lusterplain"] = "1"
@@ -252,6 +262,19 @@ def own(name):
     new["$lusterroughness"] = "%.3g" % min(0.9, (2.0 / (exponent + 2)) ** 0.25)  # the width of a Phong highlight as one of GGX
     if old.get("$selfillum") == "1" and "$selfillummask" in old:
         new["$lusterglow"], new["$lusterglowbase"] = old["$selfillummask"], "1"
+    elif "$selfillumtexture" in old:  # only LUX has this one: the light in its own colours
+        new["$lusterglow"] = old["$selfillumtexture"]
+    return warped(new, old, old.get("$phongdisablehalflambert") != "1" if old.get("$phong") == "1" else old.get("$halflambert") == "1", stock(shader) != shader.lower())
+
+
+def warped(new, old, half, lamps=True, scale=None):
+    """Gives a Luster material the light warp of the old one."""
+    if "$lightwarptexture" in old:
+        new["$lightwarptexture"], new["$lusterwarphalf"] = old["$lightwarptexture"], "1" if half else "0"
+        if not lamps:
+            new["$lusterwarplamps"] = "0"
+        if scale:
+            new["$lusterwarpscale"] = scale
     return new
 
 
@@ -274,7 +297,7 @@ def from_pbr(old):
         new["$subsurface_color"] = old.get("$ssscolor", "[1 1 1]")
     if number(old.get("$useenvambient"), 0):
         new["$lusterambient"] = "1"
-    return new
+    return new if "$thicknesstexture" in old else warped(new, old, True, scale="1")  # his shader has only one of the two
 
 
 def from_library(choice):
@@ -623,6 +646,38 @@ def group_of(animset, add=False):
     return root.CreateControlGroup("Luster") if add else None
 
 
+def slider(shot, animset, group, title, material, key, low, high, value):
+    """A slider in an animation set that moves one value of an override material."""
+    part = min(1.0, max(0.0, (value - low) / float(high - low)))
+    if not material.HasAttribute(key):
+        material.AddAttribute(key, vs.AT_FLOAT)
+    material.SetValue(key, float(value))
+    control = animset.FindOrAddControl(title, False)
+    for attribute in "value", "defaultValue":
+        control.AddAttribute(attribute, vs.AT_FLOAT).SetValue(part)
+    scale = vs.CreateElement("DmeExpressionOperator", title + "_scale", shot.GetFileId())
+    scale.SetValue("expr", "lerp(value, lo, hi)")
+    for attribute, start in ("value", part), ("lo", low), ("hi", high):
+        if not scale.HasAttribute(attribute):
+            scale.AddAttribute(attribute, vs.AT_FLOAT)
+        scale.SetValue(attribute, float(start))
+    channel = vs.CreateElement("DmeChannel", title + "_channel", shot.GetFileId())
+    channel.SetInput(control, "value")
+    channel.SetOutput(scale, "value")
+    channel.SetMode(vs.CM_PLAY)
+    log = vs.CreateElement("DmeFloatLog", "float log", shot.GetFileId())
+    channel.SetLog(log)
+    log.SetKey(vs.DmeTime_t(0), part)
+    control.AddAttribute("channel", vs.AT_ELEMENT).SetValue(channel)
+    channels(animset, shot).channels.AddToTail(channel)
+    link = vs.CreateElement("DmeConnectionOperator", title + "_link", shot.GetFileId())
+    link.SetInput(scale, "result")
+    link.AddOutput(material, key)
+    animset.AddOperator(scale)
+    animset.AddOperator(link)
+    group.AddControl(control)
+
+
 def add_slider(model, name, key):
     """A slider for one value of a material, so that it can be keyed like everything else."""
     shot, animset = home(model)
@@ -632,37 +687,8 @@ def add_slider(model, name, key):
         raise ValueError("Press Use Luster or pick a material first.")
     if animset.FindControl(title):
         raise ValueError("It has a slider already: %s" % title)
-    value = values(changed[1])[key]
-    part = min(1.0, max(0.0, (value - low) / float(high - low)))
     with Edit("Add Material Slider"):
-        material = override(model, name, True)
-        if not material.HasAttribute(key):
-            material.AddAttribute(key, vs.AT_FLOAT)
-        material.SetValue(key, float(value))
-        control = animset.FindOrAddControl(title, False)
-        for attribute in "value", "defaultValue":
-            control.AddAttribute(attribute, vs.AT_FLOAT).SetValue(part)
-        scale = vs.CreateElement("DmeExpressionOperator", title + "_scale", shot.GetFileId())
-        scale.SetValue("expr", "lerp(value, lo, hi)")
-        for attribute, start in ("value", part), ("lo", low), ("hi", high):
-            if not scale.HasAttribute(attribute):
-                scale.AddAttribute(attribute, vs.AT_FLOAT)
-            scale.SetValue(attribute, float(start))
-        channel = vs.CreateElement("DmeChannel", title + "_channel", shot.GetFileId())
-        channel.SetInput(control, "value")
-        channel.SetOutput(scale, "value")
-        channel.SetMode(vs.CM_PLAY)
-        log = vs.CreateElement("DmeFloatLog", "float log", shot.GetFileId())
-        channel.SetLog(log)
-        log.SetKey(vs.DmeTime_t(0), part)
-        control.AddAttribute("channel", vs.AT_ELEMENT).SetValue(channel)
-        channels(animset, shot).channels.AddToTail(channel)
-        link = vs.CreateElement("DmeConnectionOperator", title + "_link", shot.GetFileId())
-        link.SetInput(scale, "result")
-        link.AddOutput(material, key)
-        animset.AddOperator(scale)
-        animset.AddOperator(link)
-        group_of(animset, True).AddControl(control)
+        slider(shot, animset, group_of(animset, True), title, override(model, name, True), key, low, high, values(changed[1])[key])
     change(name, *changed)
     return title
 

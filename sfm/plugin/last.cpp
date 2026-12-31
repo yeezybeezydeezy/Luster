@@ -15,7 +15,7 @@ static bool Peek(const void *at, void *out, SIZE_T size)
 
 // The device of the shader API. It has no way to ask for it, so this looks through what it keeps for the one thing with the functions of
 // a device. A few of them can be somebody else's: overlays put their own there
-static IDirect3DDevice9 *Device()
+IDirect3DDevice9 *Device()
 {
 	static IDirect3DDevice9 *found;
 	static bool looked;
