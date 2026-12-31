@@ -11,7 +11,7 @@ from PySide import QtGui
 
 import luster
 import luster_map
-from luster_parts import find
+from luster_parts import plugin
 
 KINDS = [("picture", "Picture"), ("depth", "Depth"), ("normals", "Normals"), ("masks", "Mask for each character"), ("reflections", "Reflections")]
 SMOOTH = 8  # looks at every frame, each a part of a pixel away from the others, so masks have soft edges
@@ -66,7 +66,7 @@ def save(pixels, wide, high, path):
 def export(folder, kinds, first, last, distance, tell):
     """Writes the frames from first to last. distance: what is that far from the camera is white in the depth pictures.
     tell(text) is called on the way. Gives how many frames there are, the seconds, and the frames that came out black."""
-    dll = ctypes.CDLL(find("addons/luster.dll"))
+    dll = plugin("luster")
     for name in "Frame", "AddFrame", "AddMask", "SaveDepth", "SaveNormals":
         getattr(dll, name).restype = ctypes.c_bool
     wide, high = ctypes.c_int(), ctypes.c_int()

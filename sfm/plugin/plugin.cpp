@@ -41,10 +41,22 @@ static bool LoadShaders(CreateInterfaceFn factory)
 	return loader && loader->LoadShaderDLL(path, "GAME", true);
 }
 
+// This is a copy, name_12345678.dll, that the script made of name.bin. SFM knows nothing of it and leaves it behind when the item is removed
+static bool Installed()
+{
+	char path[MAX_PATH];
+	GetModuleFileNameA(module, path, sizeof(path));
+	char *end = strrchr(path, '_');
+	if (!end || strchr(end, '\\'))
+		return true;
+	strcpy_s(end, path + sizeof(path) - end, ".bin");
+	return GetFileAttributesA(path) != INVALID_FILE_ATTRIBUTES;
+}
+
 class CPlugin : public IServerPluginCallbacks
 {
 public:
-	bool Load(CreateInterfaceFn factory, CreateInterfaceFn) override { return LoadShaders(factory); }
+	bool Load(CreateInterfaceFn factory, CreateInterfaceFn) override { return Installed() && LoadShaders(factory); }
 	void Unload() override {}
 	void Pause() override {}
 	void UnPause() override {}

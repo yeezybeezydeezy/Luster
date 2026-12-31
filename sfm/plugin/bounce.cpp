@@ -3,6 +3,7 @@
 #include <windows.h>
 #include <d3d9.h>
 #include <math.h>
+#include <set>
 #include <unordered_map>
 #include "BaseVSShader.h"
 #include "passes.h"
@@ -16,7 +17,7 @@ float standing[4];
 float camera[4][4];
 static Picture colours, mirrors, coats, light[2], lit;
 static IDirect3DPixelShader9 *steps[2], *plain2, *plain3, *own3;
-static std::unordered_map<IDirect3DVertexShader9 *, bool> modern; // which are of version 3
+static std::unordered_map<IDirect3DVertexShader9 *, bool> modern, unlit; // which are of version 3, which take no light
 static bool wanted, precise, bounces, foggy, begun, ownNew;
 static float own[4][4];
 static IDirect3DPixelShader9 *ownShader;
@@ -54,6 +55,38 @@ static bool Modern(IDirect3DVertexShader9 *shader)
 	bool is = SUCCEEDED(shader->GetFunction(code.data(), &size)) && (code[0] & 0xFF00) == 0x300;
 	shader->AddRef(); // or its place could be taken by another one
 	return modern[shader] = is;
+}
+
+// Whether a model's shader takes no light: it reads neither the six lights around it nor the four near it (c21 to c46), and has no tangents, with which
+// the pixel shader would do that. Models with light stored in their corners came with the map, see RaysDrawn
+static bool Unlit(IDirect3DVertexShader9 *shader)
+{
+	auto known = unlit.find(shader);
+	if (known != unlit.end())
+		return known->second;
+	UINT size = 0;
+	shader->GetFunction(NULL, &size);
+	std::vector<DWORD> code(size / 4 + 1);
+	bool is = SUCCEEDED(shader->GetFunction(code.data(), &size));
+	std::set<int> own; // numbers of the shader itself
+	for (size_t i = 1, n; is && i < size / 4 && code[i] != 0xFFFF; i += n + 1)
+	{
+		const DWORD what = code[i] & 0xFFFF;
+		n = what == 0xFFFE ? code[i] >> 16 & 0x7FFF : code[i] >> 24 & 15;
+		if (what == 0xFFFE || i + n >= size / 4) continue;
+		auto type = [](DWORD t) { return (t >> 28 & 7) | (t >> 8 & 0x18); };
+		if (what == D3DSIO_DEF) own.insert(code[i + 1] & 0x7FF);
+		else if (what == D3DSIO_DCL)
+			is = is && !(type(code[i + 2]) == D3DSPR_INPUT && (code[i + 1] & 31) == D3DDECLUSAGE_TANGENT);
+		else if (what != D3DSIO_DEFI && what != D3DSIO_DEFB)
+			for (size_t k = 1; k <= n; k++)
+			{
+				const int number = code[i + k] & 0x7FF;
+				if (code[i + k] >> 31 && type(code[i + k]) == D3DSPR_CONST && number >= 21 && number <= 46 && !own.count(number)) is = false;
+			}
+	}
+	shader->AddRef();
+	return unlit[shader] = is;
 }
 
 static bool IsFront(IDirect3DSurface9 *target)
@@ -239,6 +272,9 @@ static HRESULT __stdcall DrawBoth(IDirect3DDevice9 *device, D3DPRIMITIVETYPE typ
 	}
 	if (wanted && front && Enough(moment) && IsPart(device))
 		return D3D_OK;
+	if (ownNew && SUCCEEDED(device->GetPixelShader(&ownShader)) && ownShader)
+		ownShader->Release(); // whatever becomes of this draw, or the next one would be taken for ours
+	ownNew = false;
 	float direction[3][4];
 	bool given = precise && front && GiveDistance(device, direction);
 	int bit = LampBit(device);
@@ -290,14 +326,11 @@ static HRESULT __stdcall DrawBoth(IDirect3DDevice9 *device, D3DPRIMITIVETYPE typ
 		if (!begun)
 			for (Picture *p : { &colours, &mirrors, &coats }) device->ColorFill(p->s, NULL, 0);
 		begun = true;
-		if (ownNew)
-			ownShader = pixel;
-		ownNew = false;
 		bool new_ = Modern(vertex), ours = new_ && pixel == ownShader;
 		float now[4];
 		asked->GetWorldSpaceCameraPosition(now);
 		if (RaysOn() && type == D3DPT_TRIANGLELIST && IsHere(now))
-			RaysDrawn(device, base, least, count, first, much, ours ? own[0] : NULL, !new_);
+			RaysDrawn(device, base, least, count, first, much, ours ? own[0] : NULL, !new_, !ours && Unlit(vertex));
 		float kept[4][4];
 		D3DVIEWPORT9 view;
 		DWORD curve, others[2];

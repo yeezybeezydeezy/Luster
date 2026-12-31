@@ -91,6 +91,7 @@ Materials from TF2, LUX and ficool2's PBR often have a `$lightwarptexture`, a st
 |---|---|
 | `$lusterwarp` | How much of it, 0 to 1. **Light warp** in the window |
 | `$lusterwarplamps` | The same in the light of SFM's lamps. SFM's own shaders only warp the light of the map, LUX and PBR both, and each starts out the way it was |
+| `$lusterwarplux` | 1: lamps warp as in LUX, not doubled, and the warp decides how dark the side away from the lamp is. **Use Luster** sets it on LUX materials |
 
 Bounce light and what mirrors show are without the warp. A material that was changed with an older version gets it with **Original** and then **Use Luster**.
 
@@ -146,7 +147,7 @@ git clone https://github.com/ficool2/sfm_pbr ref/sfm_pbr
 python plugin/build.py
 ```
 
-That makes `luster.dll` and the shaders in `plugin/bin`. In `SourceFilmmaker/game/usermod` the DLL goes to `addons`, the `.vcs` files to `shaders/fxc`, and `scripts`, `models` and `materials` go there as they are. `tool/surroundings.py <materials folder>` makes the surroundings.
+That makes `luster.dll` and the shaders in `plugin/bin`. In `SourceFilmmaker/game/usermod` the DLL goes to `addons` as `luster.bin`, the `.vcs` files to `shaders/fxc`, and `scripts`, `models` and `materials` go there as they are. `tool/surroundings.py <materials folder>` makes the surroundings.
 
 The window takes its library from one file. This makes it from [luster_library.zip](https://github.com/yeezybeezydeezy/Luster/releases/latest/download/luster_library.zip), unzipped:
 
@@ -156,6 +157,8 @@ python tool/pack.py made/materials/luster_library scripts/sfm/luster/library.zip
 ```
 
 The one on the Workshop also has finer normal maps for everything that shines.
+
+The script copies `luster.bin` to a DLL named after its contents and SFM loads that copy. SFM can't replace a DLL it has loaded, so an update from the Workshop would stop there.
 
 `python plugin/build.py plugin` only builds the DLL, `python plugin/build.py shaders luster_ps30` one shader.
 

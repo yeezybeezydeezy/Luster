@@ -14,7 +14,7 @@ import zipfile
 import sfmApp
 
 import luster
-from luster_parts import find
+from luster_parts import plugin
 
 COPY_OF = re.compile(r"^maps/[^/]+/(.+?)(?:_-?\d+_-?\d+_-?\d+|_wvt_patch)$")
 SHADERS = ("lightmappedgeneric", "worldvertextransition", "worldtwotextureblend", "unlitgeneric", "luster", "pbr")
@@ -111,7 +111,7 @@ class Map(object):
 
     def picked(self, x, y, across, down):
         """The material at a place of the viewport, which is so wide and high, or None."""
-        dll, names = ctypes.CDLL(find("addons/luster.dll")), list(self.names)
+        dll, names = plugin("luster"), list(self.names)
         wide, high = ctypes.c_int(), ctypes.c_int()
         if not dll.Frame(None, ctypes.byref(wide), ctypes.byref(high)):
             raise ValueError("SFM shows no picture yet. Open the viewport and try again.")
@@ -180,7 +180,7 @@ class Map(object):
 
 def title():
     """The name of the map that is loaded."""
-    dll, name = ctypes.CDLL(find("addons/luster.dll")), ctypes.create_string_buffer(260)
+    dll, name = plugin("luster"), ctypes.create_string_buffer(260)
     dll.MapName(name, 260)
     return os.path.splitext(name.value.replace("\\", "/").split("maps/")[-1])[0]
 

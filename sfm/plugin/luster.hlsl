@@ -82,7 +82,7 @@ const float4 cBlood : register(c64);    // w: how much
 const float4 cDust : register(c65);     // w: how large the patches are
 const float4 cBurnt : register(c66);    // how much, embers, how much of what is on the screen it reflects, how far the camera sees
 const float4 cChance : register(c67);   // xy: other numbers in every picture, how strongly flakes split the light, how wide the bands are
-const float4 cWarp : register(c68);    // the light warp: how much, times this, 1 when it begins on the side away from the light
+const float4 cWarp : register(c68);    // the light warp: how much, times this, 1 when it begins on the side away from the light, w: how much it decides there instead of the shadow
 
 sampler Base : register(s0);
 sampler Bump : register(s1);
@@ -518,7 +518,7 @@ float4 main(V2P i) : COLOR
 	float3 through = lamp;
 	#if SHADOWS
 	float dim = DoFlashlightShadow(ShadowMap, Turned, at.xyz / at.w, i.at, FILTER, cTweaks, true);
-	lamp *= saturate(lerp(lerp(dim, 1, cTweaks.y), dim, fall));
+	lamp *= lerp(1, saturate(lerp(lerp(dim, 1, cTweaks.y), dim, fall)), saturate(max(dot(s.n, L) * 10, 1 - cWarp.w)));
 	#if LAYERS
 	float4 in_ = mul(float4(i.world.xyz + L * 6, 1), cToLamp); // thin parts let it through, thick ones don't
 	through *= DoFlashlightShadow(ShadowMap, Turned, in_.xyz / in_.w, i.at, FILTER, cTweaks, true);

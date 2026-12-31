@@ -17,7 +17,7 @@ import zipfile
 import sfmApp
 import vs
 
-from luster_parts import Edit, Tool, find
+from luster_parts import Edit, Tool, find, plugin
 
 NOTE = "// Made with Luster for SFM"
 LIBRARY = "luster_library/"
@@ -264,14 +264,16 @@ def own(name):
         new["$lusterglow"], new["$lusterglowbase"] = old["$selfillummask"], "1"
     elif "$selfillumtexture" in old:  # only LUX has this one: the light in its own colours
         new["$lusterglow"] = old["$selfillumtexture"]
-    return warped(new, old, old.get("$phongdisablehalflambert") != "1" if old.get("$phong") == "1" else old.get("$halflambert") == "1", stock(shader) != shader.lower())
+    return warped(new, old, old.get("$phongdisablehalflambert") != "1" if old.get("$phong") == "1" else old.get("$halflambert") == "1", lux=stock(shader) != shader.lower())
 
 
-def warped(new, old, half, lamps=True, scale=None):
+def warped(new, old, half, lux=None, scale=None):
     """Gives a Luster material the light warp of the old one."""
     if "$lightwarptexture" in old:
         new["$lightwarptexture"], new["$lusterwarphalf"] = old["$lightwarptexture"], "1" if half else "0"
-        if not lamps:
+        if lux:
+            new["$lusterwarplux"] = "1"
+        elif lux is False:  # SFM's own shaders
             new["$lusterwarplamps"] = "0"
         if scale:
             new["$lusterwarpscale"] = scale
@@ -349,7 +351,7 @@ def write(choice, keys):
 
 
 def set_live(name, text):
-    dll = ctypes.CDLL(find("addons/luster.dll"))
+    dll = plugin("luster")
     dll.SetMaterial.restype = ctypes.c_bool
     if not dll.SetMaterial(name.encode("utf8"), text.encode("utf8")):
         raise RuntimeError("SFM has no material " + name)
@@ -782,7 +784,7 @@ class Quiet(object):
 def look_around(model, title):
     """Six pictures of the shot from the middle of a model, without it, as something for its materials to reflect. Gives its name.
     Without a model they are taken from where the shot's camera is."""
-    dll, shot = ctypes.CDLL(find("addons/luster.dll")), home(model)[0] if model else sfmApp.GetShotAtCurrentTime()
+    dll, shot = plugin("luster"), home(model)[0] if model else sfmApp.GetShotAtCurrentTime()
     dll.Frame.restype = dll.Surroundings.restype = ctypes.c_bool
     wide, high = ctypes.c_int(), ctypes.c_int()
     if not dll.Frame(None, ctypes.byref(wide), ctypes.byref(high)):

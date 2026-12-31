@@ -82,6 +82,7 @@ BEGIN_VS_SHADER(Luster, "Metal and roughness with the layers of OpenPBR")
 		SHADER_PARAM(LUSTERWARP, SHADER_PARAM_TYPE_FLOAT, "1", "how much of $lightwarptexture")
 		SHADER_PARAM(LUSTERWARPLAMPS, SHADER_PARAM_TYPE_FLOAT, "1", "how much of that in the light of lamps. SFM's own shaders leave them out")
 		SHADER_PARAM(LUSTERWARPSCALE, SHADER_PARAM_TYPE_FLOAT, "2", "times $lightwarptexture. SFM's shaders have 2, the PBR shader 1")
+		SHADER_PARAM(LUSTERWARPLUX, SHADER_PARAM_TYPE_BOOL, "0", "lamps as in LUX: the warp not doubled, and no shadow on the side away from the lamp, where the warp says how dark it is")
 		SHADER_PARAM(LUSTERWARPHALF, SHADER_PARAM_TYPE_BOOL, "1", "it begins on the side away from the light, not where the light begins")
 		SHADER_PARAM(LUSTERLIVE, SHADER_PARAM_TYPE_FLOAT, "0", "how much it reflects what is on the screen, in place of the cubemap")
 		SHADER_PARAM(LASTFRAME, SHADER_PARAM_TYPE_TEXTURE, "", "")
@@ -162,6 +163,7 @@ BEGIN_VS_SHADER(Luster, "Metal and roughness with the layers of OpenPBR")
 		InitFloatParam(LUSTERWARPLAMPS, params, 1);
 		InitFloatParam(LUSTERWARPSCALE, params, 2);
 		InitIntParam(LUSTERWARPHALF, params, 1);
+		InitIntParam(LUSTERWARPLUX, params, 0);
 		const int zero[] = { ALPHATESTREFERENCE, LUSTERMETAL, LUSTERDEPTH, LUSTERANGLE, LUSTERFLAKES, LUSTERPRISM, LUSTERAMBIENT, LUSTERTURN, LUSTERGEM, LUSTERSPIN, LUSTERMOVEX, LUSTERMOVEY, LUSTERWET, LUSTERDUST, LUSTERSNOW, LUSTERBLOOD, LUSTERSCRATCHES, LUSTERBURNT, LUSTEREMBERS, LUSTERLIVE, SPECULAR_ROUGHNESS_ANISOTROPY, COAT_WEIGHT, COAT_ROUGHNESS, FUZZ_WEIGHT, SUBSURFACE_WEIGHT, TRANSMISSION_WEIGHT, THIN_FILM_WEIGHT };
 		for (int i = 0; i < ARRAYSIZE(zero); i++)
 			InitFloatParam(zero[i], params, 0);
@@ -416,8 +418,10 @@ BEGIN_VS_SHADER(Luster, "Metal and roughness with the layers of OpenPBR")
 			all[17][2] = Number(params, LUSTERPRISM);
 			all[17][3] = MAX(Number(params, LUSTERPRISMSIZE), 0.05f);
 			all[18][0] = params[LIGHTWARPTEXTURE]->IsTexture() ? Number(params, LUSTERWARP) * (lamp ? Number(params, LUSTERWARPLAMPS) : 1) : 0;
-			all[18][1] = Number(params, LUSTERWARPSCALE);
-			all[18][2] = params[LUSTERWARPHALF]->GetIntValue();
+			const bool lux = lamp && params[LUSTERWARPLUX]->GetIntValue();
+			all[18][1] = lux ? 1 : Number(params, LUSTERWARPSCALE);
+			all[18][2] = lux || params[LUSTERWARPHALF]->GetIntValue();
+			all[18][3] = lux ? MIN(all[18][0], 1) : 0;
 			// One way to look for each pixel can't be stretched, split into colours or run down with water. Those keep what is around them in a cubemap
 			const bool byRays = RaysMirror() && !glass && !lamp && !(all[4][0] > 0 || all[8][0] > 0 || all[17][2] > 0 || all[13][0] > 0);
 			if (byRays) all[10][1] = 0;

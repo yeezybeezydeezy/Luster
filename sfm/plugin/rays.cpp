@@ -1,5 +1,6 @@
 // Reflections and light from rays through the real scene, also through what the camera doesn't see. Direct3D 9 knows nothing of rays, so what they can hit
 // is in textures. The map is read once from its file, characters are taken from SFM's own draws, posed as SFM poses them
+#include <algorithm>
 #include <windows.h>
 #include <d3d9.h>
 #include <math.h>
@@ -16,7 +17,7 @@
 
 extern "C" __declspec(dllexport) void MapName(char *out, int size);
 
-const int WIDE = 2048, TILES = 512, TILE = 256, SIXES = 4096, MOST = 150000; // triangles that move
+const int WIDE = 2048, TILES = 512, TILE = 256, SIXES = 4096, MOST = 400000; // triangles that move
 static IDirect3DPixelShader9 *steps[7];
 static Picture looks;
 // Rays start at places. Where they end is where the next ones start, so there are two of everything they find
@@ -45,7 +46,7 @@ struct Model { std::vector<Point> points; std::vector<unsigned short> corners; b
 struct Drawn { std::shared_ptr<Model> model; std::vector<float> bones; std::vector<V3> moved; float six[6][4]; int tile; bool holes; };
 }
 static std::map<std::tuple<int, int, int, int>, std::shared_ptr<Model>> models;
-static std::map<std::tuple<IDirect3DBaseTexture9 *, unsigned>, int> tileOfTexture;
+static std::map<std::tuple<IDirect3DBaseTexture9 *, unsigned>, int> tileOfTexture; // and its colour, 1 << 24 when it shines
 static std::vector<Drawn> drawn_, before;
 static int mapTiles; // the first ones, of the map
 static std::vector<Surface> moving;
@@ -486,7 +487,7 @@ static int HairTile(IDirect3DDevice9 *device)
 	return tileOfTexture[std::make_tuple((IDirect3DBaseTexture9 *)NULL, key)] = tiles++ * 4;
 }
 
-void RaysDrawn(IDirect3DDevice9 *device, INT base, UINT least, UINT count, UINT first, UINT triangles, const float *tint, bool older)
+void RaysDrawn(IDirect3DDevice9 *device, INT base, UINT least, UINT count, UINT first, UINT triangles, const float *tint, bool older, bool unlit)
 {
 	if (!on || traced || triangles > 100000 || count > 65536)
 		return;
@@ -520,7 +521,9 @@ void RaysDrawn(IDirect3DDevice9 *device, INT base, UINT least, UINT count, UINT 
 	if (form) form->Release();
 	std::shared_ptr<Model> model;
 	if (baked && bone < 0) fine = false; // the map itself, in our material
-	if (older && bone < 0) fine = false; // without a lamp models have shaders like those of the map
+	bool turned = false; // the map never is
+	for (int i = 0; i < 3; i++) for (int j = 0; j < 4; j++) turned |= bones[i][j] != (i == j ? 1 : 0);
+	if (older && bone < 0 && !turned) fine = false; // without a lamp models have shaders like those of the map
 	if (fine && place >= 0)
 	{
 		auto &known = models[std::make_tuple(Id(main.buffer), Id(index), (int)first, base)];
@@ -628,14 +631,14 @@ void RaysDrawn(IDirect3DDevice9 *device, INT base, UINT least, UINT count, UINT 
 	device->GetTexture(0, &texture);
 	if (!texture) return;
 	const float white[3] = { 1, 1, 1 }, *t = tint ? tint : white;
-	const unsigned key = (unsigned)(clamp(t[0], 0.0f, 1.0f) * 255) | (unsigned)(clamp(t[1], 0.0f, 1.0f) * 255) << 8 | (unsigned)(clamp(t[2], 0.0f, 1.0f) * 255) << 16;
-	auto tile = tileOfTexture.find(std::make_tuple(texture, key));
-	if (tile == tileOfTexture.end())
-		tile = tileOfTexture.insert(std::make_pair(std::make_tuple(texture, key), Tile(device, t, 0))).first;
-	texture->Release();
-	d.tile = tile->second;
+	const unsigned key = (unsigned)(clamp(t[0], 0.0f, 1.0f) * 255) | (unsigned)(clamp(t[1], 0.0f, 1.0f) * 255) << 8 | (unsigned)(clamp(t[2], 0.0f, 1.0f) * 255) << 16 | (unlit ? 1 << 24 : 0);
 	DWORD test = 0;
 	device->GetRenderState(D3DRS_ALPHATESTENABLE, &test);
+	auto tile = tileOfTexture.find(std::make_tuple(texture, key));
+	if (tile == tileOfTexture.end())
+		tile = tileOfTexture.insert(std::make_pair(std::make_tuple(texture, key), Tile(device, t, unlit ? SHINES : 0, unlit && !test ? 1000.0f : 1.0f))).first;
+	texture->Release();
+	d.tile = tile->second;
 	d.holes = test != 0;
 	drawn_.push_back(d);
 }
@@ -644,6 +647,8 @@ static bool Same(const Drawn &a, const Drawn &b) { return a.model == b.model && 
 
 static void Pose(IDirect3DDevice9 *device)
 {
+	// If it is too much, what has the most triangles is left out
+	std::stable_sort(drawn_.begin(), drawn_.end(), [](const Drawn &a, const Drawn &b) { return a.model->corners.size() < b.model->corners.size(); });
 	bool same = before.size() == drawn_.size(), still = same;
 	for (size_t i = 0; i < drawn_.size() && same; i++)
 	{
@@ -656,7 +661,7 @@ static void Pose(IDirect3DDevice9 *device)
 	std::vector<float> lights;
 	for (const Drawn &d : drawn_)
 	{
-		if (moving.size() + d.model->corners.size() / 3 > MOST) break;
+		if (moving.size() + d.model->corners.size() / 3 > MOST) continue;
 		std::vector<Corner> posed(d.model->points.size());
 		const float s = (float)min(firstSix + (int)lights.size() / 32, SIXES - 1);
 		for (size_t i = 0; i < posed.size(); i++)

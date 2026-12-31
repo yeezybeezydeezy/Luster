@@ -1,6 +1,8 @@
 """The parts of the tool that have to do with SFM and not with what it does."""
 import ctypes
+import glob
 import os
+import zlib
 
 import sfmApp
 import vs
@@ -14,6 +16,29 @@ def find(path):
         if os.path.exists(full):
             return os.path.abspath(full)
     raise IOError("Missing file: " + path)
+
+
+COPIES = {}
+
+
+def copied(name):
+    """Where the plugin of a tool is. It is a copy named after what is in it: SFM can't replace a file that is in use,
+    and when it meets one in an update it leaves that and all files after it as they were, without a word."""
+    if name not in COPIES:
+        source = find("addons/%s.bin" % name)
+        with open(source, "rb") as f:
+            data = f.read()
+        path = "%s_%08x.dll" % (source[:-4], zlib.crc32(data) & 0xffffffff)
+        if not os.path.exists(path):
+            with open(path + ".part", "wb") as f:
+                f.write(data)
+            os.rename(path + ".part", path)
+        COPIES[name] = path
+    return COPIES[name]
+
+
+def plugin(name):
+    return ctypes.CDLL(copied(name))
 
 
 class Edit(object):
@@ -36,27 +61,44 @@ def entry(menu, names):
 
 
 class Tool(object):
-    """A tab that is opened from the Scripts menu, with a plugin of the same name in addons."""
+    """A tab that is opened from the Scripts menu, with a plugin of its own."""
     def __init__(self, name, plugin, make):
         self.name, self.plugin, self.make = name, plugin, make
         self.jobs, self.tab = [], None
 
     def start(self):
-        """Loads the shaders. SFM does that itself from usermod/addons, but not from a Workshop item, so there it gets a note for the next start."""
-        dll = find("addons/%s.dll" % self.plugin)
-        if not ctypes.windll.kernel32.GetModuleHandleA(self.plugin + ".dll") and not ctypes.CDLL(dll).Start():
-            raise RuntimeError("SFM did not take the shaders of %s." % self.name)
+        """Loads the shaders, and leaves SFM a note to do that itself from the next start on. False if an older plugin is already running."""
+        path = copied(self.plugin)
+        folder, running = os.path.dirname(path), ctypes.windll.kernel32.GetModuleHandleA
+        older = False
+        for other in glob.glob(os.path.join(folder, self.plugin + "_*.dll")) + [os.path.join(folder, self.plugin + ".dll")]:
+            if os.path.basename(other) == os.path.basename(path):
+                continue
+            if running(os.path.basename(other)):
+                older = True
+            else:
+                try:
+                    os.remove(other)
+                except OSError:  # not there, or held by something else: no reason not to start
+                    pass
         note = os.path.join("usermod", "addons", self.plugin + ".vdf")
-        if os.path.basename(os.path.dirname(os.path.dirname(dll))) == "workshop" and not os.path.exists(note):
+        text = '"Plugin"\n{\n\t"file"\t"../%s/addons/%s"\n}\n' % (os.path.basename(os.path.dirname(folder)), os.path.basename(path)[:-4])
+        if not os.path.exists(note) or open(note).read() != text:
             if not os.path.isdir(os.path.dirname(note)):
                 os.makedirs(os.path.dirname(note))
             with open(note, "w") as f:
-                f.write('"Plugin"\n{\n\t"file"\t"../workshop/addons/%s"\n}\n' % self.plugin)
+                f.write(text)
+        if not older and not running(os.path.basename(path)) and not plugin(self.plugin).Start():
+            raise RuntimeError("SFM did not take the shaders of %s." % self.name)
+        return not older
 
     def menu(self):
         """What SFM's menu runs: the job that is waiting, or else the window."""
-        self.start()
-        if self.jobs:
+        if not self.start():
+            del self.jobs[:]
+            self.box = QtGui.QMessageBox(QtGui.QMessageBox.Information, self.name, "%s was updated. Close SFM and start it once more to use the new version." % self.name)
+            self.box.show()  # exec_ would keep this script running, and SFM crashes when another starts meanwhile
+        elif self.jobs:
             try:
                 self.jobs[0]()
             finally:

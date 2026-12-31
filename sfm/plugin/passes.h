@@ -66,7 +66,7 @@ IDirect3DTexture9 *Reflect(IDirect3DDevice9 *device, IDirect3DTexture9 *scene, I
 bool Traces(const float *settings);
 void DrawEverything(bool on); // also what the camera doesn't see
 void RaysAhead(IDirect3DDevice9 *device, const float *settings, float exposure, const std::function<void(ITexture *, int)> &bind);
-void RaysDrawn(IDirect3DDevice9 *device, INT base, UINT least, UINT count, UINT first, UINT triangles, const float *tint, bool older);
+void RaysDrawn(IDirect3DDevice9 *device, INT base, UINT least, UINT count, UINT first, UINT triangles, const float *tint, bool older, bool unlit);
 void RaysGo(IDirect3DDevice9 *device, const float *settings, float time);
 void RaysLamp(IDirect3DDevice9 *device, const FlashlightState_t &lamp, const VMatrix &to);
 bool RaysOn();
