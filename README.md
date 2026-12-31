@@ -3,13 +3,13 @@
 A rendering framework for Garry's Mod, in two parts:
 
 - **Materials.** A metalness/roughness workflow with GGX specular, image-based lighting from cubemaps, parallax occlusion mapping, emissive, and OpenPBR layers: coat, fuzz, anisotropy, subsurface, thin film and transmission. For brushes, displacements, models, viewmodels and glass. Opt-in: only materials with the `$luster` key are rendered by it.
-- **Lighting.** Shadow maps for the sun and dynamic lights, contact shadows, volumetric light, ambient occlusion with a colour bounce, screen-space reflections, and experimental caustics and rain. These cover the whole scene, need no special materials except for SSR, caustics and rain, and are off until the player turns them on.
+- **Lighting.** Shadow maps for the sun and dynamic lights, contact shadows, volumetric light, ambient occlusion with a colour bounce, screen-space reflections, and experimental caustics, lasers and rain. These cover the whole scene, need no special materials except for SSR, caustics and rain, and are off until the player turns them on.
 
 It runs on the stock DirectX 9 game and on shaderapidx12. Players only subscribe [on the Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3865402876), there is nothing else to install.
 
 ![Off and on](pictures/hero.gif)
 
-The quickest way to see what it can do is [Luster Gallery](https://steamcommunity.com/sharedfiles/filedetails/?id=3865641931), a map with 174 materials and a room for the lighting features. Look at one to read its keys, press **R** to edit them live, and copy the result as a VMT.
+The quickest way to see what it can do is [Luster Gallery](https://steamcommunity.com/sharedfiles/filedetails/?id=3865641931), a map with 174 materials, a room for the lighting features and one for caustics. Look at one to read its keys, press **R** to edit them live, and copy the result as a VMT.
 
 **More pages**
 
@@ -285,6 +285,7 @@ end)
 | `Luster.Remove(name)` | takes that back |
 | `Luster.Cubemap(pos, corner, corner)` | sets the parallax correction box of the `env_cubemap` at `pos`, see [10](#10-notes-for-mappers) |
 | `Luster.Volume(corner, corner)` | a box indoors in which volumetric light shows, see [17](#17-volumetric-light) |
+| `Luster.Laser(pos, dir, color, power, width, filter)` | a laser for this frame that refracts in glass, see [19](#19-caustics-experimental) |
 | `Luster.Rain(amount)` | how wet it is outside, 0 to 1. Without a value the player's setting counts again. Client only, see [20](#20-rain-experimental) |
 | hook `LusterLoaded` | runs once while the map loads, when every addon is there |
 
@@ -411,6 +412,7 @@ In the game: **spawn menu > Options > Visuals > Luster**. There are presets at t
 | `luster_strength` | 1 | specular intensity, 0 to 2 |
 | `luster_relief` | 1 | normal and parallax scale, 0 to 2 |
 | `luster_pcc` | 1 | parallax-corrected cubemaps, see [10](#10-notes-for-mappers) |
+| `luster_lamps` | 1 | specular highlights from the lights baked into the map, 0 to 2, 0 is off |
 | `luster_ssr` | 0 | screen-space reflections, see [15](#15-screen-space-reflections-experimental) |
 | `luster_shadows` | 0 | shadow maps, see [16](#16-shadow-maps) |
 | `luster_volumetrics` | 0 | volumetric light, see [17](#17-volumetric-light) |
@@ -529,6 +531,42 @@ Rays from the sun and up to three lamps are traced through the triangles of a tr
 |---|---|---|
 | `luster_caustics_strength` | 1 | intensity, 0 to 3 |
 | `luster_caustics_detail` | 64 | rays per axis, 16 to 128 |
+| `luster_caustics_fog` | 0 | how much of this light the air scatters, 0 to 5, 0 is off |
+| `luster_caustics_fog_glow` | 1 | multiple scattering around beams and lasers, and the light they cast on surfaces, 0 to 3 |
+
+### Caustics in fog
+
+![Caustics in fog and a laser through a prism](pictures/caustics_fog.gif)
+
+`luster_caustics_fog 1` shows the refracted light on its way through the air. Needs `luster_caustics`. Each beam is a volume between four neighbouring rays and its scattering is integrated analytically in the pixel shader, so there is no ray marching and no noise. Beams start a moment after a prop has come to rest.
+
+- The cone of light in front of the glass comes from the shadow map of the lamp, so it needs `luster_shadows 1`.
+- The glow is a blurred copy of the beams in screen space. It only knows what is on screen, and it passes through walls.
+
+### Lasers
+
+`Luster.Laser` draws a laser for one frame. Call it every frame on the client. No setting has to be on:
+
+```lua
+hook.Add("Think", "myaddon_laser", function()
+    if not (Luster and Luster.Laser) then return end
+    local ply = LocalPlayer()
+    if not IsValid(ply) then return end
+    local pos, ent = Luster.Laser(ply:GetShootPos() - Vector(0, 0, 8), ply:GetAimVector(), Color(255, 40, 30), 1, .5, ply)
+end)
+```
+
+| Argument | Default | |
+|---|---|---|
+| `pos`, `dir` | | start and direction, as vectors |
+| `color` | white | a `Color` |
+| `power` | 1 | intensity |
+| `width` | 0.5 | width in units |
+| `filter` | | what it passes through: an entity or a table of entities |
+
+It returns where the laser ends and the entity it hits there. It refracts in the visible mesh of props with `$transmission_weight`, takes on the colour of the glass, and lights surfaces close to it. With `luster_caustics 2` a prism splits it into a spectrum.
+
+Caustics in fog are inspired by [R3V](https://x.com/Michael_Moroz_/status/2138224635212620226) by Mykhailo Moroz. The code here is our own.
 
 ## 20. Rain (experimental)
 
@@ -561,7 +599,7 @@ If ExoPBR is installed as well, Luster switches it off and draws its materials. 
 
 - Water, sky, sprites, particles and other addons' shaders stay as they are, apart from ExoPBR's.
 - Ambient specular comes from static cubemaps. Players and props only show up with [`luster_ssr 1`](#15-screen-space-reflections-experimental).
-- Static `light` and `light_spot` entities only count through the lightmaps and cubemaps, without analytic specular.
+- Static `light` and `light_spot` entities light surfaces through the lightmaps. `luster_lamps` adds their specular highlights as if each lamp were a round bulb.
 - Shadow maps cover the sun and dynamic lights. Static `light` and `light_spot` entities stay baked, flashlights and `env_projectedtexture` keep the game's own shadows.
 - Volumetric light needs a shadow map, so lights without one aren't visible in the air.
 - Ambient occlusion, contact shadows and SSR only know what is on screen.
