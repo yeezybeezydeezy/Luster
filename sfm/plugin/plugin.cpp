@@ -41,7 +41,8 @@ static bool LoadShaders(CreateInterfaceFn factory)
 	return loader && loader->LoadShaderDLL(path, "GAME", true);
 }
 
-// This is a copy, name_12345678.dll, that the script made of name.bin. SFM knows nothing of it and leaves it behind when the item is removed
+// This is a copy, name_12345678.dll, that the script made of name.bin. SFM knows nothing of it and of the note
+// that has it loaded, and leaves both behind when the item is removed. Then the note goes here, so that it was the last time
 static bool Installed()
 {
 	char path[MAX_PATH];
@@ -50,7 +51,21 @@ static bool Installed()
 	if (!end || strchr(end, '\\'))
 		return true;
 	strcpy_s(end, path + sizeof(path) - end, ".bin");
-	return GetFileAttributesA(path) != INVALID_FILE_ATTRIBUTES;
+	if (GetFileAttributesA(path) != INVALID_FILE_ATTRIBUTES)
+		return true;
+	// .../game/workshop/addons/name.bin -> .../game/usermod/addons/name.vdf
+	char name[MAX_PATH], note[MAX_PATH];
+	char *last = strrchr(path, '\\');
+	strcpy_s(name, last + 1);
+	*strrchr(name, '.') = 0;
+	for (int i = 0; i < 3 && last; i++)
+	{
+		*last = 0;
+		last = strrchr(path, '\\');
+	}
+	if (_snprintf_s(note, _TRUNCATE, "%s\\usermod\\addons\\%s.vdf", path, name) > 0)
+		DeleteFileA(note);
+	return false;
 }
 
 class CPlugin : public IServerPluginCallbacks

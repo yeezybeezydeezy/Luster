@@ -435,6 +435,7 @@ static void __fastcall Combine(IShader *shader, void *, IMaterialVar **params, i
 // Gets between SFM and its shader, once there is a shot with settings. All materials share the one object
 static void TakePlace()
 {
+	QuickPictures();
 	if (draw)
 		return;
 	HMODULE module = GetModuleHandleA("stdshader_dx9.dll");

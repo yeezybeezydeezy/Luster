@@ -64,7 +64,7 @@ class Tool(object):
     """A tab that is opened from the Scripts menu, with a plugin of its own."""
     def __init__(self, name, plugin, make):
         self.name, self.plugin, self.make = name, plugin, make
-        self.jobs, self.tab = [], None
+        self.jobs, self.tab, self.first = [], None, False
 
     def start(self):
         """Loads the shaders, and leaves SFM a note to do that itself from the next start on. False if an older plugin is already running."""
@@ -83,6 +83,7 @@ class Tool(object):
                     pass
         note = os.path.join("usermod", "addons", self.plugin + ".vdf")
         text = '"Plugin"\n{\n\t"file"\t"../%s/addons/%s"\n}\n' % (os.path.basename(os.path.dirname(folder)), os.path.basename(path)[:-4])
+        self.first = self.first or not os.path.exists(note)
         if not os.path.exists(note) or open(note).read() != text:
             if not os.path.isdir(os.path.dirname(note)):
                 os.makedirs(os.path.dirname(note))

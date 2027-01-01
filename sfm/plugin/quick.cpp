@@ -42,4 +42,13 @@ static bool TakePlace()
 	return false;
 }
 
-static bool quick = TakePlace();
+// Only asked for by a shot with settings, so SFM is left as it is where nothing of this is used. QtGui4.dll would go on calling this file
+// after SFM had unloaded it, so from then on it can't be
+void QuickPictures()
+{
+	static bool done;
+	HMODULE stays;
+	if (!done && GetModuleHandleExA(GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS | GET_MODULE_HANDLE_EX_FLAG_PIN, (LPCSTR)PackQuickly, &stays))
+		TakePlace();
+	done = true;
+}

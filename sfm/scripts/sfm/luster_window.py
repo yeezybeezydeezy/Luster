@@ -6,6 +6,7 @@ from PySide import QtCore, QtGui
 
 import luster
 import luster_bloom_window
+import luster_help
 import luster_light_window
 import luster_map
 import luster_passes
@@ -18,9 +19,11 @@ MAP = "The map"
 class Tabs(QtGui.QTabWidget):
     def __init__(self, tool):
         QtGui.QTabWidget.__init__(self)
-        self.pages = [Window(tool), luster_bloom_window.Bloom(tool), luster_light_window.Lights(tool)]
-        for page, title in zip(self.pages, ("Materials", "Render", "Lights")):
+        self.pages = [Window(tool), luster_bloom_window.Bloom(tool), luster_light_window.Lights(tool), luster_help.Help(tool)]
+        for page, title in zip(self.pages, ("Materials", "Render", "Lights", "Help")):
             self.addTab(page, title)
+        if tool.first:
+            self.setCurrentIndex(3)
 
     def refresh(self):
         for page in self.pages:

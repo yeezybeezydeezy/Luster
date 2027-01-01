@@ -15,6 +15,24 @@ Ray tracing, materials, fog and camera effects for SFM, with a window to use the
 
 [Subscribe on the Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3866628734), start SFM and press OK when it offers the download. Start SFM once more and open **Scripts > wellby > luster**. Pick a model in the shot, then one of its materials.
 
+### First steps
+
+The same steps are in the **Help** tab of the window.
+
+1. Load a map and add a model, as for any shot. In **Materials**, choose the model and one of its materials. Press **Refresh** if it isn't in the list
+2. Click a picture in the library, or press **Use Luster** to keep the model's own textures. Then move the sliders. **Original** puts it back
+3. For ray tracing, fog, bloom and colour, open **Render** and press **Turn on**. Work in Fast and change to Path traced before the export
+4. In **Lights**, choose a kind and press **Add**. **Aim** and **Place** wait for a click in the viewport
+5. Export with File > Export > Movie, with 64 samples or more
+
+### Removing it
+
+SFM leaves the files of every addon in its folders when you unsubscribe. Unsubscribe first, then press **Remove Luster** in the **Help** tab. All models get their old materials back, and what Luster has put into `workshop` and `usermod` is deleted. It asks whether to keep what you made yourself.
+
+By hand, for versions without that button: close SFM and delete `usermod/addons/luster.vdf`, `workshop/addons/luster.bin`, every `workshop/addons/luster_*.dll` and `workshop/metadata/3866628734.dat`. Changed materials are the `.vmt` files in `usermod/materials` that begin with `// Made with Luster for SFM`.
+
+### The buttons
+
 | Button | |
 |---|---|
 | Use Luster | Keeps the textures of the material and gives it the new shader |
