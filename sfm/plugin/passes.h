@@ -78,6 +78,7 @@ const Picture *RaysLight();
 // Lights of our own
 bool LightsOn();
 bool LightsLate();
+extern "C" __declspec(dllexport) void RaysSoon(); // there are render settings
 void LightsNew();
 void LightDrawn(IDirect3DDevice9 *device, bool counts); // what is drawn now may be one
 int LightsReady(IDirect3DDevice9 *device, const float *eye, float exposure, const float *settings); // how many there are

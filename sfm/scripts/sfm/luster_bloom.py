@@ -39,6 +39,7 @@ def clock(shot, animset, material):
 
 
 def add(shot):
+    luster.plugin("luster").RaysSoon()  # an export right after this has them in its first picture too
     found = of(shot)
     if found:
         model = found[0].gameModel

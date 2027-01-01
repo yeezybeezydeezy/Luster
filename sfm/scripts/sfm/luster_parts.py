@@ -70,8 +70,9 @@ def entry(menu, names):
 
 class Tool(object):
     """A tab that is opened from the Scripts menu, with a plugin of its own."""
-    def __init__(self, name, plugin, make):
-        self.name, self.plugin, self.make = name, plugin, make
+    def __init__(self, name, plugin, make, late=None):
+        """late is called when the shaders came after SFM has already loaded materials."""
+        self.name, self.plugin, self.make, self.late = name, plugin, make, late
         self.jobs, self.tab, self.first = [], None, False
 
     def start(self):
@@ -97,8 +98,11 @@ class Tool(object):
                 os.makedirs(os.path.dirname(note))
             with open(note, "w") as f:
                 f.write(text)
-        if not older and not running(os.path.basename(path)) and not plugin(self.plugin).Start():
-            raise RuntimeError("SFM did not take the shaders of %s." % self.name)
+        if not older and not running(os.path.basename(path)):
+            if not plugin(self.plugin).Start():
+                raise RuntimeError("SFM did not take the shaders of %s." % self.name)
+            if self.late:
+                self.late()
         return not older
 
     def menu(self):

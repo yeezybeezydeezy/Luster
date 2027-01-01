@@ -44,6 +44,7 @@ BEGIN_VS_SHADER(LusterBloom, "Settings of the bloom")
 		InitFloatParam(LUTFILE, params, 0);
 		for (int i = 0; i < SETTINGS; i++)
 			InitFloatParam(FIRST_SETTING + i, params, usual[i]);
+		RaysSoon();
 	}
 	SHADER_FALLBACK { return 0; }
 	SHADER_INIT { LoadTexture(INFRONT); }

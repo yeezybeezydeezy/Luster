@@ -76,14 +76,26 @@ def seen(x=0.5, y=0.5):
     return parts if found > 1 else parts[:2] + [None, None]
 
 
-def put(shot, light, at=None, turn=None):
-    """Moves a light, or only turns it. One that moves by itself stays as it is."""
+def work_camera():
+    """SFM's own camera for looking around. It belongs to no session."""
+    data = vs.g_pDataModel
+    at, count = data.FirstAllocatedElement(), data.GetAllocatedElementCount()
+    for _ in range(count):
+        one = data.GetElement(at)
+        if one and one.GetTypeString() == "DmeCamera" and one.GetName() == "work camera":
+            return one
+        at = data.NextAllocatedElement(at)
+    raise ValueError("SFM's work camera can't be found.")
+
+
+def put(shot, light, at=None, turn=None, step=Edit):
+    """Moves a light, or only turns it. One that moves by itself stays as it is. step is what the change is to undo."""
     name, animset, _ = light
     model, control = animset.gameModel, animset.FindControl("transform")
     for value, slot, to in (("valuePosition", "positionChannel", at), ("valueOrientation", "orientationChannel", turn)):
         if to is not None and control.GetValue(slot).GetLog().GetKeyCount() > 1:
             raise ValueError("%s has keys for where it is. Move it in SFM." % name)
-    with Edit("Move Light"):
+    with step("Move Light"):
         if at is not None:
             model.SetAbsPosition(at)
         if turn is not None:

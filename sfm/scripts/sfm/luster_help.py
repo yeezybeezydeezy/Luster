@@ -23,7 +23,7 @@ STEPS = [
         3. Work in <b>Fast</b>. Change to <b>Path traced</b> before the export.<br>
         It needs a camera, and ambient occlusion has to be on in SFM's render settings."""),
     ("Lights", """1. Open <b>Lights</b>, choose a kind and press <b>Add</b>.<br>
-        2. Press <b>Aim</b> and click what it should shine at. <b>Place</b> puts it where you click.<br>
+        2. Press <b>Aim</b> and click what it should shine at. <b>Place</b> puts it where you click. <b>Fly</b> looks through it, to move it like a camera.<br>
         3. Set its power, size and colour."""),
     ("Export", """File &gt; Export &gt; Movie, as always. With Render settings in the shot, choose 64 samples or more."""),
 ]

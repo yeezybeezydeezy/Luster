@@ -1,5 +1,6 @@
 // Reflections and light from rays through the real scene, also through what the camera doesn't see. Direct3D 9 knows nothing of rays, so what they can hit
 // is in textures. The map is read once from its file, characters are taken from SFM's own draws, posed as SFM poses them
+#include <intrin.h>
 #include <ppl.h>
 #include <algorithm>
 #include <windows.h>
@@ -314,6 +315,23 @@ static void CALLBACK Look(HWND, UINT, UINT_PTR, DWORD)
 	has = wants;
 }
 
+// An export draws its first picture before the window's loop gets a turn, so a map is read as soon as it is there
+static void CALLBACK Watch(HWND, UINT, UINT_PTR, DWORD)
+{
+	char name[260] = "";
+	MapName(name, sizeof(name));
+	if (!*name || loaded == name || has == name)
+		return;
+	wants = name;
+	Look(NULL, 0, 0, 0);
+}
+
+extern "C" __declspec(dllexport) void RaysSoon()
+{
+	static UINT_PTR watch;
+	if (!watch) watch = SetTimer(NULL, 0, 200, Watch);
+}
+
 // Direct3D and Source each have their own way to put the sides of a cube
 static void MakeBox(IDirect3DDevice9 *device, const std::function<void(ITexture *, int)> &bind)
 {
@@ -401,6 +419,8 @@ static void LoadMap(IDirect3DDevice9 *device, const std::string &name, const std
 	if (!MakeData(device, tree, WIDE, firstPlace + MOST * 5 / WIDE + 1) || !MakeData(device, about, WIDE, (firstTriangle + MOST) * 4 / WIDE + 1) || !MakeData(device, light, level.wide, level.high) || !MakeData(device, sixes, 8, SIXES))
 	{
 		DropMap();
+		loaded = name; // no second try, each reads the whole map
+		full = true;
 		return;
 	}
 	Put(device, tree, WIDE, 0, data.data(), data.size() / 4);
@@ -554,6 +574,30 @@ static int HairTile(IDirect3DDevice9 *device)
 	return tileOfTexture[std::make_tuple((IDirect3DBaseTexture9 *)NULL, key)] = tiles++ * 4;
 }
 
+// What the card has is read a hundred times slower than memory with memcpy, a large model would take seconds. These loads take 64 bytes at a time, and the
+// cores don't wait for each other
+static void FromCard(void *to, const void *from, size_t bytes)
+{
+	static const bool can = [] { int about[4]; __cpuid(about, 1); return (about[2] >> 19 & 1) != 0; }();
+	if (!can) { memcpy(to, from, bytes); return; }
+	const size_t some = 65536, skip = (size_t)from & 63;
+	const BYTE *lines = (const BYTE *)from - skip;
+	const size_t end = skip + bytes;
+	_mm_mfence();
+	concurrency::parallel_for((size_t)0, (end + some - 1) / some, [&](size_t part)
+	{
+		__declspec(align(64)) BYTE kept[4096];
+		for (size_t at = part * some; at < min((part + 1) * some, end); at += sizeof(kept))
+		{
+			const size_t last = min(at + sizeof(kept), end), first = max(at, skip);
+			for (size_t i = 0; i < last - at; i += 64)
+				for (int k = 0; k < 64; k += 16)
+					_mm_store_si128((__m128i *)&kept[i + k], _mm_stream_load_si128((__m128i *)(lines + at + i + k)));
+			memcpy((BYTE *)to + first - skip, kept + first - at, last - first);
+		}
+	});
+}
+
 static void Read(IDirect3DDevice9 *device, INT base, UINT least, UINT count, UINT first, UINT triangles, const float *tint, bool older, bool unlit)
 {
 	if (!on || traced || triangles > 100000 || count > 65536)
@@ -610,10 +654,9 @@ static void Read(IDirect3DDevice9 *device, INT base, UINT least, UINT count, UIN
 			D3DINDEXBUFFER_DESC like;
 			index->GetDesc(&like);
 			std::vector<BYTE> copy(like.Format == D3DFMT_INDEX16 ? count * main.stride : 0); // it is slow to read
-			known->corners.reserve(triangles * 3);
 			if (like.Format == D3DFMT_INDEX16 && SUCCEEDED(main.buffer->Lock(main.offset + (base + least) * main.stride, count * main.stride, (void **)&from, D3DLOCK_READONLY)))
 			{
-				memcpy(copy.data(), from, copy.size());
+				FromCard(copy.data(), from, copy.size());
 				main.buffer->Unlock();
 				known->points.reserve(count);
 				for (UINT i = 0; i < count; i++)
@@ -635,7 +678,8 @@ static void Read(IDirect3DDevice9 *device, INT base, UINT least, UINT count, UIN
 				}
 				if (SUCCEEDED(index->Lock(first * 2, triangles * 6, (void **)&corner, D3DLOCK_READONLY)))
 				{
-					known->corners.assign(corner, corner + triangles * 3);
+					known->corners.resize(triangles * 3);
+					FromCard(known->corners.data(), corner, triangles * 6);
 					index->Unlock();
 					for (unsigned short &c : known->corners) c = c >= least && c - least < count ? c - least : 0;
 				}

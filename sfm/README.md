@@ -22,7 +22,7 @@ The same steps are in the **Help** tab of the window.
 1. Load a map and add a model, as for any shot. In **Materials**, choose the model and one of its materials. Press **Refresh** if it isn't in the list
 2. Click a picture in the library, or press **Use Luster** to keep the model's own textures. Then move the sliders. **Original** puts it back
 3. For ray tracing, fog, bloom and colour, open **Render** and press **Turn on**. Work in Fast and change to Path traced before the export
-4. In **Lights**, choose a kind and press **Add**. **Aim** and **Place** wait for a click in the viewport
+4. In **Lights**, choose a kind and press **Add**. **Aim** and **Place** wait for a click in the viewport, **Fly** looks through the light and moves it like a camera
 5. Export with File > Export > Movie, with 64 samples or more
 
 ### Removing it

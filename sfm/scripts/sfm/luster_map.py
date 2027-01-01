@@ -203,6 +203,37 @@ def loaded():
             return maps[path]
 
 
+def wake():
+    """SFM draws materials as white wires when it loaded them before their shader was there. This gives them their shader."""
+    ours = lambda shader: (shader or "").lower() in ("luster", "pbr", "lusterlight", "lusterbloom")
+    names = set()
+    for shot in sfmApp.GetShots():
+        for animset in shot.animationSets:
+            model = getattr(animset, "gameModel", None)
+            if model and model.GetStudioHdr():
+                names.update(luster.materials(model))
+    for name in names:
+        path = luster.worn_now(name)
+        if path:
+            with open(path) as f:
+                text = f.read()
+            try:
+                if ours(luster.parse(text)[0]):
+                    luster.set_live(name, text)
+            except (ValueError, RuntimeError):  # not a material, or none that SFM has loaded
+                pass
+    where = loaded()
+    for name in where.names if where else ():
+        if luster.ours(luster.path_of(name)):
+            with open(luster.path_of(name)) as f:
+                where.put(name, f.read())
+        else:
+            for one in where.names[name]:
+                shader, keys = where.load(one)
+                if ours(shader):
+                    luster.set_live(one, luster.plain(shader, keys))
+
+
 def wearer(name):
     """What has a material: the map, or the models, which are in luster itself."""
     where = loaded()

@@ -96,7 +96,12 @@ def window():
     return luster_window.Tabs(tool)
 
 
-tool = Tool("Luster", "luster", window)
+def late():
+    import luster_map
+    luster_map.wake()
+
+
+tool = Tool("Luster", "luster", window, late)
 
 
 def catalogue():
@@ -801,6 +806,9 @@ def middle(model):
 
 class Quiet(object):
     """Changes that are gone again before anyone could undo them."""
+    def __init__(self, _=None):
+        pass
+
     def __enter__(self):
         self.guard = vs.CAppDisableUndoScopeGuard("Look Around", vs.NOTIFY_CHANGE_TOPOLOGICAL)
 
