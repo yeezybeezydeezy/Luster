@@ -176,4 +176,4 @@ Made from [Poly Haven](https://polyhaven.com) scans, which are CC0. The two old 
 
 ## The props
 
-Eight models come with them, in `models/luster_show`: a ball, a cloth and a gem to try materials on, and a helmet, an exhaust, a chair, a decanter and candles. The ball, the cloth and the gem have the materials as skins as well. Look at the VMTs of the other five for examples of one model with several materials.
+Nine models come with them, in `models/luster_show`: a ball, a cloth and a gem to try materials on, and a prism, a helmet, an exhaust, a chair, a decanter and candles. The ball, the cloth and the gem have the materials as skins as well. Look at the VMTs of the other five for examples of one model with several materials.
