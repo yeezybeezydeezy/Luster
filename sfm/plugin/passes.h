@@ -70,6 +70,8 @@ void RaysDrawn(IDirect3DDevice9 *device, INT base, UINT least, UINT count, UINT 
 void RaysGo(IDirect3DDevice9 *device, const float *settings, float time);
 void RaysLamp(IDirect3DDevice9 *device, const FlashlightState_t &lamp, const VMatrix &to);
 bool RaysOn();
+void RaysNew(); // forgets the models and lamps of the last sample
 IDirect3DTexture9 *RaysReflection();
 IDirect3DTexture9 *RaysWays();
 const Picture *RaysLight();
+const float *RaysAsked(); // where in its pixels that was looked for, from the middle

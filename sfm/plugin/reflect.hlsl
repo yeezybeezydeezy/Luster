@@ -14,7 +14,8 @@ float4 eye : register(c4);      // where the camera is, seconds
 float4 a : register(c5);        // strength, how much is mirrored straight ahead, roughness, a pixel across
 float4 b : register(c6);        // only what faces up, follows the texture, a pixel down, only the reflections
 float4 c : register(c7);        // puddles, their size, wet, ripples
-float4 d : register(c8);        // dice, how flat floors are
+float4 d : register(c8);        // dice, how flat floors are, whether to look at all
+float4 e : register(c9);        // which of two layers
 
 float4 At(float2 uv) { return tex2Dlod(Front, float4(uv, 0, 0)); }
 float3 Place(float2 uv, float far) { return float3(((uv - 0.5) * float2(2, -2) + lens.xy) * float2(across.w, up.w) * far, -far); }
@@ -52,6 +53,8 @@ void Shares(float4 own, float3 coat, float nv, float nc, out float3 base, out fl
 	over = coat.x * (coat.z + (1 - coat.z) * pow(1 - nc, 5) * (1 - coat.y * 0.6));
 	base = (f + (max(1 - rough, f) - f) * pow(1 - nv, 5)) * (1 - over);
 }
+// Pixels next to each other look or don't look together, as a graphics card is only done when all of them are
+const static float TOGETHER = 8;
 float Most(float3 x) { return max(x.r, max(x.g, x.b)); }
 
 #if STEP == 0
@@ -123,7 +126,7 @@ float4 main(float2 uv : TEXCOORD0, float2 at : VPOS) : COLOR
 		n = wetter > 0 ? n : bumpy;
 		Shares(own, coat, saturate(-dot(bumpy, v)), saturate(-dot(n, v)), base, over);
 		base *= 1 - water; // what is rough lies under it
-		bool first = frac(Dice(at + 53).y + d.x) < over / max(over + Most(base), 1e-4);
+		bool first = frac(Dice(at + 53).y + e.x) < over / max(over + Most(base), 1e-4);
 		rough = first ? max(coat.y, 0.01) : max((own.a - 0.1) / 0.9, 0.02);
 		if (!first) n = bumpy;
 		much = a.x * (over + Most(base));
@@ -135,7 +138,7 @@ float4 main(float2 uv : TEXCOORD0, float2 at : VPOS) : COLOR
 	float f = ours ? much : much * (ahead + (1 - ahead) * pow(1 - saturate(dot(-v, m)), 5) * (1 - rough * 0.6));
 	// Faint ones are followed less often, and count for more then
 	float likely = saturate(f * 6 + 0.02);
-	f = frac(Dice(at + 37).x + d.y) > likely ? 0 : f / likely;
+	f = frac(Dice(floor(at / TOGETHER) + 37).x + d.w) > likely ? 0 : f / likely;
 	return float4(World(way), min(f, 0.999) + dark);
 }
 #else
@@ -152,7 +155,7 @@ float4 main(float2 uv : TEXCOORD0, float2 at : VPOS) : COLOR
 		// the same choice as before. What is under it has given away its share already
 		float4 here = At(uv); float over; float3 base, n = Turn(normalize(here.xyz)), v = normalize(Place(uv, 1)); float nv = saturate(-dot(n, v));
 		Shares(own, tex2Dlod(Coats, float4(uv, 0, 0)).rgb, nv, nv, base, over);
-		bool first = frac(Dice(at + 53).y + d.x) < over / max(over + Most(base), 1e-4);
+		bool first = frac(Dice(at + 53).y + e.x) < over / max(over + Most(base), 1e-4);
 		if (!first) seen *= base / max(Most(base), 1e-4);
 		return float4(max(x.rgb, 0) * (1 - dark / 200) * (1 - b.w) + seen * f, x.a);
 	}

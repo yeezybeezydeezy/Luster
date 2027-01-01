@@ -24,6 +24,8 @@ Looks: Fast, like Eevee, Path traced, like Cycles.
 | Bounces | `$bounces` | 1 to 3 | 1 | How often light goes on from one surface to the next. More of them fill dark corners and take longer |
 | Light of glowing things | `$glowing` | 0 to 20 | 1 | What shines by itself in the map lights what is around it |
 
+The rays need SFM's ambient occlusion to be on. To hide the effect itself, set its strength to 0 on the camera. They see up to 400,000 triangles of models: above that, the heaviest are left out of reflections and bounce light.
+
 ### Bounce light
 
 | Setting | Key | Range | Default | |

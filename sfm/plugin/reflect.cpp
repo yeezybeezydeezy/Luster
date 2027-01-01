@@ -29,16 +29,18 @@ bool Reflects(const float *v) { return v[S_REFLECT] > 0 || v[S_WET] > 0 || v[S_P
 
 static void Pass(IDirect3DDevice9 *device, int step, const Picture &to, const float *v, float time, std::initializer_list<IDirect3DTexture9 *> in)
 {
-	static float dice[2];
+	static float dice[4];
 	if (!step)
 	{
 		dice[0] = fmodf(dice[0] + 0.7548777f, 1);
 		dice[1] = fmodf(dice[1] + 0.5698403f, 1);
+		dice[2] = fmodf(dice[2] + 0.8191725f, 1); // numbers of their own, or some pixels would look the same way for ever
+		dice[3] = fmodf(dice[3] + 0.4142136f, 1);
 	}
-	float all[9][4];
+	float all[10][4];
 	memcpy(all, camera, sizeof(camera));
-	const float rest[5][4] = { { standing[0], standing[1], standing[2], fmodf(time, 1000) }, { v[S_REFLECT], v[S_REFLECTAHEAD], v[S_REFLECTROUGH], 1.0f / to.w }, { v[S_REFLECTFLOORS], v[S_REFLECTTEXTURE], 1.0f / to.h, v[S_ONLYREFLECT] },
-		{ v[S_PUDDLES], v[S_PUDDLESIZE], v[S_WET], v[S_RIPPLES] }, { dice[0], dice[1], v[S_REFLECTFLAT] } };
+	const float rest[6][4] = { { standing[0], standing[1], standing[2], fmodf(time, 1000) }, { v[S_REFLECT], v[S_REFLECTAHEAD], v[S_REFLECTROUGH], 1.0f / to.w }, { v[S_REFLECTFLOORS], v[S_REFLECTTEXTURE], 1.0f / to.h, v[S_ONLYREFLECT] },
+		{ v[S_PUDDLES], v[S_PUDDLESIZE], v[S_WET], v[S_RIPPLES] }, { dice[0], dice[1], v[S_REFLECTFLAT], dice[2] }, { dice[3] } };
 	memcpy(all[4], rest, sizeof(rest));
 	int i = 0;
 	for (IDirect3DTexture9 *t : in)
@@ -49,7 +51,7 @@ static void Pass(IDirect3DDevice9 *device, int step, const Picture &to, const fl
 	}
 	device->SetRenderTarget(0, to.s);
 	device->SetPixelShader(steps[step]);
-	device->SetPixelShaderConstantF(0, all[0], 9);
+	device->SetPixelShaderConstantF(0, all[0], 10);
 	Square(device, to.w, to.h);
 	while (i--)
 	{

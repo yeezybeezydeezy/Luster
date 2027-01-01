@@ -47,48 +47,58 @@ BEGIN_VS_SHADER(LusterBloom, "Settings of the bloom")
 	}
 	SHADER_FALLBACK { return 0; }
 	SHADER_INIT { LoadTexture(INFRONT); }
+	void Begin(IMaterialVar **params, IShaderDynamicAPI *pShaderAPI)
+	{
+		for (int i = 0; i < SETTINGS; i++)
+			set.v[i] = params[FIRST_SETTING + i]->GetFloatValue();
+		Tint(set.v[S_BLOOMHUE], set.v[S_BLOOMTINT], set.tint);
+		Tint(set.v[S_RAYSHUE], set.v[S_RAYSTINT], set.raytint);
+		since = 0;
+		BindTexture(SHADER_SAMPLER0, INFRONT);
+		const float time = params[SHOTTIME]->GetFloatValue(), exposure = pShaderAPI->GetToneMappingScaleLinear().x;
+		if (sampleBegins || !front)
+		{
+			LookAhead(pShaderAPI, set.v, time);
+			float air[3];
+			Tint(set.v[S_FOGHUE], set.v[S_FOGTINT], air);
+			auto bind = [this](ITexture *texture, int frame) { BindTexture(SHADER_SAMPLER0, texture, frame); };
+			if (set.v[S_FOG] > 0 || Traces(set.v))
+				LampsAhead(Device(), bind);
+			FogAhead(Device(), set.v, air, exposure, time);
+			pShaderAPI->BindStandardTexture(SHADER_SAMPLER0, TEXTURE_LOCAL_ENV_CUBEMAP);
+			RaysAhead(Device(), set.v, exposure, bind);
+		}
+		set.frame = floorf(time * 24 + 0.25f);
+		set.table = (int)params[LUTFILE]->GetFloatValue();
+		Tint(set.v[S_SHADOWHUE], set.v[S_SHADOWTINT], set.shadow);
+		Tint(set.v[S_LIGHTHUE], set.v[S_LIGHTTINT], set.light);
+		TakePlace();
+	}
+
 	SHADER_DRAW
 	{
-		SHADOW_STATE
+		// Twice: a sampler that what was drawn before left off is only on after a draw, and until then nothing can be bound to it
+		for (int pass = 0; pass < 2; pass++)
 		{
-			pShaderShadow->EnableColorWrites(false);
-			pShaderShadow->EnableAlphaWrites(false);
-			pShaderShadow->EnableDepthWrites(false);
-			pShaderShadow->EnableTexture(SHADER_SAMPLER0, true);
-			pShaderShadow->VertexShaderVertexFormat(VERTEX_POSITION, 1, 0, 0);
-			pShaderShadow->SetVertexShader("luster_bloom_vs30", 0);
-			pShaderShadow->SetPixelShader("luster_bloom_ps30", 0);
-		}
-		DYNAMIC_STATE
-		{
-			for (int i = 0; i < SETTINGS; i++)
-				set.v[i] = params[FIRST_SETTING + i]->GetFloatValue();
-			Tint(set.v[S_BLOOMHUE], set.v[S_BLOOMTINT], set.tint);
-			Tint(set.v[S_RAYSHUE], set.v[S_RAYSTINT], set.raytint);
-			since = 0;
-			BindTexture(SHADER_SAMPLER0, INFRONT);
-			const float time = params[SHOTTIME]->GetFloatValue(), exposure = pShaderAPI->GetToneMappingScaleLinear().x;
-			if (sampleBegins || !front)
+			SHADOW_STATE
 			{
-				LookAhead(pShaderAPI, set.v, time);
-				float air[3];
-				Tint(set.v[S_FOGHUE], set.v[S_FOGTINT], air);
-				auto bind = [this](ITexture *texture, int frame) { BindTexture(SHADER_SAMPLER0, texture, frame); };
-				if (set.v[S_FOG] > 0 || Traces(set.v))
-					LampsAhead(Device(), bind);
-				FogAhead(Device(), set.v, air, exposure, time);
-				pShaderAPI->BindStandardTexture(SHADER_SAMPLER0, TEXTURE_LOCAL_ENV_CUBEMAP);
-				RaysAhead(Device(), set.v, exposure, bind);
+				pShaderShadow->EnableColorWrites(false);
+				pShaderShadow->EnableAlphaWrites(false);
+				pShaderShadow->EnableDepthWrites(false);
+				pShaderShadow->EnableTexture(SHADER_SAMPLER0, true);
+				pShaderShadow->VertexShaderVertexFormat(VERTEX_POSITION, 1, 0, 0);
+				pShaderShadow->SetVertexShader("luster_bloom_vs30", 0);
+				pShaderShadow->SetPixelShader("luster_bloom_ps30", 0);
 			}
-			set.frame = floorf(time * 24 + 0.25f);
-			set.table = (int)params[LUTFILE]->GetFloatValue();
-			Tint(set.v[S_SHADOWHUE], set.v[S_SHADOWTINT], set.shadow);
-			Tint(set.v[S_LIGHTHUE], set.v[S_LIGHTTINT], set.light);
-			TakePlace();
-			pShaderAPI->SetVertexShaderIndex(0);
-			pShaderAPI->SetPixelShaderIndex(0);
+			DYNAMIC_STATE
+			{
+				if (pass) Begin(params, pShaderAPI);
+				else pShaderAPI->BindStandardTexture(SHADER_SAMPLER0, TEXTURE_BLACK);
+				pShaderAPI->SetVertexShaderIndex(0);
+				pShaderAPI->SetPixelShaderIndex(0);
+			}
+			Draw(!pass);
 		}
-		Draw(false);
 	}
 END_SHADER
 

@@ -26,10 +26,16 @@ bool ReadWorld(const char *path, World &level);
 std::string ReadShader(const std::string &material); // the first word of its file, or of the one that a patch is for, without the LUX_ of the LUX addon
 bool ReadAverage(const std::string &texture, float *colour); // of a .vtf, linear
 
-// A tree of boxes in the order it is walked, three texels for each. A box: its low corner and where to go on when it is missed, its high corner.
+// A tree of boxes in the order it is walked, ELEMENT numbers for each. A box: its low corner and where to go on when it is missed, its high corner.
 // A triangle: a corner and -1 - its number, the two sides from there, with its holes after the first. A standing model: where its own tree begins, its lights, the last number of the matrix
-// that turns rays to it, -0.5, and the first two rows. RETURN leads back from there
-const float RETURN = 5e6f;
+// that turns rays to it, -0.5, and the first two rows
 const int ELEMENT = 12;
-void Grow(const std::vector<Surface> &surfaces, int first, int number, int base, float after, std::vector<float> &out, std::vector<int> &order, const std::vector<Standing> *standing = NULL, const std::vector<Part> *parts = NULL);
-void Refit(const std::vector<Surface> &surfaces, int base, const std::vector<int> &order, std::vector<float> &out);
+void Grow(const std::vector<Surface> &surfaces, int first, int number, std::vector<float> &out, std::vector<int> &order, const std::vector<Standing> *standing = NULL, const std::vector<Part> *parts = NULL);
+
+// What rays walk, in texels. It begins with where a grid of 4096 steps over all of it is, -0.25, and how large the steps are. A box is a single texel:
+// low + 4096 * high on the grid for each axis, and where to go on when it is missed. All else is three texels, as above.
+// It ends with where to go on, and -0.1. RETURN leads back from a standing model, DONE is the end of everything
+const float RETURN = 2e7f, DONE = 3e7f;
+struct Step { int from, up, texel; }; // from: which element of the tree it was, up: the step of the box around it, texel: where it is in out
+void Pack(const std::vector<float> &tree, float after, int base, std::vector<float> &out, std::vector<Step> *steps = NULL); // base: the texel that out begins at. It is added to what is there
+void Refill(const std::vector<Surface> &surfaces, const std::vector<int> &order, const std::vector<Step> &steps, std::vector<float> &out); // the same tree after its triangles have moved

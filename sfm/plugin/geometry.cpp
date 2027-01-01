@@ -3,6 +3,7 @@
 #include <math.h>
 #include <float.h>
 #include <string.h>
+#include <ppl.h>
 #include <algorithm>
 #include <map>
 #include "geometry.h"
@@ -562,7 +563,6 @@ struct Tree
 	int first, end; // items after the last triangle are standing models
 	const std::vector<Standing> *standing;
 	const std::vector<Part> *parts;
-	float base;
 
 	void Item(int i)
 	{
@@ -631,18 +631,17 @@ struct Tree
 		}
 		else
 			for (int i = 0; i < number; i++) Item(items[i]);
-		out[at + 3] = base + out.size() / ELEMENT;
+		out[at + 3] = (float)(out.size() / ELEMENT);
 	}
 };
 
 }
 
-// base: the place of its first element. after: where the way goes on when nothing of it is left
-void Grow(const std::vector<Surface> &surfaces, int first, int number, int base, float after, std::vector<float> &out, std::vector<int> &order, const std::vector<Standing> *standing, const std::vector<Part> *parts)
+void Grow(const std::vector<Surface> &surfaces, int first, int number, std::vector<float> &out, std::vector<int> &order, const std::vector<Standing> *standing, const std::vector<Part> *parts)
 {
 	out.clear(); order.clear();
 	Tree tree = { surfaces, out, order };
-	tree.first = first; tree.end = first + number; tree.base = (float)base;
+	tree.first = first; tree.end = first + number;
 	tree.standing = standing; tree.parts = parts;
 	std::vector<int> items;
 	auto add = [&](const Box &b)
@@ -664,36 +663,112 @@ void Grow(const std::vector<Surface> &surfaces, int first, int number, int base,
 		add(b);
 	}
 	if (items.size()) tree.Node(items.data(), (int)items.size());
-	out.insert(out.end(), { 1e9f, 1e9f, 1e9f, after, -1e9f, -1e9f, -1e9f, 0, 0, 0, 0, 0 });
-	order.push_back(-1);
 }
 
-// The same tree after its triangles have moved
-void Refit(const std::vector<Surface> &surfaces, int base, const std::vector<int> &order, std::vector<float> &out)
+namespace
 {
-	struct Open { size_t at, end; Box box; };
-	std::vector<Open> open;
-	const size_t number = order.size() - 1; // but the last one, which only leads on
-	auto close = [&](size_t now)
+struct Packing
+{
+	const std::vector<float> &tree;
+	std::vector<float> &out;
+	int base;
+	std::vector<Step> *steps;
+	V3 low, step;
+
+	void Grid(const float *from, const float *to)
 	{
-		while (open.size() && open.back().end <= now)
+		for (int k = 0; k < 3; k++)
 		{
-			Open o = open.back();
-			open.pop_back();
-			memcpy(&out[o.at * ELEMENT], &o.box.low, 12);
-			memcpy(&out[o.at * ELEMENT + 4], &o.box.high, 12);
-			if (open.size()) open.back().box.Add(o.box);
+			(&low.x)[k] = from[k];
+			(&step.x)[k] = max(to[k] - from[k], 1e-3f) / 4090;
 		}
-	};
-	for (size_t i = 0; i < number; i++)
-	{
-		close(i);
-		float *e = &out[i * ELEMENT];
-		if (order[i] < 0) { open.push_back({ i, (size_t)e[3] - base, Box() }); continue; }
-		const Corner *c = surfaces[order[i]].c;
-		const V3 a = c[1].p - c[0].p, b = c[2].p - c[0].p;
-		memcpy(e, &c[0].p, 12); memcpy(e + 4, &a, 12); memcpy(e + 8, &b, 12);
-		for (int k = 0; k < 3; k++) open.back().box.Add(c[k].p);
 	}
-	close(number);
+	// A box on the grid
+	void Round(const float *from, const float *to, float *both) const
+	{
+		for (int k = 0; k < 3; k++)
+		{
+			const float zero = (&low.x)[k], each = (&step.x)[k];
+			both[k] = max(floorf((from[k] - zero) / each - 0.02f), 0.0f) + 4096 * min(ceilf((to[k] - zero) / each + 0.02f), 4095.0f);
+		}
+	}
+	// The room around an element
+	float Area(int i) const
+	{
+		const float *e = &tree[i * ELEMENT];
+		Box b;
+		if (e[3] >= 0) { b.Add({ e[0], e[1], e[2] }); b.Add({ e[4], e[5], e[6] }); }
+		else if (e[3] > -0.75f) return 0;
+		else
+			for (int k = 0; k < 3; k++) b.Add(k ? V3{ e[0] + e[k * 4], e[1] + e[k * 4 + 1], e[2] + e[k * 4 + 2] } : V3{ e[0], e[1], e[2] });
+		return b.Area();
+	}
+	// around: the area of the box it is in, of those that are kept
+	void Add(int i, float around, int up)
+	{
+		const float *e = &tree[i * ELEMENT];
+		const Step now = { i, up, (int)out.size() / 4 };
+		if (e[3] < 0 && steps) steps->push_back(now);
+		if (e[3] < 0) { out.insert(out.end(), e, e + ELEMENT); return; }
+		// A box that is almost as large as the one around it seldom saves anything
+		const float area = Area(i);
+		const bool keep = !(area > around * 0.9f);
+		const size_t at = out.size();
+		if (keep)
+		{
+			if (steps) { up = (int)steps->size(); steps->push_back(now); }
+			out.resize(at + 4);
+			Round(e, e + 4, &out[at]);
+		}
+		// The largest first, as a ray that hits it soon has less to look for behind
+		int inside[8], number = 0;
+		float large[8];
+		for (int next = i + 1, end = (int)e[3]; next < end && number < 8; next = tree[next * ELEMENT + 3] < 0 ? next + 1 : (int)tree[next * ELEMENT + 3])
+		{
+			const float size = Area(next);
+			int k = number++;
+			for (; k > 0 && large[k - 1] < size; k--) { large[k] = large[k - 1]; inside[k] = inside[k - 1]; }
+			large[k] = size; inside[k] = next;
+		}
+		for (int k = 0; k < number; k++) Add(inside[k], keep ? area : around, up);
+		if (keep) out[at + 3] = (float)(base + out.size() / 4);
+	}
+};
+}
+
+void Pack(const std::vector<float> &tree, float after, int base, std::vector<float> &out, std::vector<Step> *steps)
+{
+	Packing p = { tree, out, base, steps };
+	if (tree.size()) p.Grid(&tree[0], &tree[4]);
+	out.insert(out.end(), { p.low.x, p.low.y, p.low.z, -0.25f, p.step.x, p.step.y, p.step.z, 0 });
+	if (tree.size()) p.Add(0, FLT_MAX, -1);
+	out.insert(out.end(), { after, 0, 0, -0.1f });
+}
+
+void Refill(const std::vector<Surface> &surfaces, const std::vector<int> &order, const std::vector<Step> &steps, std::vector<float> &out)
+{
+	const int number = (int)steps.size(), some = 4096;
+	std::vector<Box> boxes(number);
+	concurrency::parallel_for(0, number, some, [&](int first)
+	{
+		for (int i = first; i < min(first + some, number); i++)
+		{
+			const int surface = order[steps[i].from];
+			if (surface < 0) continue;
+			const Corner *c = surfaces[surface].c;
+			const V3 a = c[1].p - c[0].p, b = c[2].p - c[0].p;
+			float *e = &out[steps[i].texel * 4];
+			memcpy(e, &c[0].p, 12); memcpy(e + 4, &a, 12); memcpy(e + 8, &b, 12);
+			for (int k = 0; k < 3; k++) boxes[i].Add(c[k].p);
+		}
+	});
+	for (int i = number - 1; i > 0; i--) boxes[steps[i].up].Add(boxes[i]); // what is in a box comes after it
+	Packing p = { out, out, 0 };
+	p.Grid(&boxes[0].low.x, &boxes[0].high.x);
+	memcpy(&out[0], &p.low, 12); memcpy(&out[4], &p.step, 12);
+	concurrency::parallel_for(0, number, some, [&](int first)
+	{
+		for (int i = first; i < min(first + some, number); i++)
+			if (order[steps[i].from] < 0) p.Round(&boxes[i].low.x, &boxes[i].high.x, &out[steps[i].texel * 4]);
+	});
 }

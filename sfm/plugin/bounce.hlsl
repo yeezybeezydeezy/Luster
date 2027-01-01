@@ -34,7 +34,7 @@ float4 back : register(c2);
 float4 lens : register(c3);    // middle of the screen, how far it sees, rays
 float4 a : register(c4);       // strength, reach, thickness, saturation
 float4 b : register(c5);       // light that bounces again, shade in corners, its size, only the light
-float4 c : register(c6);       // dice, size of a pixel of the light
+float4 c : register(c6);       // STEP 2: dice. Before that: where in its pixels the light was looked for, from the middle. zw: size of a pixel of the light
 float4 d : register(c7);       // STEP 0: the way and size of a step. STEP 2: where the lamp is, for the camera
 
 float4 At(float2 uv) { return tex2Dlod(Front, float4(uv, 0, 0)); }
@@ -60,14 +60,15 @@ float2 Dice(float2 at)
 // Smooth, but only within a surface
 float4 main(float2 uv : TEXCOORD0) : COLOR
 {
-	float4 here = At(uv), sum = 0; float all = 0, far = here.a * lens.z;
+	float2 asked = uv + c.xy;
+	float4 here = At(asked), sum = 0; float all = 0, far = here.a * lens.z;
 	if (here.a <= 0) return 0;
-	float3 n = Turn(here.xyz), p = Place(uv, far);
+	float3 n = Turn(here.xyz), p = Place(asked, far);
 	for (int i = -3; i <= 3; i++)
 	{
 		float2 to = uv + d.xy * i;
-		float4 there = At(to);
-		float off = abs(dot(Place(to, there.a * lens.z) - p, n));
+		float4 there = At(to + c.xy);
+		float off = abs(dot(Place(to + c.xy, there.a * lens.z) - p, n));
 		float w = exp(-i * i / 6.0) * saturate(1 - off / (0.4 + far * 0.004)) * pow(saturate(dot(Turn(there.xyz), n)), 8) + (i == 0) * 1e-3;
 		sum += tex2Dlod(Scene, float4(to, 0, 0)) * w; all += w;
 	}
@@ -109,12 +110,12 @@ float4 main(float2 uv : TEXCOORD0) : COLOR
 	if (here.a <= 0) return b.w > 0 ? float4(x.rgb * (1 - b.w), x.a) : x;
 	float far = here.a * lens.z, all = 0;
 	float3 n = Turn(here.xyz), p = Place(uv, far);
-	float2 first = (floor(uv / c.zw - 0.5) + 0.5) * c.zw, part = frac(uv / c.zw - 0.5);
+	float2 between = (uv - c.xy) / c.zw - 0.5, first = (floor(between) + 0.5) * c.zw, part = frac(between);
 	for (int i = 0; i < 4; i++)
 	{
 		float2 o = float2(i % 2, i / 2), to = first + o * c.zw;
-		float4 there = At(to);
-		float w = (o.x ? part.x : 1 - part.x) * (o.y ? part.y : 1 - part.y) * (saturate(1 - abs(dot(Place(to, there.a * lens.z) - p, n)) / (0.4 + far * 0.004)) * saturate(dot(Turn(there.xyz), n)) + 1e-3);
+		float4 there = At(to + c.xy);
+		float w = (o.x ? part.x : 1 - part.x) * (o.y ? part.y : 1 - part.y) * (saturate(1 - abs(dot(Place(to + c.xy, there.a * lens.z) - p, n)) / (0.4 + far * 0.004)) * saturate(dot(Turn(there.xyz), n)) + 1e-3);
 		light += tex2Dlod(Before, float4(to, 0, 0)) * w; all += w;
 	}
 	light /= max(all, 1e-6);

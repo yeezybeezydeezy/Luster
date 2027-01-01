@@ -239,6 +239,17 @@ static bool IsPart(IDirect3DDevice9 *device)
 	return like.Width == canvas.Width && like.Height == canvas.Height || like.Format == (D3DFORMAT)MAKEFOURCC('N', 'U', 'L', 'L');
 }
 
+// Our material is drawn somewhere among the rest of the scene, so what was gathered goes with the first thing of a sample and not with that
+static bool ended = true;
+static void NewSample(IDirect3DDevice9 *device)
+{
+	if (!ended || !IsScene(device))
+		return;
+	ended = false;
+	lampCount = bits = 0;
+	RaysNew();
+}
+
 static HRESULT __stdcall DrawBoth(IDirect3DDevice9 *device, D3DPRIMITIVETYPE type, INT base, UINT least, UINT count, UINT first, UINT much)
 {
 	float share[4];
@@ -248,7 +259,7 @@ static HRESULT __stdcall DrawBoth(IDirect3DDevice9 *device, D3DPRIMITIVETYPE typ
 			float kept[4];
 			memcpy(kept, share, sizeof(kept));
 			IDirect3DTexture9 *better = EachSample(device, sample, share, settings, moment, view);
-			sampleBegins = true;
+			sampleBegins = ended = true;
 			device->SetPixelShaderConstantF(0, share, 1);
 			for (int i = 0; i < 4; i++) if (i != 1) device->SetTexture(i, better);
 			HRESULT result = draw(device, type, base, least, count, first, much);
@@ -266,10 +277,12 @@ static HRESULT __stdcall DrawBoth(IDirect3DDevice9 *device, D3DPRIMITIVETYPE typ
 		{
 			device->GetVertexShaderConstantF(2, standing, 1);
 			camera[3][2] = asked->GetFarZ();
-			sampleBegins = true;
+			sampleBegins = ended = true;
 		}
 		into->Release();
 	}
+	if (wanted && front)
+		NewSample(device);
 	if (wanted && front && Enough(moment) && IsPart(device))
 		return D3D_OK;
 	if (ownNew && SUCCEEDED(device->GetPixelShader(&ownShader)) && ownShader)
@@ -430,7 +443,6 @@ void LookAhead(IShaderDynamicAPI *api, const float *v, float time)
 	if (front)
 		front->GetLevelDesc(0, &canvas);
 	asked = api;
-	lampCount = bits = 0;
 	contact[0] = 0;
 	if (on && v[S_CONTACT] > 0 && front)
 	{
@@ -516,7 +528,7 @@ IDirect3DTexture9 *Bounce(IDirect3DDevice9 *device, IDirect3DTexture9 *scene, in
 	}
 	float all[8][4] = {};
 	memcpy(all, camera, sizeof(camera));
-	const float rest[3][4] = { { v[S_BOUNCE], 0, 0, v[S_BOUNCESATURATION] }, { 0, v[S_BOUNCESHADE], 0, v[S_ONLYBOUNCE] }, { 0, 0, 1.0f / found->w, 1.0f / found->h } };
+	const float rest[3][4] = { { v[S_BOUNCE], 0, 0, v[S_BOUNCESATURATION] }, { 0, v[S_BOUNCESHADE], 0, v[S_ONLYBOUNCE] }, { RaysAsked()[0], RaysAsked()[1], 1.0f / found->w, 1.0f / found->h } };
 	memcpy(all[4], rest, sizeof(rest));
 	auto pass = [&](int step, IDirect3DTexture9 *from, IDirect3DTexture9 *add, const Picture &to, float x, float y)
 	{
@@ -536,7 +548,8 @@ IDirect3DTexture9 *Bounce(IDirect3DDevice9 *device, IDirect3DTexture9 *scene, in
 	if (smooth)
 	{
 		const Picture *from = found;
-		for (float size = 1; size < 2 + v[S_BOUNCESMOOTH] * 4; size *= 3)
+		// Wide while there are few samples. Later ones have the corners sharp, and outnumber those
+		for (float size = 1; size < (SamplesSoFar() <= 12 ? 2 + v[S_BOUNCESMOOTH] * 4 : 2); size *= 3)
 		{
 			pass(0, from->t, NULL, light[1], size / found->w, 0);
 			pass(0, light[1].t, NULL, light[0], 0, size / found->h);

@@ -5,7 +5,7 @@ sampler In0 : register(s0);
 sampler In1 : register(s1);
 sampler In2 : register(s2);
 sampler In3 : register(s3);
-sampler Tree : register(s6);     // three texels for each element
+sampler Tree : register(s6);     // boxes, and what is in them. See geometry.h
 sampler About : register(s7);    // four texels for each triangle: where it is on its texture and on the light, normals, material
 sampler Looks : register(s8);    // the textures of everything, 32 across and 16 down
 sampler Light : register(s9);    // the map's own light
@@ -19,6 +19,7 @@ float4 eye : register(c4);       // where the camera is, where rays begin in the
 float4 a : register(c5);         // one over the heights of Tree, About, Light and Sixes
 float4 b : register(c6);         // dice, brightness of the map's light, of the sky
 float4 c : register(c7);         // how far rays go, how far corners are dark, how bright what shines by itself is, not the first hit
+float4 more : register(c8);      // dice: whether to go on. yz: which of the pixels below one of the light, from the middle
 float4 lamp : register(c9);      // as in fog.hlsl
 float4 fall : register(c10);
 float4 colour : register(c11);
@@ -64,6 +65,7 @@ float3 UnpackFine(float f)
 // Where the pixels are
 float4 main(float2 uv : TEXCOORD0) : COLOR
 {
+	uv += more.yz;
 	float4 here = tex2Dlod(In0, float4(uv, 0, 0));
 	if (here.a <= 0) return 0;
 	float2 at = ((uv - 0.5) * float2(2, -2) + lens.xy) * float2(across.w, up.w);
@@ -85,11 +87,19 @@ float4 main(float2 uv : TEXCOORD0, float2 at : VPOS) : COLOR
 		float4 left = tex2Dlod(In1, float4(uv, 0, 0));
 		if (left.a > 1.5) return float4(n, 1); // a mirror has chosen already
 		likely = saturate(max(left.r, max(left.g, left.b)) * 1.5 + 0.02);
-		if (frac(Dice(at + 37).x + b.y) > likely) return 0;
+		if (frac(Dice(floor(at / 8) + 37).x + more.x) > likely) return 0;
 	}
 	return float4(normalize((t * cos(turn) + cross(n, t) * sin(turn)) * side + n * sqrt(1 - r.y)), likely);
 }
 #elif STEP == 2
+bool Inside(float3 box, float3 scale, float3 shift, float reach)
+{
+	float3 y = floor(box / 4096), x = (box - y * 4096) * scale + shift;
+	y = y * scale + shift;
+	float3 low = min(x, y), high = max(x, y);
+	float near = max(low.x, max(low.y, low.z)), far = min(high.x, min(high.y, high.z));
+	return near <= far && far > 0 && near < reach;
+}
 // Along each ray to the first triangle. In0: from where, In1: which way. Gives its number, the place on it, and how far. Models that stand in the map add 1 and the row of their lights to the first part of the place
 float4 main(float2 uv : TEXCOORD0, float2 at : VPOS) : COLOR
 {
@@ -99,28 +109,42 @@ float4 main(float2 uv : TEXCOORD0, float2 at : VPOS) : COLOR
 	float4 hit = float4(-1, 0, 0, c.x);
 	float now = eye.w, then = 0, six = 0;
 	const float3 d0 = d, o0 = o;
+	float3 low0 = 0, step0 = 1, shift = 0, scale = 1; // the grid of the boxes: that of the whole scene, and how far along the ray its lines are
 	[loop] for (int i = 0; i < 12; i++)
 	{
 		[loop] for (int k = 0; k < 250; k++)
 		{
-			if (now > 4e6)
+			if (now > 1.5e7)
 			{
-				if (now > 6e6) break;
+				if (now > 2.5e7) break;
 				now = then; six = 0; // back from a model
 				d = d0; o = o0; inv = 1 / d;
+				shift = (low0 - o) * inv; scale = step0 * inv;
 			}
-			float4 e = Texel(Tree, now * 3, a.x), f = Texel(Tree, now * 3 + 1, a.x);
+			float4 e = Texel(Tree, now, a.x), f = Texel(Tree, now + 1, a.x), g = Texel(Tree, now + 2, a.x); // together they take hardly longer than one
 			[branch] if (e.w >= 0)
 			{
-				float3 x = (e.xyz - o) * inv, y = (f.xyz - o) * inv, low = min(x, y), high = max(x, y);
-				float near = max(low.x, max(low.y, low.z)), far = min(high.x, min(high.y, high.z));
-				now = near <= far && far > 0 && near < hit.w && e.x <= f.x ? now + 1 : e.w;
+				// what is in a box comes right after it, and often that is a box again
+				if (!Inside(e.xyz, scale, shift, hit.w)) now = e.w;
+				else if (f.w < 0) now += 1;
+				else if (!Inside(f.xyz, scale, shift, hit.w)) now = f.w;
+				else if (g.w < 0) now += 2;
+				else now = Inside(g.xyz, scale, shift, hit.w) ? now + 3 : g.w;
+			}
+			else if (e.w > -0.4)
+			{
+				if (e.w > -0.2) now = e.x;
+				else
+				{
+					if (six <= 0) { low0 = e.xyz; step0 = f.xyz; }
+					shift = (e.xyz - o) * inv; scale = f.xyz * inv;
+					now += 2;
+				}
 			}
 			else if (e.w > -0.75)
 			{
-				float4 g = Texel(Tree, now * 3 + 2, a.x);
 				float3 h = cross(f.xyz, g.xyz);
-				then = now + 1; six = e.y + 1; now = e.x;
+				then = now + 3; six = e.y + 1; now = e.x;
 				o = float3(dot(f.xyz, o0) + f.w, dot(g.xyz, o0) + g.w, dot(h, o0) + e.z);
 				d = float3(dot(f.xyz, d0), dot(g.xyz, d0), dot(h, d0));
 				d = abs(d) < 1e-6 ? 1e-6 : d;
@@ -128,10 +152,10 @@ float4 main(float2 uv : TEXCOORD0, float2 at : VPOS) : COLOR
 			}
 			else
 			{
-				float3 g = Texel(Tree, now * 3 + 2, a.x).xyz, p = cross(d, g), t = o - e.xyz;
+				float3 p = cross(d, g.xyz), t = o - e.xyz;
 				float one = 1 / dot(f.xyz, p);
 				float3 q = cross(t, f.xyz);
-				float u = dot(t, p) * one, v = dot(d, q) * one, s = dot(g, q) * one;
+				float u = dot(t, p) * one, v = dot(d, q) * one, s = dot(g.xyz, q) * one;
 				bool there = u >= 0 && v >= 0 && u + v <= 1 && s > 0 && s < hit.w;
 				[branch] if (there && f.w > 0)
 				{
@@ -141,10 +165,10 @@ float4 main(float2 uv : TEXCOORD0, float2 at : VPOS) : COLOR
 					there = tex2Dlod(Looks, float4((tile + clamp(frac(on), 0.002, 0.998)) / float2(32, 16), 0, 0)).a > frac(Dice(at + 71).x + b.x + now * 0.618034);
 				}
 				if (there) hit = float4(-1 - e.w, six + u * 0.999, v, s);
-				now += 1;
+				now += 3;
 			}
 		}
-		if (now > 6e6) break;
+		if (now > 2.5e7) break;
 	}
 	return hit;
 }
