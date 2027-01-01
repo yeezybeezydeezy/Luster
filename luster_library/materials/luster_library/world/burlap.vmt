@@ -1,5 +1,6 @@
 "LightmappedGeneric"
 {
+	"%keywords" "luster,cloth,burlap"
 	"$surfaceprop" "carpet"
 	"$basetexture" "luster_library/burlap"
 	"$luster" "luster_library/burlap_n"

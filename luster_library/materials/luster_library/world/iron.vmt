@@ -1,5 +1,6 @@
 "LightmappedGeneric"
 {
+	"%keywords" "luster,scans,old,iron"
 	"$surfaceprop" "metal"
 	"$basetexture" "luster_library/iron"
 	"$bumpmap" "luster_library/iron_n"

@@ -1,5 +1,6 @@
 "LightmappedGeneric"
 {
+	"%keywords" "luster,metal,hammered,copper"
 	"$surfaceprop" "metal"
 	"$basetexture" "luster_library/copper"
 	"$luster" "luster_library/copper_n"

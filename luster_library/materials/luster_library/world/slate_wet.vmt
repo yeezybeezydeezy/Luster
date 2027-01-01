@@ -1,5 +1,6 @@
 "LightmappedGeneric"
 {
+	"%keywords" "luster,scans,wet,slate,tiles"
 	"$surfaceprop" "rock"
 	"$basetexture" "luster_library/slate_wet"
 	"$bumpmap" "luster_library/slate_wet_n"

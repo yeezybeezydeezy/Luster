@@ -1,5 +1,6 @@
 "LightmappedGeneric"
 {
+	"%keywords" "luster,nature,cracked,earth,dryearth"
 	"$surfaceprop" "dirt"
 	"$basetexture" "luster_library/dryearth"
 	"$luster" "luster_library/dryearth_n"

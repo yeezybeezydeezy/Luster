@@ -1,5 +1,6 @@
 "LightmappedGeneric"
 {
+	"%keywords" "luster,nature,wet,mud"
 	"$surfaceprop" "mud"
 	"$basetexture" "luster_library/mud"
 	"$luster" "luster_library/mud_n"

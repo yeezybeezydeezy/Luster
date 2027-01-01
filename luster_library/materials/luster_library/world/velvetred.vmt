@@ -1,5 +1,6 @@
 "LightmappedGeneric"
 {
+	"%keywords" "luster,cloth,red,velvet,velvetred"
 	"$surfaceprop" "carpet"
 	"$basetexture" "luster_library/velvetred"
 	"$luster" "luster_library/velvetred_n"

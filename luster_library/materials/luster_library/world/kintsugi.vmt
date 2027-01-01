@@ -1,5 +1,6 @@
 "LightmappedGeneric"
 {
+	"%keywords" "luster,polished,kintsugi,porcelain"
 	"$surfaceprop" "tile"
 	"$basetexture" "luster_library/kintsugi"
 	"$luster" "luster_library/kintsugi_n"

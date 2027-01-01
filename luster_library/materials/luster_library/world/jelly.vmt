@@ -1,5 +1,6 @@
 "LightmappedGeneric"
 {
+	"%keywords" "luster,soft,waxy,raspberry,jelly"
 	"$basetexture" "luster_library/jelly"
 	"$luster" "luster_library/jelly_n"
 	"$bumpmap" "luster_library/jelly_n"

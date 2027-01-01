@@ -1,5 +1,6 @@
 "LightmappedGeneric"
 {
+	"%keywords" "luster,nature,rippled,sand,sandripples"
 	"$surfaceprop" "sand"
 	"$basetexture" "luster_library/sandripples"
 	"$luster" "luster_library/sandripples_n"

@@ -1,5 +1,6 @@
 "LightmappedGeneric"
 {
+	"%keywords" "luster,custom,paint,chameleon,green"
 	"$surfaceprop" "metal"
 	"$basetexture" "luster_library/chameleon"
 	"$luster" "luster_library/chameleon_n"

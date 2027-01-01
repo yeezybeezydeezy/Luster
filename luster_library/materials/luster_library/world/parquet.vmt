@@ -1,5 +1,6 @@
 "LightmappedGeneric"
 {
+	"%keywords" "luster,scans,herringbone,parquet"
 	"$surfaceprop" "wood"
 	"$basetexture" "luster_library/parquet"
 	"$bumpmap" "luster_library/parquet_n"

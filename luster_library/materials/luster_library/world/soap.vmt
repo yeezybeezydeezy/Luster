@@ -1,5 +1,6 @@
 "LightmappedGeneric"
 {
+	"%keywords" "luster,surface,marbled,soap"
 	"$surfaceprop" "plastic"
 	"$basetexture" "luster_library/soap"
 	"$luster" "luster_library/soap_n"

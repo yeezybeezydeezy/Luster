@@ -1,5 +1,6 @@
 "LightmappedGeneric"
 {
+	"%keywords" "luster,energy,code,rain"
 	"$basetexture" "luster_library/code"
 	"$luster" "luster_library/flat_n"
 	"$lusterarm" "luster_library/code_arm"

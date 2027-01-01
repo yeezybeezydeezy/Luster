@@ -1,5 +1,6 @@
 "LightmappedGeneric"
 {
+	"%keywords" "luster,thin,film,jewel,beetle,shell"
 	"$basetexture" "luster_library/beetle"
 	"$luster" "luster_library/beetle_n"
 	"$bumpmap" "luster_library/beetle_n"

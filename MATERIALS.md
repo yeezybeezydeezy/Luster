@@ -9,7 +9,7 @@
 | | Path | Shader |
 |---|---|---|
 | for props and models | `luster_library/gold` | VertexLitGeneric |
-| for walls and floors in Hammer | `luster_library/world/gold` | LightmappedGeneric |
+| for walls and floors in [Hammer](HAMMER.md) | `luster_library/world/gold` | LightmappedGeneric |
 
 Click a picture to see its VMT. The textures are only in the zip, they are too big for this page. To put some into your own addon, copy the VMT and the VTFs with the same name. Some also need `flat_n.vtf`, the VMT says so.
 

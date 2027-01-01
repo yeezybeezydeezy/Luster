@@ -1,5 +1,6 @@
 "LightmappedGeneric"
 {
+	"%keywords" "luster,stone,wood,delft,porcelain"
 	"$surfaceprop" "tile"
 	"$basetexture" "luster_library/delft"
 	"$luster" "luster_library/flat_n"

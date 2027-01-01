@@ -1,5 +1,6 @@
 "LightmappedGeneric"
 {
+	"%keywords" "luster,stone,wood,ebony,brass,inlay"
 	"$surfaceprop" "wood"
 	"$basetexture" "luster_library/inlay"
 	"$luster" "luster_library/inlay_n"

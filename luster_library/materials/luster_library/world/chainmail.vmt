@@ -1,5 +1,6 @@
 "LightmappedGeneric"
 {
+	"%keywords" "luster,worked,metal,chainmail"
 	"$surfaceprop" "metal"
 	"$basetexture" "luster_library/chainmail"
 	"$luster" "luster_library/chainmail_n"

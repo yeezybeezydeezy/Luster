@@ -1,5 +1,6 @@
 "LightmappedGeneric"
 {
+	"%keywords" "luster,iridescent,morpho,wing"
 	"$basetexture" "luster_library/morpho"
 	"$luster" "luster_library/morpho_n"
 	"$bumpmap" "luster_library/morpho_n"

@@ -24,6 +24,6 @@ for _, n in ipairs({
 if SERVER then return end
 hook.Add("PopulatePropMenu", "LusterLibrary", function()
 	local t = {}
-	for i, n in ipairs({ "ball", "drape", "gem", "seat", "helmet", "exhaust", "decanter", "candles" }) do t[i] = { type = "model", model = "models/luster_show/" .. n .. ".mdl" } end
+	for i, n in ipairs({ "ball", "drape", "gem", "prism", "seat", "helmet", "exhaust", "decanter", "candles" }) do t[i] = { type = "model", model = "models/luster_show/" .. n .. ".mdl" } end
 	spawnmenu.AddPropCategory("luster_library", "Luster Library", t, "icon16/palette.png")
 end)

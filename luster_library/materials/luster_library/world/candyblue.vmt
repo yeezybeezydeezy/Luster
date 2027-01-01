@@ -1,5 +1,6 @@
 "LightmappedGeneric"
 {
+	"%keywords" "luster,custom,paint,candy,blue,candyblue"
 	"$surfaceprop" "metal"
 	"$basetexture" "luster_library/candyblue"
 	"$luster" "luster_library/candyblue_n"

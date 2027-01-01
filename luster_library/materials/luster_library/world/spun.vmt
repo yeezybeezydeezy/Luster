@@ -1,5 +1,6 @@
 "LightmappedGeneric"
 {
+	"%keywords" "luster,worked,metal,spun,aluminium"
 	"$surfaceprop" "metal"
 	"$basetexture" "luster_library/spun"
 	"$luster" "luster_library/spun_n"

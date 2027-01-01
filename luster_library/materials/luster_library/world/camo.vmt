@@ -1,5 +1,6 @@
 "LightmappedGeneric"
 {
+	"%keywords" "luster,custom,paint,camo,wrap"
 	"$surfaceprop" "metal"
 	"$basetexture" "luster_library/camo"
 	"$luster" "luster_library/camo_n"

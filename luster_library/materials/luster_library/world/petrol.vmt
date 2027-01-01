@@ -1,5 +1,6 @@
 "LightmappedGeneric"
 {
+	"%keywords" "luster,iridescent,petrol,water"
 	"$basetexture" "luster_library/petrol"
 	"$luster" "luster_library/petrol_n"
 	"$bumpmap" "luster_library/petrol_n"

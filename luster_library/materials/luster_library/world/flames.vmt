@@ -1,5 +1,6 @@
 "LightmappedGeneric"
 {
+	"%keywords" "luster,custom,paint,flames,under,lacquer"
 	"$surfaceprop" "metal"
 	"$basetexture" "luster_library/flames"
 	"$luster" "luster_library/flat_n"

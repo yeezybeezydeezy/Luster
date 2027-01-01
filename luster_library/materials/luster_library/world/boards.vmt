@@ -1,5 +1,6 @@
 "LightmappedGeneric"
 {
+	"%keywords" "luster,scans,board,marked,concrete,boards"
 	"$surfaceprop" "concrete"
 	"$basetexture" "luster_library/boards"
 	"$bumpmap" "luster_library/boards_n"

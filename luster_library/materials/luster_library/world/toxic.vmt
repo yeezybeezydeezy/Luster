@@ -1,5 +1,6 @@
 "LightmappedGeneric"
 {
+	"%keywords" "luster,energy,toxic,cracks"
 	"$basetexture" "luster_library/toxic"
 	"$luster" "luster_library/toxic_n"
 	"$bumpmap" "luster_library/toxic_n"

@@ -1,5 +1,6 @@
 "LightmappedGeneric"
 {
+	"%keywords" "luster,stone,wood,rose,quartz,rosequartz"
 	"$basetexture" "luster_library/rosequartz"
 	"$luster" "luster_library/flat_n"
 	"$lustermetal" "0"

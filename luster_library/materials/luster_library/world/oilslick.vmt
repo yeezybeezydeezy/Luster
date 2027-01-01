@@ -1,5 +1,6 @@
 "LightmappedGeneric"
 {
+	"%keywords" "luster,thin,film,oil,wet,asphalt,oilslick"
 	"$basetexture" "luster_library/oilslick"
 	"$luster" "luster_library/oilslick_n"
 	"$bumpmap" "luster_library/oilslick_n"

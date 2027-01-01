@@ -1,5 +1,6 @@
 "LightmappedGeneric"
 {
+	"%keywords" "luster,gems,amethyst"
 	"$surfaceprop" "glass"
 	"$basetexture" "luster_library/amethyst"
 	"$luster" "luster_library/flat_n"

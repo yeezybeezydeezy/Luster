@@ -1,5 +1,6 @@
 "LightmappedGeneric"
 {
+	"%keywords" "luster,metal,gun,gunmetal"
 	"$surfaceprop" "metal"
 	"$basetexture" "luster_library/gunmetal"
 	"$luster" "luster_library/gunmetal_n"

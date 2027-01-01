@@ -1,5 +1,6 @@
 "LightmappedGeneric"
 {
+	"%keywords" "luster,nature,crocodile"
 	"$basetexture" "luster_library/crocodile"
 	"$luster" "luster_library/crocodile_n"
 	"$bumpmap" "luster_library/crocodile_n"

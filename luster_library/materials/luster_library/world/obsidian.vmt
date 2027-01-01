@@ -1,5 +1,6 @@
 "LightmappedGeneric"
 {
+	"%keywords" "luster,polished,obsidian"
 	"$surfaceprop" "tile"
 	"$basetexture" "luster_library/obsidian"
 	"$luster" "luster_library/obsidian_n"

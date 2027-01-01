@@ -1,5 +1,6 @@
 "LightmappedGeneric"
 {
+	"%keywords" "luster,worked,metal,cast,iron,castiron"
 	"$surfaceprop" "metal"
 	"$basetexture" "luster_library/castiron"
 	"$luster" "luster_library/castiron_n"

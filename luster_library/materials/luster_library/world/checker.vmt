@@ -1,5 +1,6 @@
 "LightmappedGeneric"
 {
+	"%keywords" "luster,stone,wood,chequered,marble,checker"
 	"$surfaceprop" "tile"
 	"$basetexture" "luster_library/checker"
 	"$luster" "luster_library/checker_n"

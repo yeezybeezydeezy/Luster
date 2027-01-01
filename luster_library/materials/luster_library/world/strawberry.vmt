@@ -1,5 +1,6 @@
 "LightmappedGeneric"
 {
+	"%keywords" "luster,nature,strawberry"
 	"$basetexture" "luster_library/strawberry"
 	"$luster" "luster_library/strawberry_n"
 	"$bumpmap" "luster_library/strawberry_n"

@@ -1,5 +1,6 @@
 "LightmappedGeneric"
 {
+	"%keywords" "luster,thin,film,mother,pearl,nacre"
 	"$basetexture" "luster_library/nacre"
 	"$luster" "luster_library/nacre_n"
 	"$bumpmap" "luster_library/nacre_n"

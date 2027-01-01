@@ -1,5 +1,6 @@
 "LightmappedGeneric"
 {
+	"%keywords" "luster,gems,alexandrite"
 	"$surfaceprop" "glass"
 	"$basetexture" "luster_library/alexandrite"
 	"$luster" "luster_library/flat_n"

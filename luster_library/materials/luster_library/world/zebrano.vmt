@@ -1,5 +1,6 @@
 "LightmappedGeneric"
 {
+	"%keywords" "luster,stone,wood,zebrano"
 	"$surfaceprop" "wood"
 	"$basetexture" "luster_library/zebrano"
 	"$luster" "luster_library/zebrano_n"

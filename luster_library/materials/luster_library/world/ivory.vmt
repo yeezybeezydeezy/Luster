@@ -1,5 +1,6 @@
 "LightmappedGeneric"
 {
+	"%keywords" "luster,soft,waxy,bone,ivory"
 	"$basetexture" "luster_library/ivory"
 	"$luster" "luster_library/ivory_n"
 	"$bumpmap" "luster_library/ivory_n"

@@ -1,5 +1,6 @@
 "LightmappedGeneric"
 {
+	"%keywords" "luster,glow,live,circuit,board"
 	"$surfaceprop" "metal"
 	"$basetexture" "luster_library/circuit"
 	"$luster" "luster_library/circuit_n"

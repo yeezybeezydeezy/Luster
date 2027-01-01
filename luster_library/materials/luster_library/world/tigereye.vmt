@@ -1,5 +1,6 @@
 "LightmappedGeneric"
 {
+	"%keywords" "luster,polished,tiger,eye,tigereye"
 	"$surfaceprop" "tile"
 	"$basetexture" "luster_library/tigereye"
 	"$luster" "luster_library/tigereye_n"

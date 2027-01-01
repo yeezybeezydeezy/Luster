@@ -1,5 +1,6 @@
 "LightmappedGeneric"
 {
+	"%keywords" "luster,worked,metal,tread,plate"
 	"$surfaceprop" "metal"
 	"$basetexture" "luster_library/tread"
 	"$luster" "luster_library/tread_n"

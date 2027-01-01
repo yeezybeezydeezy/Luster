@@ -1,5 +1,6 @@
 "LightmappedGeneric"
 {
+	"%keywords" "luster,gems,peridot"
 	"$surfaceprop" "glass"
 	"$basetexture" "luster_library/peridot"
 	"$luster" "luster_library/flat_n"

@@ -1,5 +1,6 @@
 "LightmappedGeneric"
 {
+	"%keywords" "luster,paint,hammered,enamel,hammertone"
 	"$surfaceprop" "metal"
 	"$basetexture" "luster_library/hammertone"
 	"$luster" "luster_library/hammertone_n"

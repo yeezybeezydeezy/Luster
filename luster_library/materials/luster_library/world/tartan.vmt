@@ -1,5 +1,6 @@
 "LightmappedGeneric"
 {
+	"%keywords" "luster,cloth,wool,tartan"
 	"$surfaceprop" "carpet"
 	"$basetexture" "luster_library/tartan"
 	"$luster" "luster_library/tartan_n"

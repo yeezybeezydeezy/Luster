@@ -1,5 +1,6 @@
 "LightmappedGeneric"
 {
+	"%keywords" "luster,thin,film,opal"
 	"$basetexture" "luster_library/opal"
 	"$luster" "luster_library/opal_n"
 	"$bumpmap" "luster_library/opal_n"

@@ -1,0 +1,85 @@
+// Luster's entities for Hammer and Hammer++. Add it next to garrysmod.fgd:
+// Tools > Options > Game Configurations > Add
+// https://github.com/yeezybeezydeezy/Luster
+
+@BaseClass = LusterName
+[
+	targetname(target_source) : "Name" : : "The name that other entities use to refer to this entity."
+]
+
+@BaseClass base(LusterName) = LusterSwitch
+[
+	StartDisabled(choices) : "Start Disabled" : 0 =
+	[
+		0 : "No"
+		1 : "Yes"
+	]
+
+	input Enable(void) : "Turn it on."
+	input Disable(void) : "Turn it off."
+	input Toggle(void) : "Turn it on if it is off, and off if it is on."
+
+	output OnEnabled(void) : "Fired when an input turned it on."
+	output OnDisabled(void) : "Fired when an input turned it off."
+]
+
+@SolidClass color(0 180 255) = luster_cubemap :
+	"Parallax box for reflections. Fill a room with one brush, textured with tools/toolstrigger, so that its sides lie on the walls, floor and ceiling. " +
+	"Every env_cubemap inside gets this box for its parallax correction. Without one the box is measured with traces. " +
+	"Where several overlap, the smallest one counts. Always axis-aligned."
+[
+]
+
+@SolidClass base(LusterSwitch) color(255 210 120) = luster_volume :
+	"Volumetric light box. Indoors, light is only visible in the air inside of these. Use one brush textured with tools/toolstrigger. " +
+	"Only for players who turned on volumetric light, and it needs the sun or a dynamic light. Outdoors it works without a box. Always axis-aligned."
+[
+]
+
+@PointClass base(LusterSwitch) iconsprite("editor/env_wind.vmt") color(90 150 255) = luster_rain :
+	"Wets the ground. Luster materials under the open sky get puddles and drop rings. Draws no falling rain and plays no sound: use func_precipitation and ambient_generic for that. " +
+	"The place doesn't matter. Players can ignore it with luster_maps 0."
+[
+	Amount(float) : "Amount" : "0.8" : "0 is dry, 1 is soaked."
+	SoakTime(float) : "Soak Time" : "12" : "Seconds until dry ground is soaked. Drying takes twice as long."
+
+	input SetAmount(float) : "Change the amount, 0 to 1. The ground follows within the soak time."
+	input SetSoakTime(float) : "Change the soak time in seconds."
+]
+
+@PointClass base(LusterSwitch) studio("models/editor/cone_helper.mdl") color(255 60 40) = luster_laser :
+	"A laser that refracts in glass props with a Luster material, and splits in a prism for players who set luster_caustics to 2. It starts here and goes where the cone points. " +
+	"Only to look at: it does no damage and triggers nothing. On DirectX 9 it is a plain beam until the player turns on one of the lighting features."
+[
+	angles(angle) : "Pitch Yaw Roll (Y Z X)" : "0 0 0" : "The direction of the beam."
+	parentname(target_destination) : "Parent" : : "The entity it moves with."
+	Color(color255) : "Color (R G B)" : "255 40 25"
+	Power(float) : "Power" : "1" : "Intensity."
+	Width(float) : "Width" : "0.5" : "Width in units."
+
+	input SetColor(color255) : "Change the color."
+	input SetPower(float) : "Change the intensity."
+	input SetWidth(float) : "Change the width in units."
+	input SetParent(string) : "Change the parent."
+	input ClearParent(void) : "Remove the parent."
+]
+
+@PointClass base(LusterName) iconsprite("editor/logic_auto.vmt") color(200 200 200) = luster_settings :
+	"Tuning for the whole map, one per map. Multiplies what the player has set, and can't turn anything on. " +
+	"The flags say which lighting the map was made with. Players who have it off get one line in the chat that says where to find it."
+[
+	Density(float) : "Volumetric Density" : "1" : "Times luster_volumetrics_density. 0 is clear air."
+	Lamps(float) : "Highlights From Baked Lights" : "1" : "Times luster_lamps."
+
+	spawnflags(flags) =
+	[
+		1 : "Made with dynamic shadows" : 0
+		2 : "Made with volumetric light" : 0
+		4 : "Made with ambient occlusion" : 0
+		8 : "Made with screen-space reflections" : 0
+		16 : "Made with caustics" : 0
+	]
+
+	input SetDensity(float) : "Change the volumetric density."
+	input SetLamps(float) : "Change the highlights from baked lights."
+]

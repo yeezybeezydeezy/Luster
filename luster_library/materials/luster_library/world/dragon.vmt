@@ -1,5 +1,6 @@
 "LightmappedGeneric"
 {
+	"%keywords" "luster,thin,film,dragon,scales"
 	"$basetexture" "luster_library/dragon"
 	"$luster" "luster_library/dragon_n"
 	"$bumpmap" "luster_library/dragon_n"

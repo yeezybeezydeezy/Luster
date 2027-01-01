@@ -1,5 +1,6 @@
 "LightmappedGeneric"
 {
+	"%keywords" "luster,energy,deep,sea,glow,deepsea"
 	"$basetexture" "luster_library/deepsea"
 	"$luster" "luster_library/deepsea_n"
 	"$bumpmap" "luster_library/deepsea_n"

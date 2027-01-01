@@ -1,5 +1,6 @@
 "LightmappedGeneric"
 {
+	"%keywords" "luster,polished,malachite"
 	"$surfaceprop" "tile"
 	"$basetexture" "luster_library/malachite"
 	"$luster" "luster_library/flat_n"

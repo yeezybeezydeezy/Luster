@@ -1,5 +1,6 @@
 "LightmappedGeneric"
 {
+	"%keywords" "luster,surface,jade"
 	"$basetexture" "luster_library/jade"
 	"$luster" "luster_library/flat_n"
 	"$lustermetal" "0"

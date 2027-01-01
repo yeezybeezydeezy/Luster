@@ -1,5 +1,6 @@
 "LightmappedGeneric"
 {
+	"%keywords" "luster,iridescent,rainbow,obsidian,rainbowobsidian"
 	"$basetexture" "luster_library/rainbowobsidian"
 	"$luster" "luster_library/flat_n"
 	"$lusterarm" "luster_library/rainbowobsidian_arm"

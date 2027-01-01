@@ -1,5 +1,6 @@
 "LightmappedGeneric"
 {
+	"%keywords" "luster,cloth,gold,sequins"
 	"$surfaceprop" "carpet"
 	"$basetexture" "luster_library/sequins"
 	"$luster" "luster_library/sequins_n"

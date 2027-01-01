@@ -1,5 +1,6 @@
 "LightmappedGeneric"
 {
+	"%keywords" "luster,stone,wood,tortoiseshell,tortoise"
 	"$basetexture" "luster_library/tortoise"
 	"$luster" "luster_library/flat_n"
 	"$lustermetal" "0"

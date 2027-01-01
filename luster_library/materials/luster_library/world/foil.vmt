@@ -1,5 +1,6 @@
 "LightmappedGeneric"
 {
+	"%keywords" "luster,worked,metal,crumpled,foil"
 	"$surfaceprop" "metal"
 	"$basetexture" "luster_library/foil"
 	"$luster" "luster_library/foil_n"

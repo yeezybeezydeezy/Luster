@@ -1,5 +1,6 @@
 "LightmappedGeneric"
 {
+	"%keywords" "luster,thin,film,heated,titanium"
 	"$surfaceprop" "metal"
 	"$basetexture" "luster_library/titanium"
 	"$luster" "luster_library/titanium_n"

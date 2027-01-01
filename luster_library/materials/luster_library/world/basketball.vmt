@@ -1,5 +1,6 @@
 "LightmappedGeneric"
 {
+	"%keywords" "luster,nature,basketball"
 	"$basetexture" "luster_library/basketball"
 	"$luster" "luster_library/basketball_n"
 	"$bumpmap" "luster_library/basketball_n"

@@ -1,5 +1,6 @@
 "LightmappedGeneric"
 {
+	"%keywords" "luster,scans,cobblestone,cobble"
 	"$surfaceprop" "rock"
 	"$basetexture" "luster_library/cobble"
 	"$bumpmap" "luster_library/cobble_n"

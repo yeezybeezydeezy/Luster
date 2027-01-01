@@ -1,5 +1,6 @@
 "LightmappedGeneric"
 {
+	"%keywords" "luster,scans,marble,mosaic"
 	"$surfaceprop" "tile"
 	"$basetexture" "luster_library/mosaic"
 	"$bumpmap" "luster_library/mosaic_n"

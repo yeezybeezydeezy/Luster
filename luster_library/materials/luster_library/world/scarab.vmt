@@ -1,5 +1,6 @@
 "LightmappedGeneric"
 {
+	"%keywords" "luster,iridescent,golden,scarab"
 	"$basetexture" "luster_library/scarab"
 	"$luster" "luster_library/scarab_n"
 	"$bumpmap" "luster_library/scarab_n"

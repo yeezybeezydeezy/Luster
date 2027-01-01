@@ -1,5 +1,6 @@
 "LightmappedGeneric"
 {
+	"%keywords" "luster,energy,molten,gold,moltengold"
 	"$basetexture" "luster_library/moltengold"
 	"$luster" "luster_library/moltengold_n"
 	"$bumpmap" "luster_library/moltengold_n"

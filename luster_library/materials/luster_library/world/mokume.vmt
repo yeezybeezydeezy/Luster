@@ -1,5 +1,6 @@
 "LightmappedGeneric"
 {
+	"%keywords" "luster,worked,metal,mokume,gane"
 	"$surfaceprop" "metal"
 	"$basetexture" "luster_library/mokume"
 	"$luster" "luster_library/mokume_n"

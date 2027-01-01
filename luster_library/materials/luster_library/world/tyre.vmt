@@ -1,5 +1,6 @@
 "LightmappedGeneric"
 {
+	"%keywords" "luster,nature,tyre"
 	"$surfaceprop" "rubber"
 	"$basetexture" "luster_library/tyre"
 	"$luster" "luster_library/tyre_n"

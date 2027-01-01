@@ -1,5 +1,6 @@
 "LightmappedGeneric"
 {
+	"%keywords" "luster,custom,paint,crackle,over,gold"
 	"$surfaceprop" "metal"
 	"$basetexture" "luster_library/crackle"
 	"$luster" "luster_library/crackle_n"

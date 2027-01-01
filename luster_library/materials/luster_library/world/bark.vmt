@@ -1,5 +1,6 @@
 "LightmappedGeneric"
 {
+	"%keywords" "luster,nature,bark"
 	"$surfaceprop" "wood"
 	"$basetexture" "luster_library/bark"
 	"$luster" "luster_library/bark_n"

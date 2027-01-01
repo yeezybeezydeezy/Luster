@@ -1,5 +1,6 @@
 "LightmappedGeneric"
 {
+	"%keywords" "luster,glow,cooling,lava"
 	"$basetexture" "luster_library/lava"
 	"$luster" "luster_library/lava_n"
 	"$bumpmap" "luster_library/lava_n"

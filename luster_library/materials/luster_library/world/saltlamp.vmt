@@ -1,5 +1,6 @@
 "LightmappedGeneric"
 {
+	"%keywords" "luster,soft,waxy,salt,lamp,saltlamp"
 	"$basetexture" "luster_library/saltlamp"
 	"$luster" "luster_library/saltlamp_n"
 	"$bumpmap" "luster_library/saltlamp_n"

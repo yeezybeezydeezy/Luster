@@ -1,5 +1,6 @@
 "LightmappedGeneric"
 {
+	"%keywords" "luster,energy,neon,tubes"
 	"$basetexture" "luster_library/neon"
 	"$luster" "luster_library/flat_n"
 	"$lusterarm" "luster_library/neon_arm"

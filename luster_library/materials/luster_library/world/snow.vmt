@@ -1,5 +1,6 @@
 "LightmappedGeneric"
 {
+	"%keywords" "luster,surface,snow"
 	"$surfaceprop" "snow"
 	"$basetexture" "luster_library/snow"
 	"$luster" "luster_library/snow_n"

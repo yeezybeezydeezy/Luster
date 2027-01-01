@@ -1,5 +1,6 @@
 "LightmappedGeneric"
 {
+	"%keywords" "luster,patterned,cloth,high,visibility,vest,hivis"
 	"$surfaceprop" "carpet"
 	"$basetexture" "luster_library/hivis"
 	"$luster" "luster_library/hivis_n"

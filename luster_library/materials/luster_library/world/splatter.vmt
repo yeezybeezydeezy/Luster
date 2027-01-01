@@ -1,5 +1,6 @@
 "LightmappedGeneric"
 {
+	"%keywords" "luster,custom,paint,splatter"
 	"$surfaceprop" "metal"
 	"$basetexture" "luster_library/splatter"
 	"$luster" "luster_library/splatter_n"

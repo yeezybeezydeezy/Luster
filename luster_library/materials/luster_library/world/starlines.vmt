@@ -1,5 +1,6 @@
 "LightmappedGeneric"
 {
+	"%keywords" "luster,energy,star,streaks,starlines"
 	"$basetexture" "luster_library/starlines"
 	"$luster" "luster_library/flat_n"
 	"$lusterarm" "luster_library/starlines_arm"

@@ -1,5 +1,6 @@
 "LightmappedGeneric"
 {
+	"%keywords" "luster,patterned,cloth,herringbone,tweed"
 	"$surfaceprop" "carpet"
 	"$basetexture" "luster_library/tweed"
 	"$luster" "luster_library/tweed_n"

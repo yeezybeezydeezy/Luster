@@ -1,5 +1,6 @@
 "LightmappedGeneric"
 {
+	"%keywords" "luster,metal,etched,meteorite"
 	"$surfaceprop" "metal"
 	"$basetexture" "luster_library/meteorite"
 	"$luster" "luster_library/meteorite_n"

@@ -1,5 +1,6 @@
 "LightmappedGeneric"
 {
+	"%keywords" "luster,paint,colour,flip"
 	"$surfaceprop" "metal"
 	"$basetexture" "luster_library/flip"
 	"$luster" "luster_library/flip_n"

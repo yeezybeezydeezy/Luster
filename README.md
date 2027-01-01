@@ -14,6 +14,7 @@ The quickest way to see what it can do is [Luster Gallery](https://steamcommunit
 **More pages**
 
 - [Material library](MATERIALS.md): 190 materials to download, with a preview of each
+- [Hammer and Hammer++](HAMMER.md): materials in the editor, entities for cubemap boxes, volumetric light, rain and lasers, an example map, compiling and release
 - [Parameter reference](KEYS.md): renders of every key across its range
 - [Recipes](RECIPES.md): car paint, velvet, wet ground, glass and others to copy, plus proxies, Lua and Blender
 - [Luster for Source Filmmaker](sfm/README.md): the materials half as a shader for SFM, with its source
@@ -327,8 +328,10 @@ The keys of the layers are in [7](#7-openpbr-layers).
 
 ## 10. Notes for mappers
 
+The step-by-step guide for both editors is on its own page: [Luster in Hammer and Hammer++](HAMMER.md).
+
 - **Place cubemaps.** Reflections come from them. Put an `env_cubemap` into every room and every different area outside, at about eye height, and run `buildcubemaps` in the game after compiling. Without them reflections are wrong or missing.
-- **Reflections are parallax-corrected.** Each cubemap gets an axis-aligned box from traces to the walls around it, and the reflection vector is intersected with that box. It fits best in rooms that are boxes, with the `env_cubemap` near the middle. Where the measured box is wrong, an L-shaped room for example, give one yourself: the position of the `env_cubemap` and two corners.
+- **Reflections are parallax-corrected.** Each cubemap gets an axis-aligned box from traces to the walls around it, and the reflection vector is intersected with that box. It fits best in rooms that are boxes, with the `env_cubemap` near the middle. Where the measured box is wrong, an L-shaped room for example, give one yourself. From b46 on with a `luster_cubemap` [in Hammer](HAMMER.md#3-cubemaps), or in Lua with the position of the `env_cubemap` and two corners.
 
   ```lua
   hook.Add("LusterLoaded", "my_map", function()
@@ -422,6 +425,7 @@ In the game: **spawn menu > Options > Visuals > Luster**. There are presets at t
 | `luster_models` | 1 | render on models: props, NPCs, players, viewmodels |
 | `luster_range` | 1200 | draw distance on models in units, 200 to 5000 |
 | `luster_cull` | 1 | occlusion culling |
+| `luster_maps` | 1 | rain, lasers and tuning set by [map entities](HAMMER.md#4-entities), from b46 on |
 | `luster_exopbr` | 1 | render materials made for ExoPBR, from the next map on |
 | `luster_debug` | 0 | see above |
 | `luster_reload` | | looks at every material again |

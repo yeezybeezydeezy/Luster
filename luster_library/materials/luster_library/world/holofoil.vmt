@@ -1,5 +1,6 @@
 "LightmappedGeneric"
 {
+	"%keywords" "luster,thin,film,holographic,foil,holofoil"
 	"$basetexture" "luster_library/holofoil"
 	"$luster" "luster_library/holofoil_n"
 	"$bumpmap" "luster_library/holofoil_n"

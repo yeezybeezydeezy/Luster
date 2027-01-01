@@ -1,5 +1,6 @@
 "LightmappedGeneric"
 {
+	"%keywords" "luster,polished,forged,carbon"
 	"$surfaceprop" "tile"
 	"$basetexture" "luster_library/forged"
 	"$luster" "luster_library/forged_n"

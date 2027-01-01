@@ -1,5 +1,6 @@
 "LightmappedGeneric"
 {
+	"%keywords" "luster,glow,shield,tiles,hexgrid"
 	"$basetexture" "luster_library/hexgrid"
 	"$luster" "luster_library/hexgrid_n"
 	"$bumpmap" "luster_library/hexgrid_n"

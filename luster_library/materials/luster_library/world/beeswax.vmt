@@ -1,5 +1,6 @@
 "LightmappedGeneric"
 {
+	"%keywords" "luster,soft,waxy,beeswax"
 	"$basetexture" "luster_library/beeswax"
 	"$luster" "luster_library/beeswax_n"
 	"$bumpmap" "luster_library/beeswax_n"

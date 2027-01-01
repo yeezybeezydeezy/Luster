@@ -1,5 +1,6 @@
 "LightmappedGeneric"
 {
+	"%keywords" "luster,worked,metal,knurled,steel,knurl"
 	"$surfaceprop" "metal"
 	"$basetexture" "luster_library/knurl"
 	"$luster" "luster_library/knurl_n"

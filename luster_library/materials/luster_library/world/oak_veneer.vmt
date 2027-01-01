@@ -1,5 +1,6 @@
 "LightmappedGeneric"
 {
+	"%keywords" "luster,scans,oak,veneer"
 	"$surfaceprop" "wood"
 	"$basetexture" "luster_library/oak_veneer"
 	"$bumpmap" "luster_library/oak_veneer_n"

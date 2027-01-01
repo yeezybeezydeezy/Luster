@@ -1,5 +1,6 @@
 "LightmappedGeneric"
 {
+	"%keywords" "luster,polished,walnut,burl,lacquered"
 	"$surfaceprop" "wood"
 	"$basetexture" "luster_library/burl"
 	"$luster" "luster_library/burl_n"

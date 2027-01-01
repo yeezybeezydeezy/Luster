@@ -1,5 +1,6 @@
 "LightmappedGeneric"
 {
+	"%keywords" "luster,paint,metal,flake,lacquer,bigflake"
 	"$surfaceprop" "metal"
 	"$basetexture" "luster_library/bigflake"
 	"$luster" "luster_library/bigflake_n"

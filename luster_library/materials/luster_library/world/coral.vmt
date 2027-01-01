@@ -1,5 +1,6 @@
 "LightmappedGeneric"
 {
+	"%keywords" "luster,soft,waxy,coral"
 	"$basetexture" "luster_library/coral"
 	"$luster" "luster_library/coral_n"
 	"$bumpmap" "luster_library/coral_n"

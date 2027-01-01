@@ -1,5 +1,6 @@
 "LightmappedGeneric"
 {
+	"%keywords" "luster,nature,green,viper"
 	"$basetexture" "luster_library/viper"
 	"$luster" "luster_library/viper_n"
 	"$bumpmap" "luster_library/viper_n"

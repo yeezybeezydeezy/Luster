@@ -1,5 +1,6 @@
 "LightmappedGeneric"
 {
+	"%keywords" "luster,custom,paint,dipped,swirl,hydro"
 	"$surfaceprop" "metal"
 	"$basetexture" "luster_library/hydro"
 	"$luster" "luster_library/flat_n"

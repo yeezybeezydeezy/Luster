@@ -1,5 +1,6 @@
 "LightmappedGeneric"
 {
+	"%keywords" "luster,soft,waxy,peppermint"
 	"$basetexture" "luster_library/peppermint"
 	"$luster" "luster_library/peppermint_n"
 	"$bumpmap" "luster_library/peppermint_n"

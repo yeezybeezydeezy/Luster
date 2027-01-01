@@ -1,5 +1,6 @@
 "LightmappedGeneric"
 {
+	"%keywords" "luster,cloth,gold,brocade"
 	"$surfaceprop" "carpet"
 	"$basetexture" "luster_library/brocade"
 	"$luster" "luster_library/brocade_n"

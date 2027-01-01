@@ -1,5 +1,6 @@
 "LightmappedGeneric"
 {
+	"%keywords" "luster,energy,plasma"
 	"$basetexture" "luster_library/plasma"
 	"$luster" "luster_library/flat_n"
 	"$lusterarm" "luster_library/plasma_arm"

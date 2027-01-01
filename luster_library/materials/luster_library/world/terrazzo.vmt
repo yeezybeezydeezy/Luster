@@ -1,5 +1,6 @@
 "LightmappedGeneric"
 {
+	"%keywords" "luster,polished,terrazzo"
 	"$surfaceprop" "tile"
 	"$basetexture" "luster_library/terrazzo"
 	"$luster" "luster_library/flat_n"

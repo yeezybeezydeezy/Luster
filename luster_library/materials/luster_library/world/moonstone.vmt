@@ -1,5 +1,6 @@
 "LightmappedGeneric"
 {
+	"%keywords" "luster,soft,waxy,moonstone"
 	"$basetexture" "luster_library/moonstone"
 	"$luster" "luster_library/flat_n"
 	"$lustermetal" "0"

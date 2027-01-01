@@ -1,5 +1,6 @@
 "LightmappedGeneric"
 {
+	"%keywords" "luster,stone,wood,gold,dusted,lacquer,urushi"
 	"$basetexture" "luster_library/urushi"
 	"$luster" "luster_library/urushi_n"
 	"$bumpmap" "luster_library/urushi_n"

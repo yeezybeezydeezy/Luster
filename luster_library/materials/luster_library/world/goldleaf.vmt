@@ -1,5 +1,6 @@
 "LightmappedGeneric"
 {
+	"%keywords" "luster,metal,gold,leaf,red,clay,goldleaf"
 	"$surfaceprop" "metal"
 	"$basetexture" "luster_library/goldleaf"
 	"$luster" "luster_library/goldleaf_n"

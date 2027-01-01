@@ -1,5 +1,6 @@
 "LightmappedGeneric"
 {
+	"%keywords" "luster,paint,chipped,machine"
 	"$surfaceprop" "metal"
 	"$basetexture" "luster_library/chipped"
 	"$luster" "luster_library/chipped_n"

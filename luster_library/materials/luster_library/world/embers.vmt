@@ -1,5 +1,6 @@
 "LightmappedGeneric"
 {
+	"%keywords" "luster,energy,embers"
 	"$basetexture" "luster_library/embers"
 	"$luster" "luster_library/embers_n"
 	"$bumpmap" "luster_library/embers_n"

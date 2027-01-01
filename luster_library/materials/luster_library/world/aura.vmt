@@ -1,5 +1,6 @@
 "LightmappedGeneric"
 {
+	"%keywords" "luster,iridescent,aura,quartz"
 	"$basetexture" "luster_library/aura"
 	"$luster" "luster_library/aura_n"
 	"$bumpmap" "luster_library/aura_n"

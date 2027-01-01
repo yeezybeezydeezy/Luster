@@ -1,5 +1,6 @@
 "LightmappedGeneric"
 {
+	"%keywords" "luster,metal,damascus,steel"
 	"$surfaceprop" "metal"
 	"$basetexture" "luster_library/damascus"
 	"$luster" "luster_library/damascus_n"

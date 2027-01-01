@@ -1,5 +1,6 @@
 "LightmappedGeneric"
 {
+	"%keywords" "luster,custom,paint,racing,stripes"
 	"$surfaceprop" "metal"
 	"$basetexture" "luster_library/racing"
 	"$luster" "luster_library/racing_n"

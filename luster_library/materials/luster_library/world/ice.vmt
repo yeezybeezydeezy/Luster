@@ -1,5 +1,6 @@
 "LightmappedGeneric"
 {
+	"%keywords" "luster,glass,cracked,ice"
 	"$surfaceprop" "glass"
 	"$basetexture" "luster_library/ice"
 	"$luster" "luster_library/ice_n"

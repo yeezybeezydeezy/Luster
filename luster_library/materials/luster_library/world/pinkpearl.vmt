@@ -1,5 +1,6 @@
 "LightmappedGeneric"
 {
+	"%keywords" "luster,iridescent,pink,pearl,pinkpearl"
 	"$basetexture" "luster_library/pinkpearl"
 	"$luster" "luster_library/flat_n"
 	"$lustermetal" "0"

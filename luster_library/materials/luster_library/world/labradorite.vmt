@@ -1,5 +1,6 @@
 "LightmappedGeneric"
 {
+	"%keywords" "luster,thin,film,labradorite"
 	"$basetexture" "luster_library/labradorite"
 	"$luster" "luster_library/labradorite_n"
 	"$bumpmap" "luster_library/labradorite_n"

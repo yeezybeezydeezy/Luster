@@ -1,5 +1,6 @@
 "LightmappedGeneric"
 {
+	"%keywords" "luster,paint,satin,wrap"
 	"$surfaceprop" "metal"
 	"$basetexture" "luster_library/wrap"
 	"$luster" "luster_library/wrap_n"

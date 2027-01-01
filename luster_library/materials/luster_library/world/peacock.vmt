@@ -1,5 +1,6 @@
 "LightmappedGeneric"
 {
+	"%keywords" "luster,iridescent,peacock,feather"
 	"$basetexture" "luster_library/peacock"
 	"$luster" "luster_library/peacock_n"
 	"$bumpmap" "luster_library/peacock_n"

@@ -1,5 +1,6 @@
 "LightmappedGeneric"
 {
+	"%keywords" "luster,art,glass,bubbles,seeded"
 	"$surfaceprop" "glass"
 	"$basetexture" "luster_library/seeded"
 	"$luster" "luster_library/seeded_n"

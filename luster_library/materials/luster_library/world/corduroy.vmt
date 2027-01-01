@@ -1,5 +1,6 @@
 "LightmappedGeneric"
 {
+	"%keywords" "luster,patterned,cloth,corduroy"
 	"$surfaceprop" "carpet"
 	"$basetexture" "luster_library/corduroy"
 	"$luster" "luster_library/corduroy_n"

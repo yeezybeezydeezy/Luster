@@ -1,5 +1,6 @@
 "LightmappedGeneric"
 {
+	"%keywords" "luster,custom,paint,black,pearl,blackpearl"
 	"$surfaceprop" "metal"
 	"$basetexture" "luster_library/blackpearl"
 	"$luster" "luster_library/blackpearl_n"

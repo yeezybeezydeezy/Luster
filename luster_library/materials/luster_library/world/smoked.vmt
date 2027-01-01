@@ -1,5 +1,6 @@
 "LightmappedGeneric"
 {
+	"%keywords" "luster,art,glass,smoked"
 	"$surfaceprop" "glass"
 	"$basetexture" "luster_library/smoked"
 	"$luster" "luster_library/flat_n"

@@ -1,5 +1,6 @@
 "LightmappedGeneric"
 {
+	"%keywords" "luster,surface,honey,alabaster"
 	"$basetexture" "luster_library/alabaster"
 	"$luster" "luster_library/flat_n"
 	"$lustermetal" "0"

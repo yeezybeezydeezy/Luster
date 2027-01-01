@@ -1,5 +1,6 @@
 "LightmappedGeneric"
 {
+	"%keywords" "luster,worked,metal,engraved,silver"
 	"$surfaceprop" "metal"
 	"$basetexture" "luster_library/engraved"
 	"$luster" "luster_library/engraved_n"

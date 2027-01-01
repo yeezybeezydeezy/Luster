@@ -1,5 +1,6 @@
 "LightmappedGeneric"
 {
+	"%keywords" "luster,custom,paint,old,truck"
 	"$surfaceprop" "metal"
 	"$basetexture" "luster_library/truck"
 	"$luster" "luster_library/truck_n"

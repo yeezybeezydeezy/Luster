@@ -1,5 +1,6 @@
 "LightmappedGeneric"
 {
+	"%keywords" "luster,gems,ruby"
 	"$surfaceprop" "glass"
 	"$basetexture" "luster_library/ruby"
 	"$luster" "luster_library/flat_n"

@@ -1,5 +1,6 @@
 "LightmappedGeneric"
 {
+	"%keywords" "luster,energy,synth,grid,gridlines"
 	"$basetexture" "luster_library/gridlines"
 	"$luster" "luster_library/flat_n"
 	"$lusterarm" "luster_library/gridlines_arm"

@@ -1,5 +1,6 @@
 "LightmappedGeneric"
 {
+	"%keywords" "luster,iridescent,compact,disc"
 	"$basetexture" "luster_library/disc"
 	"$luster" "luster_library/disc_n"
 	"$bumpmap" "luster_library/disc_n"

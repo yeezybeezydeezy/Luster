@@ -1,5 +1,6 @@
 "LightmappedGeneric"
 {
+	"%keywords" "luster,metal,black,chrome,blackchrome"
 	"$surfaceprop" "metal"
 	"$basetexture" "luster_library/blackchrome"
 	"$luster" "luster_library/flat_n"

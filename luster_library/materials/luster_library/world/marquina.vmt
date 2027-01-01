@@ -1,5 +1,6 @@
 "LightmappedGeneric"
 {
+	"%keywords" "luster,stone,wood,black,marble,marquina"
 	"$surfaceprop" "tile"
 	"$basetexture" "luster_library/marquina"
 	"$luster" "luster_library/flat_n"

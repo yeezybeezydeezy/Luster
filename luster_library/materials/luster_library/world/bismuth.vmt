@@ -1,5 +1,6 @@
 "LightmappedGeneric"
 {
+	"%keywords" "luster,thin,film,bismuth,crystal"
 	"$surfaceprop" "metal"
 	"$basetexture" "luster_library/bismuth"
 	"$luster" "luster_library/bismuth_n"

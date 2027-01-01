@@ -1,5 +1,6 @@
 "LightmappedGeneric"
 {
+	"%keywords" "luster,worked,metal,polished,gold"
 	"$surfaceprop" "metal"
 	"$basetexture" "luster_library/gold"
 	"$luster" "luster_library/flat_n"

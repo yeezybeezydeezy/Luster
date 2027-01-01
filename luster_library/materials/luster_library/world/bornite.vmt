@@ -1,5 +1,6 @@
 "LightmappedGeneric"
 {
+	"%keywords" "luster,iridescent,peacock,ore,bornite"
 	"$basetexture" "luster_library/bornite"
 	"$luster" "luster_library/bornite_n"
 	"$bumpmap" "luster_library/bornite_n"

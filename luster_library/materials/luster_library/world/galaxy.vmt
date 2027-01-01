@@ -1,5 +1,6 @@
 "LightmappedGeneric"
 {
+	"%keywords" "luster,glow,galaxy,under,lacquer"
 	"$basetexture" "luster_library/galaxy"
 	"$luster" "luster_library/flat_n"
 	"$lusterarm" "luster_library/galaxy_arm"

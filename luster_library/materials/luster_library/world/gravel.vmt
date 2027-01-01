@@ -1,5 +1,6 @@
 "LightmappedGeneric"
 {
+	"%keywords" "luster,scans,tarred,gravel"
 	"$surfaceprop" "gravel"
 	"$basetexture" "luster_library/gravel"
 	"$bumpmap" "luster_library/gravel_n"

@@ -1,5 +1,6 @@
 "LightmappedGeneric"
 {
+	"%keywords" "luster,soft,waxy,watermelon"
 	"$surfaceprop" "watermelon"
 	"$basetexture" "luster_library/watermelon"
 	"$luster" "luster_library/watermelon_n"

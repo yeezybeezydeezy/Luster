@@ -1,5 +1,6 @@
 "LightmappedGeneric"
 {
+	"%keywords" "luster,nature,moss"
 	"$surfaceprop" "grass"
 	"$basetexture" "luster_library/moss"
 	"$luster" "luster_library/moss_n"

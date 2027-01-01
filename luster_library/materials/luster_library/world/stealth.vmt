@@ -1,5 +1,6 @@
 "LightmappedGeneric"
 {
+	"%keywords" "luster,custom,paint,stealth,black"
 	"$surfaceprop" "metal"
 	"$basetexture" "luster_library/stealth"
 	"$luster" "luster_library/stealth_n"

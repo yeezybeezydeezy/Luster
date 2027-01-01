@@ -1,5 +1,6 @@
 "LightmappedGeneric"
 {
+	"%keywords" "luster,polished,carbon,fibre"
 	"$surfaceprop" "tile"
 	"$basetexture" "luster_library/carbon"
 	"$luster" "luster_library/carbon_n"

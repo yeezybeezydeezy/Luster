@@ -1,5 +1,6 @@
 "LightmappedGeneric"
 {
+	"%keywords" "luster,surface,sealing,wax,sealingwax"
 	"$basetexture" "luster_library/sealingwax"
 	"$luster" "luster_library/sealingwax_n"
 	"$bumpmap" "luster_library/sealingwax_n"
