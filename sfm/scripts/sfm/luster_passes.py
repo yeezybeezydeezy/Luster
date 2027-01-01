@@ -24,7 +24,7 @@ def stop():
 
 
 def file_name(folder, what, frame, ending):
-    folder = os.path.join(folder, what)
+    folder = os.path.join(unicode(folder), what)
     if not os.path.isdir(folder):
         os.makedirs(folder)
     return os.path.join(folder, "%s_%04d.%s" % (what, frame, ending))
@@ -66,6 +66,11 @@ def save(pixels, wide, high, path):
 def export(folder, kinds, first, last, distance, tell):
     """Writes the frames from first to last. distance: what is that far from the camera is white in the depth pictures.
     tell(text) is called on the way. Gives how many frames there are, the seconds, and the frames that came out black."""
+    rate = sfmApp.GetFramesPerSecond()
+    for shot in sfmApp.GetShots():
+        start = shot.GetStartTime().GetSeconds() * rate
+        if start <= last and start + shot.GetDuration().GetSeconds() * rate > first:
+            luster.camera_of(shot)
     dll = plugin("luster")
     for name in "Frame", "AddFrame", "AddMask", "SaveDepth", "SaveNormals":
         getattr(dll, name).restype = ctypes.c_bool
@@ -122,7 +127,7 @@ def export(folder, kinds, first, last, distance, tell):
 
 def look(dll, folder, kinds, frame, wide, high, picture, distance):
     shot = sfmApp.GetShotAtCurrentTime()
-    camera, characters = shot.camera, sorted(luster.models(shot).items()) if "masks" in kinds else []
+    camera, characters = luster.camera_of(shot), sorted(luster.models(shot).items()) if "masks" in kinds else []
     characters = [(name, model) for name, model in characters if model.GetValue("visible")]
     place = camera.transform.GetOrientation()
     usual = vs.Quaternion(place.x, place.y, place.z, place.w)
@@ -155,11 +160,11 @@ def look(dll, folder, kinds, frame, wide, high, picture, distance):
     finally:
         with luster.Quiet():
             camera.transform.SetOrientation(usual)
-    if "depth" in kinds and not dll.SaveDepth(file_name(folder, "depth", frame, "exr").encode("mbcs"), ctypes.c_float(camera.GetValue("zfar") / distance)):
+    if "depth" in kinds and not dll.SaveDepth(file_name(folder, "depth", frame, "exr"), ctypes.c_float(camera.GetValue("zfar") / distance)):
         raise ValueError("Could not write to " + folder)
     if "normals" in kinds:
         axes = (ctypes.c_float * 9)(-left.x, -left.y, -left.z, up.x, up.y, up.z, -ahead.x, -ahead.y, -ahead.z)
-        if not dll.SaveNormals(file_name(folder, "normals", frame, "exr").encode("mbcs"), axes):
+        if not dll.SaveNormals(file_name(folder, "normals", frame, "exr"), axes):
             raise ValueError("Could not write to " + folder)
     for k, (name, _) in enumerate(characters):
         dll.GetMask(k, picture)

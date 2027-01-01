@@ -17,7 +17,7 @@ import zipfile
 import sfmApp
 import vs
 
-from luster_parts import Edit, Tool, find, plugin
+from luster_parts import Edit, Tool, find, plugin, text
 
 NOTE = "// Made with Luster for SFM"
 LIBRARY = "luster_library/"
@@ -105,13 +105,20 @@ def catalogue():
         return json.load(f)
 
 
+def camera_of(shot):
+    """The camera of a shot. New sessions have none, and SFM crashes when a shot that had one is left without."""
+    if not shot or not shot.camera:
+        raise ValueError("This shot has no camera yet. Press + in the Animation Set Editor and make one for a new camera.")
+    return shot.camera
+
+
 def models(shot):
-    """Every model in the shot, by the name of its animation set."""
+    """Every model in the shot, by the name of its animation set. Luster's lights and Render are made of models as well, but aren't any to the user."""
     found = {}
     for animset in shot.animationSets:
         model = getattr(animset, "gameModel", None)
-        if model and model.GetStudioHdr():
-            found[str(animset.GetName())] = model
+        if model and model.GetStudioHdr() and not str(model.GetValue("modelName")).replace("\\", "/").lower().startswith("models/luster/"):
+            found[text(animset.GetName())] = model
     return found
 
 
@@ -685,6 +692,9 @@ def move_sliders(animset, material, keys, title, wanted):
     kept = []
     for key, value in wanted.items():
         control, (low, high) = animset.FindControl(title(key)), keys[key][2:4]
+        if not control:  # its slider was deleted from the animation set
+            material.SetValue(key, float(value))
+            continue
         log = control.GetValue("channel").GetLog()
         if log.GetKeyCount() > 1:
             kept.append(title(key))
@@ -807,7 +817,7 @@ def look_around(model, title):
     if not dll.Frame(None, ctypes.byref(wide), ctypes.byref(high)):
         raise ValueError("SFM shows no picture yet. Open the viewport and try again.")
     pictures = [ctypes.create_string_buffer(wide.value * high.value * 4) for _ in range(12)]
-    usual, hidden = shot.camera, []
+    usual, hidden = camera_of(shot), []
     place = middle(model) if model else usual.GetAbsPosition()
     mine = set(bone.GetDag().GetHandle() for bone in model.bones) | set([model.GetHandle()]) if model else ()
     try:

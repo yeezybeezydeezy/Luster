@@ -2,6 +2,7 @@
 import sfmApp
 from PySide import QtGui
 
+import luster
 import luster_light as light
 from luster_light_settings import KEYS, KINDS
 from luster_map import in_picture
@@ -47,7 +48,7 @@ class Lights(Page):
 
     def chosen(self):
         """The shot and the light that is picked in the list."""
-        shot, name = sfmApp.GetShotAtCurrentTime(), str(self.which.currentText())
+        shot, name = sfmApp.GetShotAtCurrentTime(), self.which.currentText()
         for one in light.of(shot) if shot else ():
             if one[0] == name:
                 return shot, one
@@ -87,8 +88,7 @@ class Lights(Page):
 
     def make(self, kind, like):
         shot = sfmApp.GetShotAtCurrentTime()
-        if not shot or not shot.camera:
-            raise ValueError("Make a shot with a camera first.")
+        luster.camera_of(shot)
         with Edit("Add Light"):
             name = light.new(shot, kind, like)[0]
         self.choose(name)

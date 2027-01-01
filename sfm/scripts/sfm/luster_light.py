@@ -7,7 +7,7 @@ import vs
 
 import luster
 import luster_bloom as bloom
-from luster_parts import Edit, find, plugin
+from luster_parts import Edit, find, plugin, text
 from luster_light_settings import KEYS, KINDS
 
 MODEL, MATERIAL = "models/luster/light.mdl", "models/luster/light"
@@ -23,7 +23,7 @@ def of(shot):
         if model and str(model.GetValue("modelName")).replace("\\", "/").lower() == MODEL:
             material = luster.override(model, MATERIAL)
             if material:
-                found.append((str(animset.GetName()), animset, material))
+                found.append((text(animset.GetName()), animset, material))
     return found
 
 
@@ -106,7 +106,7 @@ def new(shot, kind, like=None):
             at, way = seen()[:2]
             turn = turned(way)
         except ValueError:
-            at, turn = shot.camera.GetAbsPosition(), shot.camera.GetAbsOrientation()
+            at, turn = luster.camera_of(shot).GetAbsPosition(), shot.camera.GetAbsOrientation()
     made = add(shot, kind, at, turn)
     if like:
         change(shot, made, dict((key, value) for key, value in values(like[2]).items() if kind in KEYS[key][6]))
@@ -162,5 +162,7 @@ def change(shot, light, wanted):
     _, animset, material = light
     if "$lightkind" in wanted:
         material.SetValue("$lightkind", float(wanted.pop("$lightkind")))
-        sliders(shot, animset, material)
+    sliders(shot, animset, material)  # also those that came with a newer version
+    kind = int(material.GetValue("$lightkind") + 0.5)
+    wanted = dict((key, value) for key, value in wanted.items() if kind in KEYS[key][6])
     return luster.move_sliders(animset, material, KEYS, title, wanted)

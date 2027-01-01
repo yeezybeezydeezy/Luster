@@ -10,7 +10,7 @@ import luster_help
 import luster_light_window
 import luster_map
 import luster_passes
-from luster_parts import Click, Colour, Page, Slider, find
+from luster_parts import Click, Colour, Page, Slider, find, text
 
 SIZE = 68
 MAP = "The map"
@@ -143,6 +143,8 @@ class Window(Page):
         self.this_shot()
 
     def refresh(self):
+        for name in "models/luster/light", "models/luster/bloom":
+            luster.restore(name)  # older versions had them in the list. Changed, all lights are dark
         shot = sfmApp.GetShotAtCurrentTime()
         self.models = luster.models(shot) if shot else {}
         self.map = luster_map.loaded()
@@ -156,10 +158,10 @@ class Window(Page):
         self.fill(self.around, [title for title, _ in self.places])
 
     def character(self):
-        return self.models.get(str(self.model.currentText()))
+        return self.models.get(self.model.currentText())
 
     def on_map(self):
-        return self.map is not None and str(self.model.currentText()) == MAP
+        return self.map is not None and self.model.currentText() == MAP
 
     def wearer(self):
         """Where the functions for the chosen material are."""
@@ -176,7 +178,7 @@ class Window(Page):
         self.chosen_material()
 
     def name(self):
-        return self.names.get(str(self.material.currentText()))
+        return self.names.get(self.material.currentText())
 
     def chosen_material(self, *_):
         name = self.name()
@@ -194,7 +196,7 @@ class Window(Page):
 
     def sharing(self, name):
         """The other models in the shot that wear this material."""
-        mine = str(self.model.currentText())
+        mine = self.model.currentText()
         return [other for other in sorted(self.models) if other != mine and name in luster.materials(self.models[other])]
 
     def show_keys(self, choice, keys):
@@ -320,6 +322,9 @@ class Window(Page):
     def export(self):
         folder, kinds = self.folder.text(), [kind for kind, _ in luster_passes.KINDS if self.kinds[kind].isChecked()]
         first, last, distance = self.first.value(), self.last.value(), float(max(1, self.distance.value()))
+        if not os.path.isabs(folder):
+            self.say("Choose a folder for the pictures first.")
+            return
         if not kinds or last < first:
             self.say("Tick what to export, and let the last frame come after the first.")
             return
@@ -396,7 +401,7 @@ class Window(Page):
         try:
             title = luster.save(self.title.text(), self.choice, self.keys)
         except (ValueError, IOError, OSError) as problem:
-            self.say(str(problem))
+            self.say(text(problem))
             return
         self.fill(self.mine, luster.saved())
         self.mine.setCurrentIndex(self.mine.findText(title))
@@ -428,14 +433,14 @@ class Window(Page):
             self.run("", work)
 
     def capture(self):
-        model, title = self.character(), str(self.model.currentText())
+        model, title = self.character(), self.model.currentText()
         if model or self.on_map():
             def work():
                 made = luster.look_around(model, title)
                 self.list_surroundings()
                 self.around.setCurrentIndex([path for _, path in self.places].index(luster.MINE + made))
                 name = self.name()
-                if luster.current(name):
+                if name and luster.current(name):
                     self.save(name, self.choice, self.keys, dict((key, widget.value()) for key, widget in self.fields.items()), self.surroundings())
                 return "Saved as \"%s\" under Reflects. \"Same on the whole model\" gives it to the other materials." % made
             self.say("Looking around...")

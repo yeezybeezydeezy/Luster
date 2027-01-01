@@ -8,7 +8,7 @@ import sfmApp
 import vs
 
 import luster
-from luster_parts import Edit, find
+from luster_parts import Edit, find, text
 from luster_render_settings import KEYS, LOOKS
 
 LUTS = "usermod/luster_luts"
@@ -117,7 +117,7 @@ def read_cube(path):
     """Size, lowest and highest question, and colours of a .cube file, red first."""
     size, low, high, colours = 0, [0.0] * 3, [1.0] * 3, []
     for line in open(path):
-        words = line.split("#")[0].split()
+        words = line.replace("\xef\xbb\xbf", "").split("#")[0].split()
         if not words or words[0] in ("TITLE", "LUT_3D_INPUT_RANGE"):
             continue
         if words[0] == "LUT_1D_SIZE":
@@ -130,7 +130,7 @@ def read_cube(path):
             else:
                 colours.append([float(w) for w in words[:3]])
         except (ValueError, IndexError):
-            raise IOError("Can't read this line of the LUT: " + line.strip()[:60])
+            raise IOError("Can't read this line of the LUT: " + repr(line.strip()[:60]))
     if not 2 <= size <= 129 or len(colours) != size ** 3 or any(len(c) != 3 for c in colours) or len(low) != 3 or len(high) != 3:
         raise IOError("This is not a whole 3D LUT")
     return size, low, high, colours
@@ -152,7 +152,7 @@ def set_lut(shots, path):
         for shot in shots:
             found = of(shot)
             if found:
-                for key, kind, value in ("$lutfile", vs.AT_FLOAT, float(number)), ("lutname", vs.AT_STRING, str(name)):
+                for key, kind, value in ("$lutfile", vs.AT_FLOAT, float(number)), ("lutname", vs.AT_STRING, name.encode("utf8") if isinstance(name, unicode) else name):
                     if not found[1].HasAttribute(key):
                         found[1].AddAttribute(key, kind)
                     found[1].SetValue(key, value)
@@ -160,7 +160,7 @@ def set_lut(shots, path):
 
 def lut(shot):
     material = of(shot)[1]
-    return str(material.GetValue("lutname")) if material.HasAttribute("lutname") else ""
+    return text(material.GetValue("lutname")) if material.HasAttribute("lutname") else ""
 
 
 def set_values(shots, wanted):
@@ -168,5 +168,6 @@ def set_values(shots, wanted):
     with Edit("Change Render Settings"):
         for shot in shots:
             if of(shot):
+                sliders(shot, *of(shot))  # those that came with a newer version
                 kept += change(shot, wanted)
     return kept

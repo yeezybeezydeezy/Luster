@@ -41,6 +41,14 @@ def plugin(name):
     return ctypes.CDLL(copied(name))
 
 
+def text(name):
+    """What SFM calls something, or what went wrong, in any language."""
+    try:
+        return unicode(name)
+    except UnicodeError:
+        return str(name).decode("utf8", "replace")
+
+
 class Edit(object):
     """A change to the session: one step for undo, and SFM only looks at new models after hearing of it."""
     def __init__(self, what):
@@ -347,5 +355,8 @@ class Page(QtGui.QWidget):
             try:
                 self.say(work() or words)
             except (ValueError, IOError, OSError, RuntimeError) as problem:
-                self.say(str(problem))
+                self.say(text(problem))
+            except Exception as problem:
+                self.say("That went wrong: %s. SFM's console has more about it." % text(problem))
+                raise
         self.tool.later(job)

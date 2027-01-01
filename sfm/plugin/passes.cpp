@@ -126,7 +126,7 @@ static unsigned short Half(float f)
 }
 
 // OpenEXR with 16 bit floats and no compression. Every line has all of blue, then green, then red
-static bool WriteExr(const char *path, const std::vector<float> &data)
+static bool WriteExr(const wchar_t *path, const std::vector<float> &data)
 {
 	std::string file("\x76\x2f\x31\x01\x02\0\0\0", 8), list, box, one;
 	for (const char *name : { "B", "G", "R" })
@@ -161,7 +161,7 @@ static bool WriteExr(const char *path, const std::vector<float> &data)
 			for (int x = 0; x < wide; x++)
 				Put(file, Half(data[(y * wide + x) * 3 + c]));
 	}
-	FILE *out = fopen(path, "wb");
+	FILE *out = _wfopen(path, L"wb");
 	if (!out)
 		return false;
 	bool good = fwrite(file.data(), file.size(), 1, out) == 1;
@@ -169,7 +169,7 @@ static bool WriteExr(const char *path, const std::vector<float> &data)
 }
 
 // distance: from the camera to the end of what it sees, in units
-extern "C" __declspec(dllexport) bool SaveDepth(const char *path, float distance)
+extern "C" __declspec(dllexport) bool SaveDepth(const wchar_t *path, float distance)
 {
 	std::vector<float> out(depths.size() * 3);
 	for (size_t i = 0; i < depths.size(); i++)
@@ -178,7 +178,7 @@ extern "C" __declspec(dllexport) bool SaveDepth(const char *path, float distance
 }
 
 // axes: what is right, up and towards the camera. They become red, green and blue, with the middle at 0.5
-extern "C" __declspec(dllexport) bool SaveNormals(const char *path, const float *axes)
+extern "C" __declspec(dllexport) bool SaveNormals(const wchar_t *path, const float *axes)
 {
 	std::vector<float> out(normals.size());
 	for (size_t i = 0; i < normals.size(); i += 3)
