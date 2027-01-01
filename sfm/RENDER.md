@@ -26,6 +26,20 @@ Looks: Fast, like Eevee, Path traced, like Cycles.
 
 The rays need SFM's ambient occlusion to be on. To hide the effect itself, set its strength to 0 on the camera. They see up to 400,000 triangles of models: above that, the heaviest are left out of reflections and bounce light.
 
+### Lights
+
+Sun, point, spot and area lights with the units of Blender, in the **Lights** tab. Each is an animation set of its own: SFM's manipulators move and turn it, and every setting is a slider that can have keyframes.
+
+- **Add** puts a light where the viewport looks from, shining where it looks. It switches Render on for the shot, as the lights need it
+- **Aim** waits for a click on what the light should shine at. **Place** waits for a click on a wall, floor or ceiling and puts the light in front of it, facing away
+- **Power** is in watts and a sun's **Strength** in watts for each square metre, as in Blender. Sizes are in SFM's units, of which 39.37 are a metre
+- **Influence** sets how much a light gives to colours, highlights, fog and bounce light, and can switch off its shadow
+- Shadows are as soft as the light is large. Every sample asks for one place on each light, so large lights want 64 samples or more
+- Up to 64 lights shine in a shot. An exact copy in the same place as another doesn't count twice
+- The lights are not seen themselves, only what they shine on
+
+Measured next to EEVEE in Blender 5.3, the picture is 0.5 to 3% brighter for each kind of light.
+
 ### Bounce light
 
 | Setting | Key | Range | Default | |

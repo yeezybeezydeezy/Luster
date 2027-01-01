@@ -19,19 +19,20 @@
 extern "C" __declspec(dllexport) void MapName(char *out, int size);
 
 const int WIDE = 2048, TILES = 512, TILE = 256, SIXES = 4096, MOST = 400000; // triangles that move
-static IDirect3DPixelShader9 *steps[7];
+static IDirect3DPixelShader9 *steps[8];
 static Picture looks;
 // Rays start at places. Where they end is where the next ones start, so there are two of everything they find
 struct Chain { Picture places, ways, later, hits, place[2], left[2], more, light; bool done; };
 static Chain chains[2]; // reflections, light
+static struct { Picture places, ways, hits, gives; } air; // for lights of our own in fog
 static struct { IDirect3DTexture9 *t, *copy; int high, rows; } tree, about, light, sixes;
 static IDirect3DBaseTexture9 *sky;
 static IDirect3DCubeTexture9 *box; // the sky of the map
 static float set[24][4];
 static float asked_[2]; // of four pixels, the one that the light is found for: how far it is from their middle
-static bool on, traced;
+static bool on, traced, lit;
 static int bounces[2], firstPlace, firstTriangle, firstSix, start, mapStart;
-static float bakedLight, skyLight;
+static float bakedLight, skyLight, exposed;
 
 // The map
 static World level;
@@ -101,6 +102,15 @@ static bool Fit(IDirect3DDevice9 *device, Chain &c, int w, int h, bool again)
 	return fine;
 }
 
+static bool FitAir(IDirect3DDevice9 *device, int w, int h)
+{
+	if (air.gives.t && air.gives.w == w && air.gives.h == h)
+		return true;
+	bool fine = true;
+	for (Picture *p : { &air.places, &air.ways, &air.hits, &air.gives }) { Drop(*p); fine = fine && Make(device, *p, w, h, p == &air.gives ? D3DFMT_A16B16G16R16F : D3DFMT_A32B32G32R32F); }
+	return fine;
+}
+
 static void DropLamps();
 static void Release(int)
 {
@@ -108,6 +118,7 @@ static void Release(int)
 	DropMap();
 	Drop(looks);
 	for (Chain &c : chains) Empty(c);
+	for (Picture *p : { &air.places, &air.ways, &air.hits, &air.gives }) Drop(*p);
 	for (auto &s : steps) { if (s) s->Release(); s = NULL; }
 	if (sky) sky->Release();
 	sky = NULL;
@@ -204,8 +215,8 @@ static bool Ready(IDirect3DDevice9 *device)
 	if (!told) OnRelease(Release);
 	told = true;
 	bool fine = Make(device, looks, 32 * TILE, TILES / 32 * TILE, D3DFMT_A8R8G8B8);
-	static const DWORD *const code[] = { rays_step0, rays_step1, rays_step2, rays_step3, rays_step4, rays_step5, rays_step6 };
-	for (int i = 0; i < 7; i++) fine = fine && SUCCEEDED(device->CreatePixelShader(code[i], &steps[i]));
+	static const DWORD *const code[] = { rays_step0, rays_step1, rays_step2, rays_step3, rays_step4, rays_step5, rays_step6, rays_step7 };
+	for (int i = 0; i < 8; i++) fine = fine && SUCCEEDED(device->CreatePixelShader(code[i], &steps[i]));
 	if (!fine) Release(0);
 	return fine;
 }
@@ -406,12 +417,13 @@ static void LoadMap(IDirect3DDevice9 *device, const std::string &name, const std
 	level = rest; // the textures have the rest
 }
 
-bool Traces(const float *v) { return v && (v[S_BOUNCE] > 0 || v[S_BOUNCESHADE] > 0 || Reflects(v)); }
+bool Traces(const float *v) { return v && (v[S_BOUNCE] > 0 || v[S_BOUNCESHADE] > 0 || Reflects(v) || LightsOn()); }
 
 // For the picture that comes. The map's cubemap is in the first sampler
 void RaysAhead(IDirect3DDevice9 *device, const float *v, float exposure, const std::function<void(ITexture *, int)> &bind)
 {
 	on = traced = false;
+	lit = LightsOn();
 	if (sky) sky->Release();
 	sky = NULL;
 	if (device) device->GetTexture(0, &sky);
@@ -430,7 +442,8 @@ void RaysAhead(IDirect3DDevice9 *device, const float *v, float exposure, const s
 	bounces[1] = diffuse ? clamp((int)(v[S_BOUNCES] + 0.5f), 1, 3) : 0;
 	bounces[0] = !Reflects(v) ? 0 : fast || v[S_BOUNCE] <= 0 ? 1 + mirrorsInMap : min(1 + bounces[1], 3); // what is seen in a mirror is lit by the rest of the scene as well
 	const int w = canvas.Width, h = canvas.Height, size = 2; // the light on dull things is even enough for a quarter of the rays, and every sample asks other pixels
-	on = tree.t && Fit(device, chains[0], bounces[0] ? w : 0, h, bounces[0] > 1) && Fit(device, chains[1], bounces[1] ? w / size : 0, h / size, bounces[1] > 1);
+	on = tree.t && Fit(device, chains[0], bounces[0] || LightsOn() ? w : 0, h, bounces[0] > 1 || LightsOn()) && Fit(device, chains[1], bounces[1] ? w / size : 0, h / size, bounces[1] > 1 || LightsOn());
+	exposed = exposure;
 	bakedLight = exposure * 0.8f;
 	skyLight = box || sky ? v[S_REFLECTAROUND] * exposure : 0;
 	const float rest[4][4] = { { standing[0], standing[1], standing[2], 0 }, { 1.0f / max(tree.high, 1), 1.0f / max(about.high, 1), 1.0f / max(level.high, 1), 1.0f / SIXES }, {}, { 1e5f, max(v[S_BOUNCESHADESIZE], 0.1f), v[S_GLOWING] * exposure, 0 } };
@@ -439,6 +452,8 @@ void RaysAhead(IDirect3DDevice9 *device, const float *v, float exposure, const s
 }
 
 bool RaysOn() { return on; }
+// The first light after a cut comes when its sample has already begun without
+bool LightsLate() { return LightsOn() && !lit; }
 
 void RaysNew()
 {
@@ -851,10 +866,22 @@ void RaysLamp(IDirect3DDevice9 *device, const FlashlightState_t &lamp, const VMa
 	device->GetTexture(5, &l.picture);
 }
 
+// Light of our own on places, added to a picture: of one lamp, or of any one for each pixel. look: the colours there, and how they mirror
+static void Shine(IDirect3DDevice9 *device, int lamp, Chain &c, const Picture &places, std::initializer_list<IDirect3DTexture9 *> look, const Picture &to)
+{
+	LightStep(device, lamp, places.t, look, c.later, c.more);
+	const float far_ = set[7][0];
+	set[7][0] = 1; // the ways end at the light
+	Pass(device, 7, c.hits, { places.t, c.later.t });
+	set[7][0] = far_;
+	LightAdd(device, c.hits.t, c.more.t, to);
+}
+
 // When the scene is done
 // Leaves the device plain, it is EachSample that puts back what SFM had
-void RaysGo(IDirect3DDevice9 *device, const float *v, float time)
+void RaysGo(IDirect3DDevice9 *device, const float *v, float time, IDirect3DTexture9 *scene)
 {
+	const int shining = LightsReady(device, standing, exposed, v);
 	if (!on || traced)
 		return;
 	traced = true;
@@ -883,8 +910,18 @@ void RaysGo(IDirect3DDevice9 *device, const float *v, float time)
 	auto adding = [&](bool is) { device->SetRenderState(D3DRS_ALPHABLENDENABLE, is); };
 	for (int s = 4; s < 6; s++)
 	{
-		const DWORD even[][2] = { { D3DSAMP_ADDRESSU, D3DTADDRESS_CLAMP }, { D3DSAMP_ADDRESSV, D3DTADDRESS_CLAMP }, { D3DSAMP_MINFILTER, D3DTEXF_LINEAR }, { D3DSAMP_MAGFILTER, D3DTEXF_LINEAR }, { D3DSAMP_MIPFILTER, D3DTEXF_NONE }, { D3DSAMP_SRGBTEXTURE, s == 5 } };
+		const DWORD even[][2] = { { D3DSAMP_ADDRESSU, D3DTADDRESS_CLAMP }, { D3DSAMP_ADDRESSV, D3DTADDRESS_CLAMP }, { D3DSAMP_MINFILTER, D3DTEXF_LINEAR }, { D3DSAMP_MAGFILTER, D3DTEXF_LINEAR }, { D3DSAMP_MIPFILTER, D3DTEXF_NONE }, { D3DSAMP_SRGBTEXTURE, 0 } };
 		for (auto &p : even) device->SetSamplerState(s, (D3DSAMPLERSTATETYPE)p[0], p[1]);
+	}
+	set[8][1] = set[8][2] = 0;
+	if (shining && chains[0].more.t)
+	{
+		Picture to = { scene, NULL, canvas.Width, canvas.Height };
+		scene->GetSurfaceLevel(0, &to.s);
+		Pass(device, 0, chains[0].places, { front });
+		for (int l = 0; l < shining; l++)
+			Shine(device, l, chains[0], chains[0].places, { ColoursSoFar(), Mirrors(), Coats() }, to);
+		to.s->Release();
 	}
 	for (int k = 0; k < 2; k++)
 	{
@@ -924,11 +961,23 @@ void RaysGo(IDirect3DDevice9 *device, const float *v, float time)
 				device->SetTexture(4, lamps[l].shadow);
 				device->SetTexture(5, lamps[l].picture);
 				device->SetPixelShaderConstantF(9, lamps[l].about[0], 15);
+				device->SetSamplerState(5, D3DSAMP_SRGBTEXTURE, 1); // only the lamp's picture. The others read numbers here
 				Pass(device, 4, c.light, { place.t, left.t });
+				device->SetSamplerState(5, D3DSAMP_SRGBTEXTURE, 0);
 			}
 			adding(false);
+			if (shining && c.more.t)
+				Shine(device, -1, c, place, { left.t }, c.light);
 		}
 	}
+	if (shining && v[S_FOG] > 0 && FitAir(device, canvas.Width / 2, canvas.Height / 2))
+		for (int l = 0; l < shining; l++)
+			if (const Picture *to = FogLight(device, l, air.places, air.ways, air.gives))
+			{
+				set[7][0] = 1;
+				Pass(device, 7, air.hits, { air.places.t, air.ways.t });
+				LightAdd(device, air.hits.t, air.gives.t, *to);
+			}
 	device->SetTexture(4, NULL);
 	device->SetTexture(5, NULL);
 	Plain(device);

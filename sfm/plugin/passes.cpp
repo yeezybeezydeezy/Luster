@@ -37,6 +37,23 @@ static bool Look(std::vector<Pixel> &out)
 	return true;
 }
 
+// What is at a place of the picture, each from 0 to 1. out: where the camera is, which way that is, where it is and where it faces. 0: no picture yet, 1: only the sky, 2: all of it
+extern "C" __declspec(dllexport) int Seen(float x, float y, float *out)
+{
+	int w, h;
+	if (!canvas.Width || !camera[3][2] || !Look(shown) || !ReadBuffer("_rt_IFM_Front_ND_Buffer", 29, NULL, &w, &h))
+		return 0;
+	const int px = min((int)(x * wide), wide - 1), py = min((int)(y * high), high - 1);
+	const Pixel &p = shown[py * wide + px];
+	const float across = (((px + 0.5f + (w - wide) / 2) / w - 0.5f) * 2 + camera[3][0]) * camera[0][3], up = (((py + 0.5f + (h - high) / 2) / h - 0.5f) * -2 + camera[3][1]) * camera[1][3];
+	for (int i = 0; i < 3; i++)
+	{
+		const float way = camera[0][i] * across + camera[1][i] * up - camera[2][i];
+		out[i] = standing[i]; out[3 + i] = way; out[6 + i] = standing[i] + way * p.depth * camera[3][2]; out[9 + i] = p.n[i];
+	}
+	return p.depth > 0 ? 2 : 1;
+}
+
 extern "C" __declspec(dllexport) void StartFrame(int characters)
 {
 	masks.assign(characters, {});

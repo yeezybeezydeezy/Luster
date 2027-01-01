@@ -91,7 +91,7 @@ float4 main(float2 uv : TEXCOORD0, float2 at : VPOS) : COLOR
 	}
 	return float4(normalize((t * cos(turn) + cross(n, t) * sin(turn)) * side + n * sqrt(1 - r.y)), likely);
 }
-#elif STEP == 2
+#elif STEP == 2 || STEP == 7
 bool Inside(float3 box, float3 scale, float3 shift, float reach)
 {
 	float3 y = floor(box / 4096), x = (box - y * 4096) * scale + shift;
@@ -106,7 +106,16 @@ float4 main(float2 uv : TEXCOORD0, float2 at : VPOS) : COLOR
 	float4 from = tex2Dlod(In0, float4(uv, 0, 0)), way = tex2Dlod(In1, float4(uv, 0, 0));
 	if (from.w <= 0 || way.w <= 0) return float4(-2, 0, 0, 0);
 	float3 d = abs(way.xyz) < 1e-6 ? 1e-6 : way.xyz, o = from.xyz + UnpackFine(from.w) * (0.03 + length(from.xyz - eye.xyz) * 0.002), inv = 1 / d;
+	#if STEP == 7
+	o += normalize(way.xyz) * (way.w - 1); // hair counts the hair close to it by itself
+	// Only whether there is anything before the light, so it needs to remember nothing
+	#define REACH c.x
+	#define FOUND now = 6e7; // more than DONE
+	#else
 	float4 hit = float4(-1, 0, 0, c.x);
+	#define REACH hit.w
+	#define FOUND hit = float4(-1 - e.w, six + u * 0.999, v, s);
+	#endif
 	float now = eye.w, then = 0, six = 0;
 	const float3 d0 = d, o0 = o;
 	float3 low0 = 0, step0 = 1, shift = 0, scale = 1; // the grid of the boxes: that of the whole scene, and how far along the ray its lines are
@@ -125,11 +134,11 @@ float4 main(float2 uv : TEXCOORD0, float2 at : VPOS) : COLOR
 			[branch] if (e.w >= 0)
 			{
 				// what is in a box comes right after it, and often that is a box again
-				if (!Inside(e.xyz, scale, shift, hit.w)) now = e.w;
+				if (!Inside(e.xyz, scale, shift, REACH)) now = e.w;
 				else if (f.w < 0) now += 1;
-				else if (!Inside(f.xyz, scale, shift, hit.w)) now = f.w;
+				else if (!Inside(f.xyz, scale, shift, REACH)) now = f.w;
 				else if (g.w < 0) now += 2;
-				else now = Inside(g.xyz, scale, shift, hit.w) ? now + 3 : g.w;
+				else now = Inside(g.xyz, scale, shift, REACH) ? now + 3 : g.w;
 			}
 			else if (e.w > -0.4)
 			{
@@ -156,7 +165,7 @@ float4 main(float2 uv : TEXCOORD0, float2 at : VPOS) : COLOR
 				float one = 1 / dot(f.xyz, p);
 				float3 q = cross(t, f.xyz);
 				float u = dot(t, p) * one, v = dot(d, q) * one, s = dot(g.xyz, q) * one;
-				bool there = u >= 0 && v >= 0 && u + v <= 1 && s > 0 && s < hit.w;
+				bool there = u >= 0 && v >= 0 && u + v <= 1 && s > 0 && s < REACH;
 				[branch] if (there && f.w > 0)
 				{
 					// What is half there stops half of the rays
@@ -164,13 +173,17 @@ float4 main(float2 uv : TEXCOORD0, float2 at : VPOS) : COLOR
 					float2 on = l.xy * (1 - u - v) + l.zw * u + m.xy * v, tile = float2(f.w - 1 - floor((f.w - 1) / 32) * 32, floor((f.w - 1) / 32));
 					there = tex2Dlod(Looks, float4((tile + clamp(frac(on), 0.002, 0.998)) / float2(32, 16), 0, 0)).a > frac(Dice(at + 71).x + b.x + now * 0.618034);
 				}
-				if (there) hit = float4(-1 - e.w, six + u * 0.999, v, s);
-				now += 3;
+				if (there) FOUND
+				now += 3; // past the end, if it was the last thing to look for
 			}
 		}
 		if (now > 2.5e7) break;
 	}
+	#if STEP == 7
+	return now > 5e7 ? 0 : -1;
+	#else
 	return hit;
+	#endif
 }
 #elif STEP == 3
 // What is there. In0: hits, In1: which way, In2: what is left of the light so far, In3: from where

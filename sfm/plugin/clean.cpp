@@ -101,6 +101,11 @@ IDirect3DTexture9 *EachSample(IDirect3DDevice9 *device, IDirect3DTexture9 *scene
 		share[0] = 0; share[1] = 1; // nothing was drawn for it. If SFM has started over the next one is the first
 		return scene;
 	}
+	if (first && LightsLate())
+	{
+		share[0] = 1; share[1] = 0; // shown, but the next one begins anew
+		return scene;
+	}
 	if (!samples)
 	{
 		from = to = time;
@@ -112,13 +117,13 @@ IDirect3DTexture9 *EachSample(IDirect3DDevice9 *device, IDirect3DTexture9 *scene
 	samples++;
 	share[0] = 1.0f / samples; share[1] = 1 - share[0];
 	most = max(most, samples);
-	if (v[S_BOUNCE] <= 0 && v[S_BOUNCESHADE] <= 0 && v[S_FOG] <= 0 && !Reflects(v) && v[S_DENOISE] <= 0 && v[S_FIREFLIES] <= 0 && v[S_ENOUGH] <= 0)
+	if (v[S_BOUNCE] <= 0 && v[S_BOUNCESHADE] <= 0 && v[S_FOG] <= 0 && !Reflects(v) && v[S_DENOISE] <= 0 && v[S_FIREFLIES] <= 0 && v[S_ENOUGH] <= 0 && !LightsOn())
 		return scene;
 	Aside aside(device);
 	if (!aside.fine)
 		return scene;
 	const int w = canvas.Width, h = canvas.Height;
-	RaysGo(device, v, time); // if there was no lamp
+	RaysGo(device, v, time, scene);
 	if (v[S_BOUNCE] > 0 || v[S_BOUNCESHADE] > 0)
 		if (IDirect3DTexture9 *lit = Bounce(device, scene, w, h, v))
 			scene = lit;

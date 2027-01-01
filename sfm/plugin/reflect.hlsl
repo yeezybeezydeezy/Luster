@@ -88,9 +88,9 @@ float4 main(float2 uv : TEXCOORD0, float2 at : VPOS) : COLOR
 			if (to.z < -1 && max(abs(place.x - 0.5), abs(place.y - 0.5)) < 0.5 && (there <= 0 || there > -to.z + 1.5 - to.z * 0.006)) level = 0;
 		}
 	}
-	float4 own = tex2Dlod(Mirrors, float4(uv, 0, 0));
-	float3 coat = tex2Dlod(Coats, float4(uv, 0, 0)).rgb;
-	bool ours = own.a > 0.05;
+	float4 own = tex2Dlod(Mirrors, float4(uv, 0, 0)), layer = tex2Dlod(Coats, float4(uv, 0, 0));
+	float3 coat = layer.rgb;
+	bool ours = own.a > 0.05 && layer.a > 0.75;
 	float bright = dot(look.rgb * look.rgb, float3(0.3, 0.6, 0.1));
 	much *= lerp(1, level, b.x) * lerp(1, saturate(bright * 4 + 0.1), b.y);
 	rough = saturate(rough + (0.5 - saturate(bright * 3)) * b.y * 0.3 * rough);
@@ -150,7 +150,7 @@ float4 main(float2 uv : TEXCOORD0, float2 at : VPOS) : COLOR
 	float3 seen = tex2Dlod(Seen, float4(uv, 0, 0)).rgb;
 	seen *= min(1, 20 / max(max(seen.r, max(seen.g, seen.b)), 1e-3)); // a single lamp in a rough floor would be sparks
 	float4 own = tex2Dlod(Mirrors, float4(uv, 0, 0));
-	[branch] if (own.a > 0.05)
+	[branch] if (own.a > 0.05 && tex2Dlod(Coats, float4(uv, 0, 0)).a > 0.75)
 	{
 		// the same choice as before. What is under it has given away its share already
 		float4 here = At(uv); float over; float3 base, n = Turn(normalize(here.xyz)), v = normalize(Place(uv, 1)); float nv = saturate(-dot(n, v));

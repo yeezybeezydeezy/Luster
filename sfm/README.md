@@ -4,6 +4,7 @@ Ray tracing, materials, fog and camera effects for SFM, with a window to use the
 
 - The `Luster` shader: metalness/roughness, GGX, coat, fuzz, brushed metal, subsurface, thin film, glass and parallax, for models and for brushes
 - The same 190 materials as the [library](../MATERIALS.md)
+- Sun, point, spot and area lights with the units of Blender, with ray traced soft shadows: see [render settings](RENDER.md)
 - Ray traced bounce light and reflections of the whole scene, contact shadows, fog, wet ground, bloom, lens and colour: see [render settings](RENDER.md)
 - Any surface of a map, weather and wear over any material, and render passes
 - Eight surroundings to reflect, because many maps have no cubemaps and metal is black without them

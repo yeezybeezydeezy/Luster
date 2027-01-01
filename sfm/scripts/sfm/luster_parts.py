@@ -131,6 +131,30 @@ class Tool(object):
         sfmApp.ShowTabWindow("Wellby" + self.name)
 
 
+class Click(QtCore.QObject):
+    """Waits for one click into the viewport and tells where it was and how large that is."""
+    def __init__(self, found):
+        QtCore.QObject.__init__(self)
+        self.found = found
+        QtGui.QApplication.setOverrideCursor(QtCore.Qt.CrossCursor)
+        QtGui.QApplication.instance().installEventFilter(self)
+
+    def eventFilter(self, widget, event):
+        if event.type() == QtCore.QEvent.KeyPress and event.key() == QtCore.Qt.Key_Escape:
+            self.end(None)
+            return True
+        if event.type() != QtCore.QEvent.MouseButtonPress or not isinstance(widget, QtGui.QWidget):
+            return False
+        inside = widget.objectName() == "QViewportArea"
+        self.end((event.pos().x(), event.pos().y(), widget.width(), widget.height()) if inside else None)
+        return inside
+
+    def end(self, place):
+        QtGui.QApplication.instance().removeEventFilter(self)
+        QtGui.QApplication.restoreOverrideCursor()
+        self.found(place)
+
+
 class Slider(QtGui.QWidget):
     """A slider and a number that follow each other."""
     changed = QtCore.Signal()

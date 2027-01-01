@@ -16,8 +16,10 @@ D3DSURFACE_DESC canvas;
 float standing[4];
 float camera[4][4];
 static Picture colours, mirrors, coats, light[2], lit;
-static IDirect3DPixelShader9 *steps[2], *plain2, *plain3, *own3;
+static IDirect3DPixelShader9 *steps[2], *plain2, *plain3, *own3, *special[3];
 static std::unordered_map<IDirect3DVertexShader9 *, bool> modern, unlit; // which are of version 3, which take no light
+enum Kind { ORDINARY, HAIR, EYES, LENS };
+static std::unordered_map<IDirect3DPixelShader9 *, Kind> kinds;
 static bool wanted, precise, bounces, foggy, begun, ownNew;
 static float own[4][4];
 static IDirect3DPixelShader9 *ownShader;
@@ -55,6 +57,44 @@ static bool Modern(IDirect3DVertexShader9 *shader)
 	bool is = SUCCEEDED(shader->GetFunction(code.data(), &size)) && (code[0] & 0xFF00) == 0x300;
 	shader->AddRef(); // or its place could be taken by another one
 	return modern[shader] = is;
+}
+
+// Hair and eyes don't have their colour in the first texture. Their shaders are known by what goes into them: a number only hair uses, and which textures
+static Kind KindOf(IDirect3DVertexShader9 *vertex, IDirect3DPixelShader9 *pixel)
+{
+	auto known = kinds.find(pixel);
+	if (known != kinds.end())
+		return known->second;
+	UINT size = 0;
+	pixel->GetFunction(NULL, &size);
+	std::vector<DWORD> code(size / 4 + 1);
+	pixel->GetFunction(code.data(), &size);
+	int flat = 0, cubes = 0;
+	std::set<std::pair<int, int>> in;
+	for (size_t i = 1, n; i + 2 < code.size() && code[i] != 0xFFFF; i += n + 1)
+	{
+		const DWORD what = code[i] & 0xFFFF;
+		n = what == 0xFFFE ? code[i] >> 16 & 0x7FFF : code[i] >> 24 & 15;
+		if (what != D3DSIO_DCL) continue;
+		const DWORD use = code[i + 1], to = code[i + 2], type = (to >> 28 & 7) | (to >> 8 & 0x18);
+		if (type == D3DSPR_SAMPLER) ((use & D3DSP_TEXTURETYPE_MASK) == D3DSTT_CUBE ? cubes : flat) |= 1 << (to & 15);
+		else if (type == D3DSPR_INPUT) in.insert({ use & 31, use >> 16 & 15 });
+	}
+	Kind is = ORDINARY;
+	auto takes = [&](int place) { return in.count({ D3DDECLUSAGE_TEXCOORD, place }) > 0; };
+	if (flat == 7 && !cubes && in.size() == 5 && takes(0) && takes(1) && takes(2) && takes(3) && takes(7)) is = EYES;
+	else if (cubes == 4 && (flat & 11) == 11 && in.count({ D3DDECLUSAGE_COLOR, 0 }) && takes(5)) is = LENS;
+	else
+	{
+		vertex->GetFunction(NULL, &size);
+		code.assign(size / 4 + 1, 0);
+		vertex->GetFunction(code.data(), &size);
+		const float first = 0.11369f, second = 0.13787f;
+		for (size_t i = 0; i + 1 < code.size(); i++)
+			if (!memcmp(&code[i], &first, 4) && !memcmp(&code[i + 1], &second, 4)) is = HAIR;
+	}
+	pixel->AddRef();
+	return kinds[pixel] = is;
 }
 
 // Whether a model's shader takes no light: it reads neither the six lights around it nor the four near it (c21 to c46), and has no tangents, with which
@@ -248,6 +288,7 @@ static void NewSample(IDirect3DDevice9 *device)
 	ended = false;
 	lampCount = bits = 0;
 	RaysNew();
+	LightsNew();
 }
 
 static HRESULT __stdcall DrawBoth(IDirect3DDevice9 *device, D3DPRIMITIVETYPE type, INT base, UINT least, UINT count, UINT first, UINT much)
@@ -283,6 +324,7 @@ static HRESULT __stdcall DrawBoth(IDirect3DDevice9 *device, D3DPRIMITIVETYPE typ
 	}
 	if (wanted && front)
 		NewSample(device);
+	LightDrawn(device, wanted && front && IsScene(device));
 	if (wanted && front && Enough(moment) && IsPart(device))
 		return D3D_OK;
 	if (ownNew && SUCCEEDED(device->GetPixelShader(&ownShader)) && ownShader)
@@ -340,6 +382,7 @@ static HRESULT __stdcall DrawBoth(IDirect3DDevice9 *device, D3DPRIMITIVETYPE typ
 			for (Picture *p : { &colours, &mirrors, &coats }) device->ColorFill(p->s, NULL, 0);
 		begun = true;
 		bool new_ = Modern(vertex), ours = new_ && pixel == ownShader;
+		const Kind kind = new_ && !ours ? KindOf(vertex, pixel) : ORDINARY;
 		float now[4];
 		asked->GetWorldSpaceCameraPosition(now);
 		if (RaysOn() && type == D3DPT_TRIANGLELIST && IsHere(now))
@@ -350,10 +393,28 @@ static HRESULT __stdcall DrawBoth(IDirect3DDevice9 *device, D3DPRIMITIVETYPE typ
 		IDirect3DSurface9 *beside[2] = {};
 		device->GetViewport(&view);
 		device->GetRenderState(D3DRS_SRGBWRITEENABLE, &curve);
-		if (ours)
-		{
+		const bool eyes = kind == EYES || kind == LENS;
+		if (ours || eyes)
 			device->GetPixelShaderConstantF(220, kept[0], 4);
+		if (ours)
 			device->SetPixelShaderConstantF(220, own[0], 4);
+		IDirect3DSurface9 *facing = NULL;
+		DWORD fourth = 0;
+		if (eyes)
+		{
+			float round[2][4];
+			if (kind == EYES) device->GetVertexShaderConstantF(48, round[0], 1);
+			else device->GetPixelShaderConstantF(1, round[0], 1);
+			device->GetVertexShaderConstantF(11, round[1], 1); // the last row of the camera's matrix
+			for (float &f : round[1]) f /= camera[3][2];
+			device->SetPixelShaderConstantF(220, round[0], 2);
+			device->GetRenderState(D3DRS_COLORWRITEENABLE3, &fourth);
+			D3DSURFACE_DESC like;
+			if (SUCCEEDED(front->GetSurfaceLevel(0, &facing)) && SUCCEEDED(facing->GetDesc(&like)) && like.Width == canvas.Width && like.Height == canvas.Height)
+			{
+				device->SetRenderTarget(3, facing);
+				device->SetRenderState(D3DRS_COLORWRITEENABLE3, 15);
+			}
 		}
 		for (int i = 0; i < 2; i++)
 		{
@@ -369,9 +430,15 @@ static HRESULT __stdcall DrawBoth(IDirect3DDevice9 *device, D3DPRIMITIVETYPE typ
 		device->SetViewport(&view);
 		device->SetRenderState(D3DRS_SRGBWRITEENABLE, 0);
 		device->SetRenderState(D3DRS_ZWRITEENABLE, 0);
-		device->SetPixelShader(ours ? own3 : new_ ? plain3 : plain2);
+		device->SetPixelShader(ours ? own3 : kind ? special[kind - 1] : new_ ? plain3 : plain2);
 		draw(device, type, base, least, count, first, much);
 		device->SetPixelShader(pixel);
+		if (eyes)
+		{
+			device->SetRenderTarget(3, NULL);
+			device->SetRenderState(D3DRS_COLORWRITEENABLE3, fourth);
+			if (facing) facing->Release();
+		}
 		device->SetRenderState(D3DRS_ZWRITEENABLE, deep);
 		device->SetRenderState(D3DRS_SRGBWRITEENABLE, curve);
 		for (int i = 0; i < 2; i++)
@@ -383,7 +450,7 @@ static HRESULT __stdcall DrawBoth(IDirect3DDevice9 *device, D3DPRIMITIVETYPE typ
 		device->SetRenderState(D3DRS_COLORWRITEENABLE, colour);
 		device->SetRenderTarget(0, target);
 		device->SetViewport(&view);
-		if (ours)
+		if (ours || eyes)
 			device->SetPixelShaderConstantF(220, kept[0], 4);
 	}
 	if (vertex) vertex->Release();
@@ -398,9 +465,11 @@ static void Release(int)
 	Drop(coats);
 	Drop(lit);
 	for (Picture &p : light) Drop(p);
-	for (IDirect3DPixelShader9 **s : { &steps[0], &steps[1], &plain2, &plain3, &own3 }) { if (*s) (*s)->Release(); *s = NULL; }
+	for (IDirect3DPixelShader9 **s : { &steps[0], &steps[1], &plain2, &plain3, &own3, &special[0], &special[1], &special[2] }) { if (*s) (*s)->Release(); *s = NULL; }
 	for (auto &m : modern) m.first->Release();
 	modern.clear();
+	for (auto &k : kinds) k.first->Release();
+	kinds.clear();
 	if (corners) corners->Release();
 	if (hidden) hidden->Release();
 	if (state) state->Release();
@@ -424,7 +493,7 @@ void LookAhead(IShaderDynamicAPI *api, const float *v, float time)
 {
 	sampleBegins = !v;
 	if (v) moment = time;
-	bounces = v && (v[S_BOUNCE] > 0 || v[S_BOUNCESHADE] > 0 || Reflects(v));
+	bounces = v && (v[S_BOUNCE] > 0 || v[S_BOUNCESHADE] > 0 || Reflects(v) || LightsOn());
 	foggy = v && v[S_FOG] > 0;
 	precise = v && (bounces || foggy || v[S_CONTACT] > 0 || v[S_DENOISE] > 0);
 	bool on = wanted = v != NULL;
@@ -490,9 +559,9 @@ static bool Ready(IDirect3DDevice9 *device, int w, int h)
 	front = kept;
 	Tell();
 	bool fine = Make(device, colours, w, h, D3DFMT_A8R8G8B8) && Make(device, mirrors, w, h, D3DFMT_A8R8G8B8) && Make(device, coats, w, h, D3DFMT_A8R8G8B8) && Make(device, lit, w, h);
-	static const DWORD *const code[] = { bounce_step0, bounce_step1, bounce_plain2, bounce_plain3, bounce_own3 };
-	IDirect3DPixelShader9 **to[] = { &steps[0], &steps[1], &plain2, &plain3, &own3 };
-	for (int i = 0; i < 5; i++)
+	static const DWORD *const code[] = { bounce_step0, bounce_step1, bounce_plain2, bounce_plain3, bounce_own3, bounce_hair3, bounce_eyes3, bounce_lens3 };
+	IDirect3DPixelShader9 **to[] = { &steps[0], &steps[1], &plain2, &plain3, &own3, &special[0], &special[1], &special[2] };
+	for (int i = 0; i < 8; i++)
 		fine = fine && SUCCEEDED(device->CreatePixelShader(code[i], to[i]));
 	if (fine)
 		for (Picture *p : { &colours, &mirrors, &coats }) device->ColorFill(p->s, NULL, 0);

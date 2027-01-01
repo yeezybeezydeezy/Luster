@@ -112,14 +112,10 @@ class Map(object):
     def picked(self, x, y, across, down):
         """The material at a place of the viewport, which is so wide and high, or None."""
         dll, names = plugin("luster"), list(self.names)
-        wide, high = ctypes.c_int(), ctypes.c_int()
-        if not dll.Frame(None, ctypes.byref(wide), ctypes.byref(high)):
-            raise ValueError("SFM shows no picture yet. Open the viewport and try again.")
-        # the picture is as large as fits, in the middle
-        size = min(float(across) / wide.value, float(down) / high.value)
-        x, y = (x - across / 2.0) / size / wide.value + 0.5, (y - down / 2.0) / size / high.value + 0.5
-        if not (0 <= x < 1 and 0 <= y < 1):
+        found = in_picture(x, y, across, down)
+        if not found:
             return None
+        x, y, wide, high = found
         picture = ctypes.create_string_buffer(wide.value * high.value * 4)
         at = (min(int(y * high.value), high.value - 1) * wide.value + min(int(x * wide.value), wide.value - 1)) * 4
         digits = 1
@@ -176,6 +172,17 @@ class Map(object):
                     old = self.load(one)[1]
                     keys = dict((key, old[key]) for key in luster.KEPT if key in old and key != "$bumpmap")
                     luster.set_live(one, luster.plain("Luster", dict(keys, **{"$lusterflatlight": "0" if "$bumpmap" in old else "1", "$lusterplain": "1"})))
+
+
+def in_picture(x, y, across, down):
+    """Where a place of the viewport is in the picture, from 0 to 1, and how large that is."""
+    wide, high = ctypes.c_int(), ctypes.c_int()
+    if not plugin("luster").Frame(None, ctypes.byref(wide), ctypes.byref(high)):
+        raise ValueError("SFM shows no picture yet. Open the viewport and try again.")
+    # it is as large as fits, in the middle
+    size = min(float(across) / wide.value, float(down) / high.value)
+    x, y = (x - across / 2.0) / size / wide.value + 0.5, (y - down / 2.0) / size / high.value + 0.5
+    return (x, y, wide, high) if 0 <= x < 1 and 0 <= y < 1 else None
 
 
 def title():

@@ -10,7 +10,7 @@
 #include "settings.h"
 
 static Picture gathered, misty;
-static IDirect3DPixelShader9 *lampStep, *mix;
+static IDirect3DPixelShader9 *lampStep, *lightStep, *mix;
 static IDirect3DVolumeTexture9 *clouds;
 static float set[9][4]; // what the shaders get, up to the lamp
 static float brightness, own, dice;
@@ -26,9 +26,10 @@ static void Release(int)
 	Drop(gathered);
 	Drop(misty);
 	if (lampStep) lampStep->Release();
+	if (lightStep) lightStep->Release();
 	if (mix) mix->Release();
 	if (clouds) clouds->Release();
-	lampStep = mix = NULL; clouds = NULL;
+	lampStep = lightStep = mix = NULL; clouds = NULL;
 }
 
 static bool MakeClouds(IDirect3DDevice9 *device)
@@ -74,7 +75,7 @@ static bool Ready(IDirect3DDevice9 *device)
 	if (!told) OnRelease(Release);
 	told = true;
 	bool fine = Make(device, gathered, canvas.Width / 2, canvas.Height / 2) && Make(device, misty, canvas.Width, canvas.Height) && MakeClouds(device)
-		 && SUCCEEDED(device->CreatePixelShader(fog_step0, &lampStep)) && SUCCEEDED(device->CreatePixelShader(fog_step1, &mix));
+		 && SUCCEEDED(device->CreatePixelShader(fog_step0, &lampStep)) && SUCCEEDED(device->CreatePixelShader(fog_step1, &mix)) && SUCCEEDED(device->CreatePixelShader(fog_step2, &lightStep));
 	if (!fine) Release(0);
 	return fine;
 }
@@ -199,7 +200,7 @@ void FogLamp(IDirect3DDevice9 *device, const FlashlightState_t &lamp, const VMat
 	for (int s = 1; s < 4; s++)
 	{
 		DWORD soft = s == 1 ? D3DTEXF_POINT : D3DTEXF_LINEAR, edge = s == 3 ? D3DTADDRESS_WRAP : D3DTADDRESS_CLAMP;
-		const DWORD even[][2] = { { D3DSAMP_ADDRESSU, edge }, { D3DSAMP_ADDRESSV, edge }, { D3DSAMP_ADDRESSW, edge }, { D3DSAMP_MINFILTER, soft }, { D3DSAMP_MAGFILTER, soft }, { D3DSAMP_MIPFILTER, D3DTEXF_NONE }, { D3DSAMP_SRGBTEXTURE, s == 5 } };
+		const DWORD even[][2] = { { D3DSAMP_ADDRESSU, edge }, { D3DSAMP_ADDRESSV, edge }, { D3DSAMP_ADDRESSW, edge }, { D3DSAMP_MINFILTER, soft }, { D3DSAMP_MAGFILTER, soft }, { D3DSAMP_MIPFILTER, D3DTEXF_NONE }, { D3DSAMP_SRGBTEXTURE, 0 } };
 		for (auto &p : even) device->SetSamplerState(s, (D3DSAMPLERSTATETYPE)p[0], p[1]);
 	}
 	device->SetTexture(1, front);
@@ -207,6 +208,39 @@ void FogLamp(IDirect3DDevice9 *device, const FlashlightState_t &lamp, const VMat
 	device->SetPixelShader(lampStep);
 	device->SetPixelShaderConstantF(0, all[0], 24);
 	Square(device, gathered.w, gathered.h);
+}
+
+// For a light of Luster's own, rays know where it gets. Gives what to add to when it got there, or nothing
+const Picture *FogLight(IDirect3DDevice9 *device, int light, const Picture &places, const Picture &ways, const Picture &gives)
+{
+	float all[9 + 6][4];
+	memcpy(all, set, sizeof(set));
+	if (!on || !some || brightness <= 0 || !LightInAir(light, all + 9))
+		return NULL;
+	static float more[3]; // numbers of their own, or where it is looked for and what is looked for would go together
+	if (!light)
+		for (int i = 0; i < 3; i++) { const float steps[] = { 0.4142136f, 0.7548777f, 0.5698403f }; more[i] = fmodf(more[i] + steps[i], 1); }
+	all[7][3] = fmodf(more[0] + light * 0.3819660f, 1);
+	all[14][0] = more[1]; all[14][1] = more[2]; // it has no use for the rest of the light
+	all[8][3] = brightness;
+	for (int s = 1; s < 4; s += 2)
+		for (D3DSAMPLERSTATETYPE to : { D3DSAMP_ADDRESSU, D3DSAMP_ADDRESSV, D3DSAMP_ADDRESSW }) device->SetSamplerState(s, to, s == 3 ? D3DTADDRESS_WRAP : D3DTADDRESS_CLAMP);
+	device->SetSamplerState(3, D3DSAMP_MINFILTER, D3DTEXF_LINEAR);
+	device->SetSamplerState(3, D3DSAMP_MAGFILTER, D3DTEXF_LINEAR);
+	device->SetTexture(1, front);
+	device->SetTexture(3, clouds);
+	device->SetRenderTarget(0, places.s);
+	device->SetRenderTarget(1, ways.s);
+	device->SetRenderTarget(2, gives.s);
+	device->SetPixelShader(lightStep);
+	device->SetPixelShaderConstantF(0, all[0], ARRAYSIZE(all));
+	Square(device, places.w, places.h);
+	device->SetRenderTarget(1, NULL);
+	device->SetRenderTarget(2, NULL);
+	device->SetSamplerState(3, D3DSAMP_MINFILTER, D3DTEXF_POINT);
+	device->SetSamplerState(3, D3DSAMP_MAGFILTER, D3DTEXF_POINT);
+	for (D3DSAMPLERSTATETYPE to : { D3DSAMP_ADDRESSU, D3DSAMP_ADDRESSV }) device->SetSamplerState(3, to, D3DTADDRESS_CLAMP);
+	return &gathered;
 }
 
 // The picture in the fog, or nothing

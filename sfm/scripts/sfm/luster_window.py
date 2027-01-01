@@ -6,43 +6,20 @@ from PySide import QtCore, QtGui
 
 import luster
 import luster_bloom_window
+import luster_light_window
 import luster_map
 import luster_passes
-from luster_parts import Colour, Page, Slider, find
+from luster_parts import Click, Colour, Page, Slider, find
 
 SIZE = 68
 MAP = "The map"
 
 
-class Click(QtCore.QObject):
-    """Waits for one click into the viewport and tells where it was, from 0 to 1 across and down."""
-    def __init__(self, found):
-        QtCore.QObject.__init__(self)
-        self.found = found
-        QtGui.QApplication.setOverrideCursor(QtCore.Qt.CrossCursor)
-        QtGui.QApplication.instance().installEventFilter(self)
-
-    def eventFilter(self, widget, event):
-        if event.type() == QtCore.QEvent.KeyPress and event.key() == QtCore.Qt.Key_Escape:
-            self.end(None)
-            return True
-        if event.type() != QtCore.QEvent.MouseButtonPress or not isinstance(widget, QtGui.QWidget):
-            return False
-        inside = widget.objectName() == "QViewportArea"
-        self.end((event.pos().x(), event.pos().y(), widget.width(), widget.height()) if inside else None)
-        return inside
-
-    def end(self, place):
-        QtGui.QApplication.instance().removeEventFilter(self)
-        QtGui.QApplication.restoreOverrideCursor()
-        self.found(place)
-
-
 class Tabs(QtGui.QTabWidget):
     def __init__(self, tool):
         QtGui.QTabWidget.__init__(self)
-        self.pages = [Window(tool), luster_bloom_window.Bloom(tool)]
-        for page, title in zip(self.pages, ("Materials", "Render")):
+        self.pages = [Window(tool), luster_bloom_window.Bloom(tool), luster_light_window.Lights(tool)]
+        for page, title in zip(self.pages, ("Materials", "Render", "Lights")):
             self.addTab(page, title)
 
     def refresh(self):

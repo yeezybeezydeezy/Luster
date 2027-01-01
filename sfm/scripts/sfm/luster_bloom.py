@@ -98,20 +98,7 @@ def values(shot):
 
 def change(shot, wanted):
     """Moves sliders. Those with keys of their own stay as they are."""
-    animset, material = of(shot)
-    kept = []
-    for key, value in wanted.items():
-        control, (_, _, low, high, _, _) = animset.FindControl(title(key)), KEYS[key]
-        log = control.GetValue("channel").GetLog()
-        if log.GetKeyCount() > 1:
-            kept.append(title(key))
-            continue
-        part = min(1.0, max(0.0, (value - low) / float(high - low)))
-        control.SetValue("value", part)
-        log.ClearKeys()
-        log.SetKey(vs.DmeTime_t(0), part)
-        material.SetValue(key, float(value))
-    return kept
+    return luster.move_sliders(*(of(shot) + (KEYS, title, wanted)))
 
 
 def look(kind, name):

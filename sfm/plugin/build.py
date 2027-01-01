@@ -107,17 +107,18 @@ def shaders(only=""):
 
 
 # what is in each product's plugin
-PRODUCTS = {"sfmhair": ["hair.cpp", "motion.cpp", "make.cpp", "head.cpp", "groom.cpp", "styles.cpp"], "luster": ["luster.cpp", "material.cpp", "around.cpp", "passes.cpp", "last.cpp", "bloom.cpp", "bounce.cpp", "fog.cpp", "clean.cpp", "reflect.cpp", "geometry.cpp", "rays.cpp", "quick.cpp", "pbr/pbr.cpp"]}
+PRODUCTS = {"sfmhair": ["hair.cpp", "motion.cpp", "make.cpp", "head.cpp", "groom.cpp", "styles.cpp"], "luster": ["luster.cpp", "material.cpp", "around.cpp", "passes.cpp", "last.cpp", "bloom.cpp", "bounce.cpp", "fog.cpp", "clean.cpp", "reflect.cpp", "geometry.cpp", "rays.cpp", "lights.cpp", "quick.cpp", "pbr/pbr.cpp"]}
 PRODUCTS = {name: files for name, files in PRODUCTS.items() if (HERE / files[0]).exists()}
 
 
 INSIDE = {
     "bloom": [("corners", "vs_3_0", {"VERTEX": 1}), *(("step%d" % i, "ps_3_0", {"STEP": i}) for i in range(5)), *(("final%d" % i, "ps_3_0", {"FINAL": 1, "GAMMA": i}) for i in range(2))],
-    "bounce": [*(("step%d" % i, "ps_3_0", {"STEP": i}) for i in range(3)), ("plain2", "ps_2_0", {"COLOUR": 1, "MAP": 1}), ("plain3", "ps_3_0", {"COLOUR": 1, "MAP": 0}), ("own3", "ps_3_0", {"COLOUR": 2, "MAP": 0})],
+    "bounce": [*(("step%d" % i, "ps_3_0", {"STEP": i}) for i in range(3)), ("plain2", "ps_2_0", {"COLOUR": 1, "MAP": 1}), ("plain3", "ps_3_0", {"COLOUR": 1, "MAP": 0}), *((n, "ps_3_0", {"COLOUR": i, "MAP": 0}) for i, n in enumerate(("own3", "hair3", "eyes3", "lens3"), 2))],
     "clean": [("step%d" % i, "ps_3_0", {"STEP": i}) for i in range(4)],
     "reflect": [("step%d" % i, "ps_3_0", {"STEP": i}) for i in range(2)],
-    "rays": [("step%d" % i, "ps_3_0", {"STEP": i}) for i in range(7)],
-    "fog": [("step%d" % i, "ps_3_0", {"STEP": i}) for i in range(2)]}
+    "rays": [("step%d" % i, "ps_3_0", {"STEP": i}) for i in range(8)],
+    "lights": [("step%d" % i, "ps_3_0", {"STEP": i}) for i in range(3)],
+    "fog": [("step%d" % i, "ps_3_0", {"STEP": i}) for i in range(3)]}
 
 
 def inside(folder):
@@ -128,11 +129,12 @@ def inside(folder):
             code = compile(name + ".hlsl", model, defines)
             text.append("static const DWORD %s_%s[] = { %s };\n" % (name, title, ", ".join("0x%08x" % n for n in struct.unpack("<%dI" % (len(code) // 4), code))))
         (folder / (name + "_code.h")).write_text("".join(text))
-    keys = runpy.run_path(str(next(p for p in (HERE.parent / "sfm/luster/scripts/sfm", HERE.parent / "scripts/sfm") if p.exists()) / "luster_render_settings.py"))["KEYS"]
-    names = [key[1:].upper() for key in keys]
-    (folder / "settings.h").write_text("enum { %s, SETTINGS };\n" % ", ".join("S_" + n for n in names) + "#define FIRST_SETTING %s\n#define SETTINGS_PARAMS %s\n" % (
-        names[0], " ".join('SHADER_PARAM(%s, SHADER_PARAM_TYPE_FLOAT, "%s", "")' % (n, k[4]) for n, k in zip(names, keys.values())))
-        + "static const float usual[] = { %s };\n" % ", ".join("%ff" % k[4] for k in keys.values()))
+    for source, start, out in ("luster_render_settings.py", "S_", "settings.h"), ("luster_light_settings.py", "L_", "light_settings.h"):
+        keys = runpy.run_path(str(next(p for p in (HERE.parent / "sfm/luster/scripts/sfm", HERE.parent / "scripts/sfm") if p.exists()) / source))["KEYS"]
+        names = [key[1:].upper() for key in keys]
+        (folder / out).write_text("enum { %s, %sSETTINGS };\n" % (", ".join(start + n for n in names), start if start != "S_" else "") + "#define %sFIRST_SETTING %s\n#define %sSETTINGS_PARAMS %s\n" % (
+            start if start != "S_" else "", names[0], start if start != "S_" else "", " ".join('SHADER_PARAM(%s, SHADER_PARAM_TYPE_FLOAT, "%s", "")' % (n, k[4]) for n, k in zip(names, keys.values())))
+            + "static const float %susual[] = { %s };\n" % (start if start != "S_" else "", ", ".join("%ff" % k[4] for k in keys.values())))
 
 
 def plugin(name):

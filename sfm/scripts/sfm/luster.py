@@ -680,6 +680,23 @@ def slider(shot, animset, group, title, material, key, low, high, value):
     group.AddControl(control)
 
 
+def move_sliders(animset, material, keys, title, wanted):
+    """Moves sliders. Those with keys of their own stay as they are, and are returned."""
+    kept = []
+    for key, value in wanted.items():
+        control, (low, high) = animset.FindControl(title(key)), keys[key][2:4]
+        log = control.GetValue("channel").GetLog()
+        if log.GetKeyCount() > 1:
+            kept.append(title(key))
+            continue
+        part = min(1.0, max(0.0, (value - low) / float(high - low)))
+        control.SetValue("value", part)
+        log.ClearKeys()
+        log.SetKey(vs.DmeTime_t(0), part)
+        material.SetValue(key, float(value))
+    return kept
+
+
 def add_slider(model, name, key):
     """A slider for one value of a material, so that it can be keyed like everything else."""
     shot, animset = home(model)

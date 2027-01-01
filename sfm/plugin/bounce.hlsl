@@ -8,6 +8,59 @@ float4 maps : register(c221);  // 1 for a map with metal first, times its metal,
 float4 shine : register(c222); // what it mirrors straight ahead when it is no metal
 float4 lacquer : register(c223); // how much there is, its roughness, what it mirrors straight ahead
 struct Out { float4 colour : COLOR0, mirrors : COLOR1, coat : COLOR2; };
+float4 Root(float3 x) { return float4(sqrt(saturate(x)) * 0.98 + 0.01, MAP); } // nothing at all is where nothing was drawn
+#if COLOUR == 3
+// Hair of SFMHair has no texture. Its colour is worked out as in its own shader, and lights.hlsl gets to know what it needs to shine on it like that
+float4 root : register(c0), tip : register(c3), looks : register(c10), blend : register(c50), streak : register(c51), middle : register(c52), rest : register(c57);
+float4 Hash(float4 p) { p = frac(p * 0.1031); p *= p + 33.33; p *= p + p; return frac(p); }
+Out main(float4 hair : TEXCOORD0, float3 way : TEXCOORD1, float3 facing : TEXCOORD3, float4 on : TEXCOORD7)
+{
+	Out o;
+	bool skin = on.w < 0.999;
+	clip(skin ? 1 : rest.y - hair.y);
+	clip(on.w * (skin ? rest.z : 1) - 0.98 * frac(sin(dot(floor(on.xyz * 70), float3(12.9898, 78.233, 37.719))) * 43758.5453));
+	float4 r1 = Hash(floor(hair.x + 0.5) + float4(0, 7.3, 63.1, 211)), r2 = Hash(r1 * 911 + 3.7);
+	float turn = saturate((hair.y - blend.x) * blend.y + 0.5), lock = frac(floor((hair.x + 0.5) / 64) * 0.6180340 + 0.31);
+	float3 s = lerp(lerp(root.rgb, tip.rgb, turn), middle.rgb, middle.w * saturate(1.5 - abs(turn * 3 - 1.5))), t = normalize(way);
+	s = lerp(s, streak.rgb, !skin && lock < blend.z && r2.w < 0.88 ? smoothstep(0, 0.2, hair.y - blend.w + 0.15 * r2.y - 0.05) : 0);
+	s *= max(1 + (hair.z * (0.68 + 0.64 * r1.z) - 1) * streak.w, 0.1) * (1.07 - 0.17 * hair.y * hair.y) * (1 + 0.3 * root.w);
+	o.colour = Root(exp(-3.3 * max(s * (r2.z < tip.w ? 0.2 : 1), 0.02)));
+	o.mirrors = float4(facing * 0.5 + 0.5, 0.1 + 0.9 * saturate(looks.x * (0.85 + 0.3 * r2.y) * (1 - 0.45 * root.w)));
+	t /= abs(t.x) + abs(t.y) + abs(t.z);
+	o.coat = float4((t.z < 0 ? (1 - abs(t.yx)) * (t.xy >= 0 ? 1 : -1) : t.xy) * 0.5 + 0.5, hair.w, 0.1 + 0.3 * saturate(looks.y * (1 - hair.y * hair.y * rest.w) * (0.5 + r1.z) / 3)); // below 0.45 it is hair
+	return o;
+}
+#elif COLOUR >= 4
+// Eyes: what is under the iris, and the iris itself
+// SFM leaves out how they face and is wrong about how far they are, so that is put right as well
+sampler Iris : register(s1);
+float4 round : register(c220), ahead : register(c221); // the middle of the eye, and what gives the distance
+struct Eye { float4 colour : COLOR0, mirrors : COLOR1, coat : COLOR2, front : COLOR3; };
+#if COLOUR == 4
+Eye main(float2 uv : TEXCOORD0, float2 on : TEXCOORD1, float3 at : TEXCOORD7)
+{
+	float4 iris = tex2D(Iris, on);
+	float3 x = lerp(tex2D(Base, uv).rgb, iris.rgb, iris.a);
+#else
+// The iris lies behind a lens, as in SFM's shader of the same name
+sampler Shade : register(s3);
+float4 wide : register(c0), ball : register(c1), right : register(c2), down : register(c3), from : register(c4), corner : register(c5), lens : register(c6);
+Eye main(float2 uv : TEXCOORD0, float3 look : TEXCOORD2, float4 at : TEXCOORD3, float3 out_ : TEXCOORD4)
+{
+	float3 to = from.xyz - ball.xyz, way = normalize(at.xyz - from.xyz);
+	float b = dot(to, way), inside = b * b - dot(to, to) + lens.y * lens.y;
+	float4 p = float4(inside > 0 ? from.xyz + way * (-b - sqrt(inside)) : ball.xyz + out_ * lens.y, 1);
+	float2 on = float2(dot(right, p), dot(down, p)), deep = tex2D(Base, on).z * look.xy * lens.w / (1 - look.z);
+	on = on * 0.5 + float2(deep.x, -deep.y) - 0.25;
+	on = on * (1 + (saturate(wide.x) * 2.5 - 1.25) * (saturate(length(on) * 5) - 1)) + 0.5;
+	float3 x = tex2D(Iris, on).rgb * lerp(corner.rgb, 1, tex2D(Shade, uv).rgb);
+#endif
+	Eye o;
+	o.front = float4(normalize(at.xyz - round.xyz), dot(ahead, float4(at.xyz, 1)));
+	o.colour = Root(x); o.mirrors = float4(0.2, 0.2, 0.2, 0.15); o.coat = float4(0, 0, 0, 0.5); // wet
+	return o;
+}
+#else
 Out main(float4 uv : TEXCOORD0)
 {
 	Out o = (Out)0;
@@ -16,13 +69,14 @@ Out main(float4 uv : TEXCOORD0)
 	float4 arm = tex2D(Arm, uv.xy);
 	float metal = saturate(maps.z > 0 ? (maps.x > 0 ? arm.r : arm.b) * maps.y : maps.y), rough = saturate(maps.z > 0 ? arm.g * abs(tint.w) : tint.w < 0 ? -tint.w : x.a * tint.w);
 	x.rgb *= tint.rgb;
-	o.mirrors = float4(sqrt(saturate(lerp(shine.rgb, x.rgb, metal))), 0.1 + 0.9 * rough) * maps.w;
-	o.coat = float4(lacquer.xyz, 1) * maps.w;
+	o.mirrors = float4(sqrt(saturate(lerp(shine.rgb, x.rgb, metal))), 0.1 + 0.9 * rough);
+	o.coat = float4(lacquer.xyz, maps.w > 0 ? 1 : 0.5); // else only the lights need to know
 	x.rgb *= 1 - metal;
 	#endif
-	o.colour = float4(sqrt(saturate(x.rgb)) * 0.98 + 0.01, MAP); // nothing at all is where nothing was drawn
+	o.colour = Root(x.rgb);
 	return o;
 }
+#endif
 #else
 sampler Scene : register(s0);
 sampler Front : register(s1);  // normals in the world, distance ahead

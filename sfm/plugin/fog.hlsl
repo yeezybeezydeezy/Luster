@@ -3,7 +3,7 @@
 #include "common_flashlight_fxc.h"
 sampler Picture : register(s0);
 sampler Front : register(s1);   // normals in the world, distance ahead
-sampler Light : register(s2);   // what was gathered from the lamps, half as large
+sampler Gathered : register(s2);  // what was gathered from the lamps, half as large
 sampler Clouds : register(s3);
 sampler Shadow : register(s4);
 sampler Cookie : register(s5);
@@ -16,6 +16,10 @@ float4 a : register(c5);        // thickness, height of its ground, how much hig
 float4 b : register(c6);        // clouds, their size, dice
 float4 c : register(c7);        // where the clouds have moved, size of a texel of the shadows
 float4 tint : register(c8);     // of the fog, how bright it is by itself or lit by lamps
+#if STEP == 2
+#include "light_seen.h"
+Light light : register(c9);      // one of Luster's own
+#else
 float4 lamp : register(c9);     // where it is, how far it reaches
 float4 fall : register(c10);    // constant, linear, quadratic, casts shadows
 float4 colour : register(c11);  // and whether it is shaped
@@ -26,17 +30,12 @@ float4 smooth1 : register(c20);
 float4 smoothWidth : register(c21);
 float4 shear : register(c22);
 float4 shape : register(c23);
+#endif
 
 float4 At(float2 uv) { return tex2Dlod(Front, float4(uv, 0, 0)); }
 float3 Way(float2 uv) { float2 at = ((uv - 0.5) * float2(2, -2) + lens.xy) * float2(across.w, up.w); return across.xyz * at.x + up.xyz * at.y - back.xyz; }
-float Sum(float z) { return z < 0 ? z : a.z * (1 - exp(-z / a.z)); }
-// How much fog is between two places
-float Between(float3 p, float3 q)
-{
-	float far = length(q - p), low = p.z - a.y, high = q.z - a.y;
-	if (a.z <= 0) return a.x * far;
-	return a.x * far * (abs(high - low) > 0.5 ? (Sum(high) - Sum(low)) / (high - low) : exp(-max(low, 0) / a.z));
-}
+#include "air.h"
+float Between(float3 p, float3 q) { return Between(p, q, a.xyz); }
 float Here(float3 p)
 {
 	float much = a.z > 0 ? exp(-max(p.z - a.y, 0) / a.z) : 1;
@@ -94,6 +93,44 @@ float4 main(float2 uv : TEXCOORD0, float2 at : VPOS) : COLOR
 	}
 	return float4(sum * colour.rgb * tint.rgb * (tint.w * all / lens.w), 0);
 }
+#elif STEP == 2
+// One place in the air for each pixel, where a light of Luster's own gives the most, and the way to the light. A ray says whether it gets there
+struct Out { float4 place : COLOR0, way : COLOR1, light : COLOR2; };
+Out main(float2 uv : TEXCOORD0, float2 at : VPOS)
+{
+	Out o = (Out)0;
+	float ahead = At(uv).a * lens.z;
+	float3 way = Way(uv);
+	float along = length(way); way /= along;
+	float near = 1, far = ahead > 0 ? min(ahead * along, eye.w) : eye.w;
+	bool sun = abs(light.at.w - 1) < 0.5;
+	float middle = dot(light.at.xyz - eye.xyz, way), off = max(length(eye.xyz + way * middle - light.at.xyz), max(light.x.w * 0.5, 2));
+	float first = atan((near - middle) / off), all = atan((far - middle) / off) - first;
+	float thick = max(a.x, 0.1 / far), lost = 1 - exp(-thick * (far - near));
+	float2 dice = frac(Dice(at) + float2(b.z, c.w));
+	float sum = 0, pick = dice.y, g = a.w;
+	Seen found = (Seen)0;
+	[loop] for (int k = 0; k < 64; k++)
+	{
+		if (k >= lens.w) break;
+		float u = (k + dice.x) / lens.w, part = tan(first + all * u), t, much;
+		if (sun) { t = near - log(1 - u * lost) / thick; much = lost / (thick * exp(-thick * (t - near))); }
+		else { t = clamp(middle + off * part, near, far); much = all * off * (1 + part * part); }
+		float3 p = eye.xyz + way * t;
+		Seen s = See(light, p);
+		float away = length(s.middle), turn = 1 + g * g - 2 * g * dot(s.middle, way) / away;
+		much *= s.much * (s.round ? 1 : 4 / PI) * abs(dot(cross(s.x, s.y), s.middle)) / (away * away * away);
+		much *= (1 - g * g) / (4 * turn * sqrt(turn)) * Here(p) * exp(-Between(eye.xyz, p) - (sun ? 0 : Between(p, light.at.xyz)));
+		sum += much;
+		bool this_ = much > 0 && pick * sum < much;
+		if (this_) { found = s; o.place = float4(p, 1); }
+		if (sum > 0) pick = this_ ? pick * sum / max(much, 1e-20) : (pick * sum - much) / max(sum - much, 1e-20);
+	}
+	if (sum <= 0) return (Out)0;
+	o.way = float4(Some(found, light.at.w, frac(Dice(at + 31) + light.more.xy)), 1);
+	o.light = float4(light.shine.rgb * tint.rgb * (tint.w * sum / lens.w), 0);
+	return o;
+}
 #else
 float4 main(float2 uv : TEXCOORD0) : COLOR
 {
@@ -107,7 +144,7 @@ float4 main(float2 uv : TEXCOORD0) : COLOR
 		float2 o = float2(i % 4, i / 4), to = first + o * size, of = saturate(2 - abs(o - 1 - part));
 		float there = At(to).a * lens.z;
 		float w = of.x * of.y * (1e-3 + saturate(1 - abs((there > 0 ? there : 1e5) - far) / (far * 0.05)));
-		light += tex2Dlod(Light, float4(to, 0, 0)).rgb * w; all += w;
+		light += tex2Dlod(Gathered, float4(to, 0, 0)).rgb * w; all += w;
 	}
 	return float4(max(x.rgb, 0) * left + light / all + tint.rgb * tint.w * (1 - left), x.a);
 }

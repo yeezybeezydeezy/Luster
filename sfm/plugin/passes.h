@@ -67,11 +67,21 @@ bool Traces(const float *settings);
 void DrawEverything(bool on); // also what the camera doesn't see
 void RaysAhead(IDirect3DDevice9 *device, const float *settings, float exposure, const std::function<void(ITexture *, int)> &bind);
 void RaysDrawn(IDirect3DDevice9 *device, INT base, UINT least, UINT count, UINT first, UINT triangles, const float *tint, bool older, bool unlit);
-void RaysGo(IDirect3DDevice9 *device, const float *settings, float time);
+void RaysGo(IDirect3DDevice9 *device, const float *settings, float time, IDirect3DTexture9 *scene); // lights of our own go right into the scene
 void RaysLamp(IDirect3DDevice9 *device, const FlashlightState_t &lamp, const VMatrix &to);
 bool RaysOn();
 void RaysNew(); // forgets the models and lamps of the last sample
 IDirect3DTexture9 *RaysReflection();
 IDirect3DTexture9 *RaysWays();
 const Picture *RaysLight();
+// Lights of our own
+bool LightsOn();
+bool LightsLate();
+void LightsNew();
+void LightDrawn(IDirect3DDevice9 *device, bool counts); // what is drawn now may be one
+int LightsReady(IDirect3DDevice9 *device, const float *eye, float exposure, const float *settings); // how many there are
+void LightStep(IDirect3DDevice9 *device, int lamp, IDirect3DTexture9 *places, const std::initializer_list<IDirect3DTexture9 *> &look, const Picture &ways, const Picture &gives);
+void LightAdd(IDirect3DDevice9 *device, IDirect3DTexture9 *hits, IDirect3DTexture9 *gives, const Picture &to);
+bool LightInAir(int lamp, float (*to)[4]);
+const Picture *FogLight(IDirect3DDevice9 *device, int light, const Picture &places, const Picture &ways, const Picture &gives);
 const float *RaysAsked(); // where in its pixels that was looked for, from the middle
